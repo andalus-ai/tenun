@@ -268,9 +268,9 @@ class _AdvancedTreemapChartState extends State<AdvancedTreemapChart>
           Expanded(
             child: Text(
               'Advanced Treemap Chart',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: TenunFontWeight.bold,
+              ),
             ),
           ),
 
@@ -364,8 +364,8 @@ class _AdvancedTreemapChartState extends State<AdvancedTreemapChart>
                           ? Colors.blue.shade700
                           : Colors.blue.shade600,
                       fontWeight: index == _breadcrumbs.length - 1
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                          ? TenunFontWeight.bold
+                          : TenunFontWeight.normal,
                     ),
                   ),
                 ),
@@ -478,7 +478,7 @@ class _AdvancedTreemapChartState extends State<AdvancedTreemapChart>
                     child: Text(
                       _tooltip!.item.label,
                       style: const TextStyle(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: TenunFontWeight.bold,
                         fontSize: 14,
                       ),
                     ),
@@ -552,7 +552,7 @@ class _AdvancedTreemapChartState extends State<AdvancedTreemapChart>
             'Legend',
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ).textTheme.titleMedium?.copyWith(fontWeight: TenunFontWeight.bold),
           ),
           const SizedBox(height: 16),
 
@@ -582,7 +582,7 @@ class _AdvancedTreemapChartState extends State<AdvancedTreemapChart>
                               item.label,
                               style: const TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: TenunFontWeight.w500,
                               ),
                             ),
                             Text(
@@ -1157,7 +1157,7 @@ class AdvancedTreemapPainter extends CustomPainter {
         style: TextStyle(
           color: Colors.black.withValues(alpha: 0.3),
           fontSize: fontSize,
-          fontWeight: FontWeight.w600,
+          fontWeight: TenunFontWeight.w600,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1175,7 +1175,7 @@ class AdvancedTreemapPainter extends CustomPainter {
             TextStyle(
               color: textColor,
               fontSize: fontSize,
-              fontWeight: FontWeight.w600,
+              fontWeight: TenunFontWeight.w600,
             ),
       ),
       textDirection: TextDirection.ltr,
@@ -1209,7 +1209,7 @@ class AdvancedTreemapPainter extends CustomPainter {
               TextStyle(
                 color: textColor.withValues(alpha: 0.8),
                 fontSize: fontSize * 0.8,
-                fontWeight: FontWeight.w400,
+                fontWeight: TenunFontWeight.w400,
               ),
         ),
         textDirection: TextDirection.ltr,

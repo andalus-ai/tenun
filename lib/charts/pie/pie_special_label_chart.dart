@@ -213,7 +213,7 @@ class _PieSpecialState extends State<_PieSpecialWidget>
                                     .copyWith(
                                       color: Colors.white,
                                       fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: TenunFontWeight.bold,
                                     ),
                               ),
                               if (s.subLabel != null)

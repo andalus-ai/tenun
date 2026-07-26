@@ -123,7 +123,7 @@ class IndicatorChartWidget extends StatelessWidget {
               Text(
                 config.value.toStringAsFixed(config.precision),
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: TenunFontWeight.bold,
                   letterSpacing: -1,
                 ),
               ),
@@ -148,7 +148,7 @@ class IndicatorChartWidget extends StatelessWidget {
                   '${percent.abs().toStringAsFixed(1)}%',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: color,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: TenunFontWeight.bold,
                   ),
                 ),
                 const SizedBox(width: 8),

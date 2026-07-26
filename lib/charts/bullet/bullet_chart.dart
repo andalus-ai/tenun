@@ -291,7 +291,7 @@ class _BulletState extends State<BulletChartWidget>
               children: [
                 Text(
                   item.label,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 Text('Actual:  ${item.value.toStringAsFixed(0)} ($pct%)'),
                 Text('Target:  ${item.target.toStringAsFixed(0)} ($tpct%)'),
@@ -429,7 +429,7 @@ class _BulletPainter extends ChartPainterBase {
           theme.typography.axisLabelStyle.copyWith(
             color: Colors.white,
             fontSize: 10,
-            fontWeight: FontWeight.w600,
+            fontWeight: TenunFontWeight.w600,
           ),
         );
         if (actualW > vtp.width + 6) {

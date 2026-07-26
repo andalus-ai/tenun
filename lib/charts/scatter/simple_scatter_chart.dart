@@ -222,12 +222,12 @@ class SimpleScatterChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -934,7 +934,7 @@ class _SimpleScatterPainter extends CustomPainter {
       labelStyle.copyWith(
         color: color,
         fontSize: (labelStyle.fontSize ?? 12) * 0.9,
-        fontWeight: FontWeight.w700,
+        fontWeight: TenunFontWeight.w700,
       ),
       maxWidth: 76,
     )..layout(maxWidth: 76);
@@ -955,7 +955,7 @@ class _SimpleScatterPainter extends CustomPainter {
     if (xAxisLabel != null) {
       final painter = _textPainter(
         xAxisLabel!,
-        labelStyle.copyWith(fontWeight: FontWeight.w700),
+        labelStyle.copyWith(fontWeight: TenunFontWeight.w700),
         textAlign: TextAlign.center,
       )..layout(maxWidth: plot.width);
       painter.paint(
@@ -969,7 +969,7 @@ class _SimpleScatterPainter extends CustomPainter {
       canvas.rotate(-math.pi / 2);
       final painter = _textPainter(
         yAxisLabel!,
-        labelStyle.copyWith(fontWeight: FontWeight.w700),
+        labelStyle.copyWith(fontWeight: TenunFontWeight.w700),
         textAlign: TextAlign.center,
       )..layout(maxWidth: plot.height);
       painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
@@ -1015,7 +1015,7 @@ class _SimpleScatterPainter extends CustomPainter {
       labelStyle.copyWith(
         color: color,
         fontSize: (labelStyle.fontSize ?? 12) * 0.9,
-        fontWeight: FontWeight.w700,
+        fontWeight: TenunFontWeight.w700,
       ),
       maxWidth: math.min(120.0, plot.width),
       textAlign: TextAlign.center,
@@ -1051,7 +1051,7 @@ class _SimpleScatterPainter extends CustomPainter {
       labelStyle.copyWith(
         color: color,
         fontSize: (labelStyle.fontSize ?? 12) * 0.92,
-        fontWeight: FontWeight.w700,
+        fontWeight: TenunFontWeight.w700,
       ),
       maxWidth: math.min(112.0, plot.width),
       textAlign: TextAlign.center,
@@ -1504,7 +1504,7 @@ class _DefaultScatterTooltip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onInverseSurface,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ),
@@ -1551,7 +1551,7 @@ class _ScatterTooltipRow extends StatelessWidget {
           value,
           style: theme.textTheme.labelSmall?.copyWith(
             color: colorScheme.onInverseSurface,
-            fontWeight: FontWeight.w700,
+            fontWeight: TenunFontWeight.w700,
           ),
         ),
       ],

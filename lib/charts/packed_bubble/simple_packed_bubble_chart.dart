@@ -143,12 +143,16 @@ class SimplePackedBubbleChart extends StatelessWidget {
 
         final resolvedLabelStyle =
             labelStyle ??
-            theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700) ??
-            const TextStyle(fontSize: 11, fontWeight: FontWeight.w700);
+            theme.textTheme.labelSmall?.copyWith(
+              fontWeight: TenunFontWeight.w700,
+            ) ??
+            const TextStyle(fontSize: 11, fontWeight: TenunFontWeight.w700);
         final resolvedValueStyle =
             valueStyle ??
-            theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800) ??
-            const TextStyle(fontSize: 11, fontWeight: FontWeight.w800);
+            theme.textTheme.labelSmall?.copyWith(
+              fontWeight: TenunFontWeight.w800,
+            ) ??
+            const TextStyle(fontSize: 11, fontWeight: TenunFontWeight.w800);
         final resolvedPalette = _resolvePalette(colorScheme, visuals.palette);
 
         return ChartApiSurface(
@@ -614,7 +618,7 @@ class _SimplePackedBubblePainter extends CustomPainter {
       ..sort((a, b) => b.radius.compareTo(a.radius));
     final style = labelStyle.copyWith(
       color: labelStyle.color?.withValues(alpha: 0.88),
-      fontWeight: FontWeight.w600,
+      fontWeight: TenunFontWeight.w600,
     );
     final valueStyleForLegend = valueStyle.copyWith(
       color: valueStyle.color?.withValues(alpha: 0.78),
@@ -1145,7 +1149,7 @@ class _DefaultPackedBubbleTooltip extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: FontWeight.w700,
+      fontWeight: TenunFontWeight.w700,
     );
 
     return Material(
@@ -1185,7 +1189,7 @@ class _DefaultPackedBubbleTooltip extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ),

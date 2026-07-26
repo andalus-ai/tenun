@@ -487,7 +487,7 @@ class _SankeyState extends State<SankeyChartWidget>
               children: [
                 Text(
                   n.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 Text('In:  ${n.inFlow.toStringAsFixed(0)}'),
                 Text('Out: ${n.outFlow.toStringAsFixed(0)}'),

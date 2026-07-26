@@ -8,7 +8,7 @@ Tenun is a production-ready Flutter charting package that delivers **60+ chart t
 
 ## Package Split Note
 
-Use `package:tenun/tenun_core.dart` for the Apache/free-tier charting surface.
+Use `package:tenun/tenun.dart` for the Apache/free-tier charting surface.
 The broader `package:tenun/tenun.dart` barrel is a temporary compatibility
 surface while existing apps migrate. Commercial financial, enterprise,
 advanced statistical, hierarchy/flow, and AI/ML chart families should be

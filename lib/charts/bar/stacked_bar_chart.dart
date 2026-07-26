@@ -75,7 +75,7 @@ class _StackedBarChartWidgetState extends State<StackedBarChartWidget>
                 widget.config.title!.text!,
                 style: TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: TenunFontWeight.bold,
                   color: Theme.of(context).textTheme.titleLarge?.color,
                 ),
               ),

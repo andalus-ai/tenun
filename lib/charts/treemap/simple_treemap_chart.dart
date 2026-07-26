@@ -158,12 +158,12 @@ class SimpleTreemapChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -628,7 +628,7 @@ class _SimpleTreemapPainter extends CustomPainter {
         text: label,
         style: labelStyle.copyWith(
           color: textColor,
-          fontWeight: FontWeight.w800,
+          fontWeight: TenunFontWeight.w800,
           fontSize: math.min(labelStyle.fontSize ?? 12, padded.height * 0.32),
         ),
       ),
@@ -993,7 +993,7 @@ class _DefaultTreemapTooltip extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: FontWeight.w700,
+      fontWeight: TenunFontWeight.w700,
     );
 
     return Material(
@@ -1033,7 +1033,7 @@ class _DefaultTreemapTooltip extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ),

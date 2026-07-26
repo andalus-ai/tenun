@@ -144,12 +144,12 @@ class SimpleDonutChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
         final resolvedPalette = _resolvePalette(colorScheme, visuals.palette);
 
@@ -595,7 +595,7 @@ class _SimpleDonutPainter extends CustomPainter {
       centerValue,
       valueStyle.copyWith(
         fontSize: math.min(24, (valueStyle.fontSize ?? 12) * 1.55),
-        fontWeight: FontWeight.w800,
+        fontWeight: TenunFontWeight.w800,
       ),
       maxWidth: innerRadius * 1.5,
       textAlign: TextAlign.center,
@@ -641,7 +641,7 @@ class _SimpleDonutPainter extends CustomPainter {
         label,
         valueStyle.copyWith(
           color: _segmentColor(segment.data, index),
-          fontWeight: FontWeight.w800,
+          fontWeight: TenunFontWeight.w800,
         ),
         textAlign: TextAlign.center,
       )..layout();
@@ -685,7 +685,7 @@ class _SimpleDonutPainter extends CustomPainter {
         '${segment.data.label}$value',
         labelStyle.copyWith(
           color: active ? valueStyle.color : labelStyle.color,
-          fontWeight: active ? FontWeight.w700 : labelStyle.fontWeight,
+          fontWeight: active ? TenunFontWeight.w700 : labelStyle.fontWeight,
         ),
         maxWidth: layout.legendRect.width - 14,
       )..layout(maxWidth: layout.legendRect.width - 14);
@@ -1007,7 +1007,7 @@ class _DefaultDonutTooltip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onInverseSurface,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ],

@@ -163,23 +163,23 @@ class SimpleCorrelationMatrixChart extends StatelessWidget {
             labelStyle ??
             theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurfaceVariant,
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
         final resolvedValueStyle =
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
+              fontWeight: TenunFontWeight.w800,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: TenunFontWeight.w800,
             );
         final child = SizedBox(
           width: width,
@@ -678,7 +678,9 @@ class _DefaultCorrelationTooltip extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          fontWeight: TenunFontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -690,7 +692,7 @@ class _DefaultCorrelationTooltip extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   value,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: TenunFontWeight.w800),
                 ),
               ],
             ),

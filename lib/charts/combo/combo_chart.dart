@@ -276,7 +276,10 @@ class _ComboState extends State<ComboChartWidget>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(cat, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  cat,
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                ),
                 ...cfg.comboSeries.asMap().entries.map((e) {
                   final v = _hovIdx < e.value.values.length
                       ? e.value.values[_hovIdx]

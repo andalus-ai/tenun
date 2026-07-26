@@ -403,7 +403,7 @@ class _TreemapChartWidgetState extends State<TreemapChartWidget> {
                 _hoveredName ?? '',
                 style: theme.typography.tooltipStyle.copyWith(
                   color: theme.tooltipTextColor,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: TenunFontWeight.bold,
                 ),
               ),
               Text(
@@ -482,12 +482,12 @@ class _TreemapPainter extends ChartPainterBase {
     final style =
         theme.typography.dataLabelStyle?.copyWith(
           color: contrastColor,
-          fontWeight: FontWeight.w600,
+          fontWeight: TenunFontWeight.w600,
         ) ??
         TextStyle(
           fontSize: 11,
           color: contrastColor,
-          fontWeight: FontWeight.w600,
+          fontWeight: TenunFontWeight.w600,
         );
 
     final nameTp = textPainterCache.get(
@@ -500,7 +500,7 @@ class _TreemapPainter extends ChartPainterBase {
     if (config.showValues && lr.rect.height > 36) {
       final valStyle = style.copyWith(
         fontSize: 10,
-        fontWeight: FontWeight.w400,
+        fontWeight: TenunFontWeight.w400,
       );
       final valTp = textPainterCache.get(
         lr.node.value.toStringAsFixed(1),

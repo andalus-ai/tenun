@@ -84,7 +84,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
               config.title!.text!,
               style: TextStyle(
                 fontSize: config.title!.fontSize,
-                fontWeight: FontWeight.bold,
+                fontWeight: TenunFontWeight.bold,
                 color: config.title!.color,
               ),
             ),

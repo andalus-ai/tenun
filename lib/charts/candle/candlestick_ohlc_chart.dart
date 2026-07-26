@@ -515,7 +515,7 @@ class _CandleState extends State<CandlestickChartWidget>
               children: [
                 Text(
                   b.date,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 Text(
                   'O: ${b.open.toStringAsFixed(2)}   H: ${b.high.toStringAsFixed(2)}',

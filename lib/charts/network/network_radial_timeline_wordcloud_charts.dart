@@ -403,7 +403,7 @@ class _NetworkState extends State<NetworkChartWidget>
               children: [
                 Text(
                   n.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 if (n.group != null) Text('Group: ${n.group}'),
                 Text('In: $inDeg  Out: $outDeg'),
@@ -725,7 +725,7 @@ class _RadialPainter extends ChartPainterBase {
           theme.typography.axisLabelStyle.copyWith(
             color: color,
             fontSize: 10,
-            fontWeight: FontWeight.w600,
+            fontWeight: TenunFontWeight.w600,
           ),
         );
         tp.paint(canvas, Offset(lx - tp.width / 2, ly - tp.height / 2));
@@ -984,7 +984,7 @@ class _TimelinePainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: theme.titleColor,
           fontSize: 11.5,
-          fontWeight: FontWeight.w600,
+          fontWeight: TenunFontWeight.w600,
         ),
         maxWidth: size.width - lineX - dotR - 20,
       );
@@ -1322,7 +1322,7 @@ class _WordcloudPainter extends ChartPainterBase {
         w.text,
         TextStyle(
           fontSize: w.fontSize,
-          fontWeight: FontWeight.w700,
+          fontWeight: TenunFontWeight.w700,
           color: w.color,
           fontFamily: config.theme.typography.fontFamily.isEmpty
               ? null

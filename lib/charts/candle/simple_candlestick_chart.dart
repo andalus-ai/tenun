@@ -212,12 +212,12 @@ class SimpleCandlestickChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -764,7 +764,7 @@ class _SimpleCandlestickPainter extends CustomPainter {
           Offset(rect.left + 6, top + 3),
           labelStyle.copyWith(
             color: (band.color ?? bullishColor).withValues(alpha: 0.9),
-            fontWeight: FontWeight.w700,
+            fontWeight: TenunFontWeight.w700,
           ),
         );
       }
@@ -828,7 +828,7 @@ class _SimpleCandlestickPainter extends CustomPainter {
           canvas,
           line.label!,
           Offset(rect.left + 6, y - 16),
-          labelStyle.copyWith(color: color, fontWeight: FontWeight.w700),
+          labelStyle.copyWith(color: color, fontWeight: TenunFontWeight.w700),
         );
       }
     }
@@ -1309,12 +1309,12 @@ class _DefaultCandlestickTooltip extends StatelessWidget {
           style:
               theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w600,
+                fontWeight: TenunFontWeight.w600,
               ) ??
               TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 11,
-                fontWeight: FontWeight.w600,
+                fontWeight: TenunFontWeight.w600,
               ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1336,7 +1336,7 @@ class _DefaultCandlestickTooltip extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: TenunFontWeight.w800),
                     ),
                   ),
                 ],
@@ -1376,7 +1376,10 @@ class _TooltipRow extends StatelessWidget {
           Expanded(child: Text(label)),
           Text(
             value,
-            style: TextStyle(color: valueColor, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: valueColor,
+              fontWeight: TenunFontWeight.w800,
+            ),
           ),
         ],
       ),

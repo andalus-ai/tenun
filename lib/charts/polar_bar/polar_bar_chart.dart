@@ -244,7 +244,10 @@ class _PolarBarState extends State<PolarBarChartWidget>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(cat, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  cat,
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                ),
                 ...cfg.series.asMap().entries.map((e) {
                   final val = _hovCat < (e.value.data?.length ?? 0)
                       ? e.value.data![_hovCat]
@@ -419,7 +422,7 @@ class _PolarBarPainter extends ChartPainterBase {
           theme.typography.axisLabelStyle.copyWith(
             color: isHov ? theme.titleColor : theme.axisLabelColor,
             fontSize: 10,
-            fontWeight: isHov ? FontWeight.w600 : FontWeight.w400,
+            fontWeight: isHov ? TenunFontWeight.w600 : TenunFontWeight.w400,
           ),
           maxWidth: 60,
           align: TextAlign.center,

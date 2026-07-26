@@ -142,23 +142,23 @@ class SimpleWordCloudChart extends StatelessWidget {
             textStyle ??
             theme.textTheme.bodyMedium?.copyWith(
               color: wordColor ?? visuals.wordColor,
-              fontWeight: FontWeight.w800,
+              fontWeight: TenunFontWeight.w800,
             ) ??
             TextStyle(
               color: wordColor ?? visuals.wordColor,
               fontSize: 14,
-              fontWeight: FontWeight.w800,
+              fontWeight: TenunFontWeight.w800,
             );
         final resolvedValueStyle =
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: labelColor ?? visuals.labelColor,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: labelColor ?? visuals.labelColor,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -668,10 +668,10 @@ class _WordCloudGeometry {
       var style = textStyle.copyWith(
         fontSize: fontSize,
         fontWeight: normalized > 0.72
-            ? FontWeight.w900
+            ? TenunFontWeight.w900
             : normalized > 0.36
-            ? FontWeight.w800
-            : FontWeight.w700,
+            ? TenunFontWeight.w800
+            : TenunFontWeight.w700,
       );
       var metrics = _measure(word.text, style, rotated);
       if (metrics.width > plotRect.width * 0.86) {
@@ -983,12 +983,12 @@ class _DefaultWordCloudTooltip extends StatelessWidget {
           style:
               theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w600,
+                fontWeight: TenunFontWeight.w600,
               ) ??
               TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 11,
-                fontWeight: FontWeight.w600,
+                fontWeight: TenunFontWeight.w600,
               ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -998,7 +998,7 @@ class _DefaultWordCloudTooltip extends StatelessWidget {
                 word.text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: TenunFontWeight.w800),
               ),
               if (word.group != null && word.group!.isNotEmpty) ...[
                 const SizedBox(height: 3),
@@ -1010,7 +1010,7 @@ class _DefaultWordCloudTooltip extends StatelessWidget {
                   const Expanded(child: Text('Value')),
                   Text(
                     formattedValue,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: TenunFontWeight.w800),
                   ),
                 ],
               ),

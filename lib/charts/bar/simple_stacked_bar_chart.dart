@@ -142,12 +142,12 @@ class SimpleStackedBarChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -918,7 +918,7 @@ class _SimpleStackedBarChartPainter extends CustomPainter {
       labelStyle.copyWith(
         color: color,
         fontSize: (labelStyle.fontSize ?? 12) * 0.9,
-        fontWeight: FontWeight.w700,
+        fontWeight: TenunFontWeight.w700,
       ),
       maxWidth: maxWidth,
       textAlign: TextAlign.center,
@@ -1023,7 +1023,7 @@ class _SimpleStackedBarChartPainter extends CustomPainter {
       labelStyle.copyWith(
         color: color,
         fontSize: (labelStyle.fontSize ?? 12) * 0.92,
-        fontWeight: FontWeight.w700,
+        fontWeight: TenunFontWeight.w700,
       ),
       maxWidth: math.min(112.0, plot.width),
       textAlign: TextAlign.center,
@@ -1567,7 +1567,7 @@ class _DefaultStackedBarTooltip extends StatelessWidget {
               style: TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: TenunFontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
@@ -1604,7 +1604,7 @@ class _DefaultStackedBarTooltip extends StatelessWidget {
                       style: TextStyle(
                         color: colorScheme.onInverseSurface,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: TenunFontWeight.w700,
                       ),
                     ),
                   ],

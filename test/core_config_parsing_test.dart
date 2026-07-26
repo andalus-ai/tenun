@@ -72,8 +72,8 @@ void main() {
       });
 
       final line = config as LineChartConfig;
-      expect(line.title?.textStyle.fontStyle, FontStyle.italic);
-      expect(line.title?.textStyle.fontWeight, FontWeight.w700);
+      expect(line.title?.textStyle.fontStyle, TenunFontStyle.italic);
+      expect(line.title?.textStyle.fontWeight, TenunFontWeight.w700);
       expect(line.tooltip?.textStyle, isA<ChartTextStyle>());
       expect(line.tooltip?.axisPointer?.lineStyle?.width, 3);
       expect(line.legend?.selected, {'Revenue': true});
@@ -82,7 +82,10 @@ void main() {
       expect(line.grid?.containLabel, isTrue);
       expect(line.grid?.lineStyle.width, 1.5);
       expect(line.xAxis?.axisLine?.lineStyle?.width, 2.5);
-      expect(line.xAxis?.axisLabel?.textStyle?.fontStyle, FontStyle.oblique);
+      expect(
+        line.xAxis?.axisLabel?.textStyle?.fontStyle,
+        TenunFontStyle.oblique,
+      );
       expect(line.xAxisConfig?.categories, ['1', 'B']);
       expect(line.xAxisConfig?.showGrid, isFalse);
       expect(line.series.single.xAxisIndex, 0);

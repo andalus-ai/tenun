@@ -310,7 +310,7 @@ class _FunnelState extends State<FunnelChartWidget>
               children: [
                 Text(
                   item.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 Text('Value: ${_fmt(item.value)}'),
                 Text('Share: $pct%'),
@@ -479,7 +479,9 @@ class _FunnelPainter extends ChartPainterBase {
             theme.typography.axisLabelStyle.copyWith(
               color: Colors.white,
               fontSize: line == item.name ? 11 : 10,
-              fontWeight: line == item.name ? FontWeight.w600 : FontWeight.w400,
+              fontWeight: line == item.name
+                  ? TenunFontWeight.w600
+                  : TenunFontWeight.w400,
             ),
             maxWidth: labelMaxWidth,
             align: TextAlign.center,

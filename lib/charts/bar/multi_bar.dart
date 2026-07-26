@@ -37,7 +37,7 @@ class MultiBarChartWidget extends StatelessWidget {
                 config.title!.text!,
                 style: TextStyle(
                   fontSize: config.title!.fontSize ?? 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: TenunFontWeight.bold,
                   color: config.title!.color,
                 ),
               ),

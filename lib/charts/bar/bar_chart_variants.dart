@@ -293,7 +293,7 @@ class _SimpleBarState extends State<_SimpleBarWidget>
                   _hovIdx < cfg.categories.length
                       ? cfg.categories[_hovIdx]
                       : '',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 ...rows.map((r) => Text(r)),
               ],
@@ -1097,7 +1097,7 @@ class _BarRacePainter extends ChartPainterBase {
       theme.typography.titleStyle.copyWith(
         color: theme.titleColor.withValues(alpha: 0.06),
         fontSize: 56,
-        fontWeight: FontWeight.w900,
+        fontWeight: TenunFontWeight.w900,
       ),
     );
     wm.paint(
@@ -1139,7 +1139,7 @@ class _BarRacePainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: theme.titleColor,
           fontSize: 10.5,
-          fontWeight: FontWeight.w600,
+          fontWeight: TenunFontWeight.w600,
         ),
         maxWidth: labelTextW - 8,
         align: TextAlign.right,
@@ -1165,7 +1165,7 @@ class _BarRacePainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: color,
           fontSize: 10,
-          fontWeight: FontWeight.w600,
+          fontWeight: TenunFontWeight.w600,
         ),
       );
       vtp.paint(
@@ -1244,7 +1244,7 @@ class _BarRacePainter extends ChartPainterBase {
       theme.typography.axisLabelStyle.copyWith(
         color: _safeColor(marker.borderColor, fallbackColor),
         fontSize: contentRect.height * 0.52,
-        fontWeight: FontWeight.w800,
+        fontWeight: TenunFontWeight.w800,
       ),
       maxWidth: contentRect.width,
       align: TextAlign.center,
@@ -1563,7 +1563,9 @@ class _BarGradientPainter extends ChartPainterBase {
               .copyWith(
                 color: isSel ? cEnd : theme.titleColor,
                 fontSize: 9.5,
-                fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isSel
+                    ? TenunFontWeight.bold
+                    : TenunFontWeight.normal,
               ),
         );
         tp.paint(canvas, Offset(cx - tp.width / 2, y - tp.height - 2));
@@ -2685,7 +2687,7 @@ class _NegBarPainter extends ChartPainterBase {
                 .copyWith(
                   color: color,
                   fontSize: 9,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: TenunFontWeight.w600,
                 ),
           );
           final vx = isNeg ? x1 - vtp.width - 4 : x1 + 4;

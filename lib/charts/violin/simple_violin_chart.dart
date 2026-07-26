@@ -190,12 +190,12 @@ class SimpleViolinChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -1034,7 +1034,7 @@ class _SimpleViolinPainter extends CustomPainter {
         style: labelStyle.copyWith(
           color: color,
           fontSize: math.max(9, (labelStyle.fontSize ?? 12) - 1),
-          fontWeight: FontWeight.w700,
+          fontWeight: TenunFontWeight.w700,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1479,7 +1479,7 @@ class _DefaultViolinTooltip extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: FontWeight.w700,
+      fontWeight: TenunFontWeight.w700,
     );
 
     return Material(
@@ -1519,7 +1519,7 @@ class _DefaultViolinTooltip extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ),

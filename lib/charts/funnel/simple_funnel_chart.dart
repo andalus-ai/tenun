@@ -159,23 +159,23 @@ class SimpleFunnelChart extends StatelessWidget {
             labelStyle ??
             theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
         final resolvedValueStyle =
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
+              fontWeight: TenunFontWeight.w600,
             ) ??
             TextStyle(
               color: colorScheme.onSurfaceVariant,
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: TenunFontWeight.w600,
             );
         final resolvedPalette = _resolvePalette(colorScheme, visuals.palette);
 
@@ -1049,7 +1049,7 @@ class _DefaultFunnelTooltip extends StatelessWidget {
                     style: TextStyle(
                       color: colorScheme.onInverseSurface,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ),
@@ -1077,7 +1077,7 @@ class _DefaultFunnelTooltip extends StatelessWidget {
                       style: TextStyle(
                         color: colorScheme.onInverseSurface,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: TenunFontWeight.w700,
                       ),
                     ),
                   ],

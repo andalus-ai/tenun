@@ -196,12 +196,12 @@ class SimpleBoxenPlotChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: TenunFontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -1246,7 +1246,7 @@ class _DefaultBoxenPlotTooltip extends StatelessWidget {
                     style: TextStyle(
                       color: colorScheme.onInverseSurface,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: TenunFontWeight.w700,
                     ),
                   ),
                 ),
@@ -1274,7 +1274,7 @@ class _DefaultBoxenPlotTooltip extends StatelessWidget {
                       style: TextStyle(
                         color: colorScheme.onInverseSurface,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: TenunFontWeight.w700,
                       ),
                     ),
                   ],

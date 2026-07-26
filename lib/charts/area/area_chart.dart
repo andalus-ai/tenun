@@ -74,7 +74,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
               config.title!.text!,
               style: TextStyle(
                 fontSize: config.title?.fontSize ?? 16,
-                fontWeight: FontWeight.w600,
+                fontWeight: TenunFontWeight.w600,
                 color: _safeColor(config.title?.textStyle.color, Colors.black),
               ),
             ),
@@ -358,7 +358,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
                 category,
                 style: TextStyle(
                   color: textColor,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: TenunFontWeight.w600,
                   fontSize: fontSize,
                 ),
               ),

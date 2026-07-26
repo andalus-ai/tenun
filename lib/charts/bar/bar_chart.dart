@@ -78,7 +78,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
                     data['label'] ?? '',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: TenunFontWeight.bold,
                       fontSize: 13,
                     ),
                   ),
@@ -172,7 +172,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
             widget.config.title!.text!,
             style: TextStyle(
               fontSize: widget.config.title!.fontSize ?? 16,
-              fontWeight: FontWeight.bold,
+              fontWeight: TenunFontWeight.bold,
               color:
                   widget.config.title!.color ??
                   Theme.of(context).textTheme.titleLarge?.color,
@@ -599,7 +599,7 @@ class BarChartPainter extends CustomPainter {
           style: const TextStyle(
             color: Colors.white70,
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: TenunFontWeight.w500,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -627,7 +627,7 @@ class BarChartPainter extends CustomPainter {
           style: const TextStyle(
             color: Colors.white70,
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: TenunFontWeight.w500,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -702,7 +702,7 @@ class BarChartPainter extends CustomPainter {
           style: const TextStyle(
             color: Colors.white70,
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: TenunFontWeight.w500,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -739,7 +739,7 @@ class BarChartPainter extends CustomPainter {
           style: const TextStyle(
             color: Colors.white70,
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: TenunFontWeight.w500,
           ),
         ),
         textDirection: TextDirection.ltr,

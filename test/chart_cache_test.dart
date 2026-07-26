@@ -138,21 +138,21 @@ void main() {
         'Revenue',
         const material.TextStyle(
           fontSize: 12,
-          fontWeight: material.FontWeight.w400,
+          fontWeight: material.TenunFontWeight.w400,
         ),
       );
       final bold = textPainterCache.get(
         'Revenue',
         const material.TextStyle(
           fontSize: 12,
-          fontWeight: material.FontWeight.w700,
+          fontWeight: material.TenunFontWeight.w700,
         ),
       );
       final normalAgain = textPainterCache.get(
         'Revenue',
         const material.TextStyle(
           fontSize: 12,
-          fontWeight: material.FontWeight.w400,
+          fontWeight: material.TenunFontWeight.w400,
         ),
       );
 
@@ -160,11 +160,11 @@ void main() {
       expect(identical(normal, normalAgain), isTrue);
       expect(
         (normal.text as material.TextSpan).style?.fontWeight,
-        material.FontWeight.w400,
+        material.TenunFontWeight.w400,
       );
       expect(
         (bold.text as material.TextSpan).style?.fontWeight,
-        material.FontWeight.w700,
+        material.TenunFontWeight.w700,
       );
       expect(chartRenderCacheStats.textPainters.misses, 2);
       expect(chartRenderCacheStats.textPainters.hits, 1);

@@ -862,7 +862,7 @@ class _ErrorBarState extends State<ErrorBarChartWidget>
                   _hovCat < cfg.categories.length
                       ? cfg.categories[_hovCat]
                       : '',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
                 ),
                 ...cfg.errorData.asMap().entries.map((e) {
                   if (_hovCat >= e.value.length) return const SizedBox();

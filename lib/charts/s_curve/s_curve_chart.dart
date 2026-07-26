@@ -83,7 +83,7 @@ class _SCurveChartWidgetState extends State<SCurveChartWidget>
               config.title!.text ?? '',
               style: TextStyle(
                 fontSize: config.title!.fontSize,
-                fontWeight: FontWeight.bold,
+                fontWeight: TenunFontWeight.bold,
               ),
             ),
           ),
