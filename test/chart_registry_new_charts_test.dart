@@ -16,24 +16,13 @@ import 'package:tenun/charts/rigeline/ridgeline_strip_error_bar_charts.dart';
 import 'package:tenun/charts/slope/slope_dumbbell_areabump_charts.dart';
 import 'package:tenun/charts/sparkline/sparkline_chart.dart';
 
-import 'package:tenun/charts/bar/bar_chart_variants.dart';
-import 'package:tenun/charts/bar/rainfall_chart.dart';
-import 'package:tenun/charts/bullet/bullet_chart.dart';
-import 'package:tenun/charts/calendar/calendar_chart.dart';
-import 'package:tenun/charts/choroplet/choropleth_chart.dart';
-import 'package:tenun/charts/combo/combo_chart.dart';
-import 'package:tenun/charts/histogram/histogram_chart.dart';
-import 'package:tenun/charts/line/line_area_variants.dart';
-import 'package:tenun/charts/lollipop/lollipop_chart.dart';
-import 'package:tenun/charts/network/network_radial_timeline_wordcloud_charts.dart';
-import 'package:tenun/charts/pararel/pararel_chart.dart';
-import 'package:tenun/charts/pie/pie_chart_variants.dart';
-import 'package:tenun/charts/rigeline/ridgeline_strip_error_bar_charts.dart';
-import 'package:tenun/charts/slope/slope_dumbbell_areabump_charts.dart';
-import 'package:tenun/charts/sparkline/sparkline_chart.dart';
 import 'package:tenun/charts/trading/trading_charts.dart';
-import 'package:tenun/registry/bundle_cartesian.dart' hide lineRegistration, areaRegistration, barRegistration, scatterRegistration;
-import 'package:tenun/registry/bundle_financial.dart';
+import 'package:tenun/registry/bundle_cartesian.dart'
+    hide
+        lineRegistration,
+        areaRegistration,
+        barRegistration,
+        scatterRegistration;
 import 'package:tenun/registry/bundle_flow.dart';
 import 'package:tenun/registry/bundle_geo.dart';
 import 'package:tenun/registry/bundle_radial.dart';
@@ -47,8 +36,6 @@ import 'package:tenun/registry/bundle_common.dart';
 import 'package:tenun/charts/violin/violin_chart.dart';
 import 'package:tenun/registry/bundle_cartesian.dart'
     hide lineRegistration, areaRegistration;
-import 'package:tenun/registry/bundle_common.dart';
-
 
 void _registerAllBundles() {
   allChartsBundle.register();

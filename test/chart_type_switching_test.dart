@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/registry/bundle_calendar.dart';
 import 'package:tenun/registry/bundle_cartesian.dart';
 import 'package:tenun/registry/bundle_common.dart';
-import 'package:tenun/registry/bundle_financial.dart';
 import 'package:tenun/registry/bundle_flow.dart';
 import 'package:tenun/registry/bundle_geo.dart';
 import 'package:tenun/registry/bundle_graph.dart';

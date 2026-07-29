@@ -205,23 +205,23 @@ class SimpleNetworkGraphChart extends StatelessWidget {
             labelStyle ??
             theme.textTheme.bodySmall?.copyWith(
               color: labelColor ?? visuals.labelColor,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: labelColor ?? visuals.labelColor,
               fontSize: 12,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
         final resolvedValueStyle =
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             );
 
         return ChartApiSurface(
@@ -1374,12 +1374,12 @@ class _DefaultNetworkTooltip extends StatelessWidget {
           style:
               theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onInverseSurface,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ) ??
               TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 11,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1389,7 +1389,7 @@ class _DefaultNetworkTooltip extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 3),
@@ -1401,7 +1401,7 @@ class _DefaultNetworkTooltip extends StatelessWidget {
                   const Expanded(child: Text('Value')),
                   Text(
                     formattedValue,
-                    style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),

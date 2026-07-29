@@ -449,7 +449,7 @@ class _MultiXAxisLabelsLayer extends BaseRenderLayer {
         theme.typography.axisLabelStyle.copyWith(
           color: color,
           fontSize: 9,
-          fontWeight: TenunFontWeight.w600,
+          fontWeight: FontWeight.w600,
         ),
       );
       final lblY = isTop ? 2.0 : size.height - axLbl.height - 1;

@@ -139,12 +139,12 @@ class SimpleStepChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -667,7 +667,7 @@ class _SimpleStepPainter extends CustomPainter {
       _paintText(
         canvas,
         valueFormatter(value),
-        valueStyle.copyWith(fontWeight: TenunFontWeight.w500),
+        valueStyle.copyWith(fontWeight: FontWeight.w500),
         Offset(geometry.plot.left - 8, y),
         TextAlign.right,
         math.max(30, padding.left - 14),
@@ -1137,7 +1137,7 @@ class _DefaultStepTooltip extends StatelessWidget {
             Text(
               title,
               style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: TenunFontWeight.w800,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 6),
@@ -1189,7 +1189,7 @@ class _StepTooltipRow extends StatelessWidget {
           Text(
             value,
             style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],

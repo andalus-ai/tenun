@@ -227,10 +227,7 @@ class _LollipopState extends State<LollipopChartWidget>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  cat,
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
-                ),
+                Text(cat, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ...cfg.series.asMap().entries.map((e) {
                   final data = e.value.data ?? [];
                   final v = _hovIdx < data.length

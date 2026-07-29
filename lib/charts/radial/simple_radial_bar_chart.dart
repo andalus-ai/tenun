@@ -164,12 +164,12 @@ class SimpleRadialBarChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
         final resolvedPalette = _resolvePalette(colorScheme, visuals.palette);
 
@@ -675,7 +675,7 @@ class _SimpleRadialBarPainter extends CustomPainter {
     final label = showValues ? percentFormatter(pct) : item.label;
     final painter = _textPainter(
       label,
-      valueStyle.copyWith(color: color, fontWeight: TenunFontWeight.w800),
+      valueStyle.copyWith(color: color, fontWeight: FontWeight.w800),
       textAlign: TextAlign.center,
     )..layout();
     final x = _safeClamp(
@@ -697,7 +697,7 @@ class _SimpleRadialBarPainter extends CustomPainter {
       centerValue,
       valueStyle.copyWith(
         fontSize: math.min(24, (valueStyle.fontSize ?? 12) * 1.55),
-        fontWeight: TenunFontWeight.w800,
+        fontWeight: FontWeight.w800,
       ),
       textAlign: TextAlign.center,
     )..layout(maxWidth: layout.centerTextWidth);
@@ -744,7 +744,7 @@ class _SimpleRadialBarPainter extends CustomPainter {
         '${item.label}$value',
         labelStyle.copyWith(
           color: active ? valueStyle.color : labelStyle.color,
-          fontWeight: active ? TenunFontWeight.w700 : labelStyle.fontWeight,
+          fontWeight: active ? FontWeight.w700 : labelStyle.fontWeight,
         ),
         maxWidth: layout.legendRect.width - 14,
       )..layout(maxWidth: layout.legendRect.width - 14);
@@ -1044,7 +1044,7 @@ class _DefaultRadialBarTooltip extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: TenunFontWeight.w700,
+      fontWeight: FontWeight.w700,
     );
 
     return Material(
@@ -1084,7 +1084,7 @@ class _DefaultRadialBarTooltip extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: TenunFontWeight.w700,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

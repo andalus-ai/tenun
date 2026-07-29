@@ -200,12 +200,12 @@ class SimpleGanttChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
         final resolvedPalette = _resolvePalette(colorScheme, visuals.barColor);
 
@@ -833,7 +833,7 @@ class _SimpleGanttPainter extends CustomPainter {
         task.label,
         labelStyle.copyWith(
           color: selected ? valueStyle.color : labelStyle.color,
-          fontWeight: selected ? TenunFontWeight.w700 : labelStyle.fontWeight,
+          fontWeight: selected ? FontWeight.w700 : labelStyle.fontWeight,
         ),
         Offset(padding.left - 10, hit.rowCenter),
         TextAlign.right,
@@ -1220,7 +1220,7 @@ class _DefaultGanttTooltip extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: TenunFontWeight.w700,
+      fontWeight: FontWeight.w700,
     );
 
     return Material(
@@ -1260,7 +1260,7 @@ class _DefaultGanttTooltip extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: TenunFontWeight.w700,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

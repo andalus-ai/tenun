@@ -365,7 +365,7 @@ class _DonutState extends State<_DonutWidget>
               children: [
                 Text(
                   s.name,
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('${s.value.toStringAsFixed(1)}  ($pct%)'),
               ],
@@ -478,7 +478,7 @@ class _DonutPainter extends ChartPainterBase {
               .copyWith(
                 color: Colors.white,
                 fontSize: 9.5,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
         );
         tp.paint(canvas, Offset(lx - tp.width / 2, ly - tp.height / 2));
@@ -719,7 +719,7 @@ class _HalfDonutPainter extends ChartPainterBase {
           theme.typography.axisLabelStyle.copyWith(
             color: color,
             fontSize: 9.5,
-            fontWeight: TenunFontWeight.w600,
+            fontWeight: FontWeight.w600,
           ),
         );
         tp.paint(canvas, Offset(lx - tp.width / 2, ly - tp.height / 2));
@@ -892,7 +892,7 @@ class _PaddedPiePainter extends ChartPainterBase {
               .copyWith(
                 color: Colors.white,
                 fontSize: 9.5,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
         );
         tp.paint(canvas, Offset(lx - tp.width / 2, ly - tp.height / 2));
@@ -1512,7 +1512,7 @@ class _PartPiePainter extends ChartPainterBase {
                 .copyWith(
                   color: Colors.white,
                   fontSize: 9.5,
-                  fontWeight: TenunFontWeight.w600,
+                  fontWeight: FontWeight.w600,
                 ),
           );
           tp.paint(

@@ -81,7 +81,7 @@ class _ParetoChartWidgetState extends State<ParetoChartWidget>
               config.title!.text ?? '',
               style: TextStyle(
                 fontSize: config.title!.fontSize,
-                fontWeight: TenunFontWeight.bold,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),

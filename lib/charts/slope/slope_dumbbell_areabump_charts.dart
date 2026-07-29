@@ -266,7 +266,7 @@ class _SlopePainter extends ChartPainterBase {
         cols[ci],
         theme.typography.axisLabelStyle.copyWith(
           color: theme.titleColor,
-          fontWeight: TenunFontWeight.w600,
+          fontWeight: FontWeight.w600,
           fontSize: 11,
         ),
       );
@@ -559,7 +559,7 @@ class _DumbbellState extends State<DumbbellChartWidget>
                   _hovCat < cfg.categories.length
                       ? cfg.categories[_hovCat]
                       : '',
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 ...cfg.series.asMap().entries.map((e) {
                   final v = _seriesValueAt(e.value, _hovCat);
@@ -693,7 +693,7 @@ class _DumbbellPainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: isHov ? theme.titleColor : theme.axisLabelColor,
           fontSize: 10,
-          fontWeight: isHov ? TenunFontWeight.w600 : TenunFontWeight.normal,
+          fontWeight: isHov ? FontWeight.w600 : FontWeight.normal,
         ),
         maxWidth: catLabelW - 8,
         align: TextAlign.right,
@@ -756,7 +756,7 @@ class _DumbbellPainter extends ChartPainterBase {
             theme.typography.axisLabelStyle.copyWith(
               color: item.color,
               fontSize: 9,
-              fontWeight: TenunFontWeight.w600,
+              fontWeight: FontWeight.w600,
             ),
           );
           vtp.paint(canvas, Offset(x - vtp.width / 2, cy - r - vtp.height - 1));
@@ -1016,7 +1016,7 @@ class _AreaBumpState extends State<AreaBumpChartWidget>
               children: [
                 Text(
                   b.name,
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('Ranks: ${b.ranks.join(' → ')}'),
               ],
@@ -1234,7 +1234,7 @@ class _AreaBumpPainter extends ChartPainterBase {
           theme.typography.axisLabelStyle.copyWith(
             color: color,
             fontSize: 9.5,
-            fontWeight: TenunFontWeight.w600,
+            fontWeight: FontWeight.w600,
           ),
           maxWidth: labelW + 60,
         );

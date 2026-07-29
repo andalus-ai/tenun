@@ -392,7 +392,7 @@ class _WaterfallState extends State<WaterfallChartWidget>
               children: [
                 Text(
                   c.item.name,
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('$sign${c.item.value.toStringAsFixed(0)}'),
                 Text('Running total: ${c.top.toStringAsFixed(0)}'),

@@ -345,7 +345,7 @@ class _CustomPieLabelsLayer extends BaseRenderLayer {
               .copyWith(
                 color: Colors.white,
                 fontSize: 9.5,
-                fontWeight: TenunFontWeight.w700,
+                fontWeight: FontWeight.w700,
               ),
         );
         tp.paint(canvas, Offset(lx - tp.width / 2, ly - tp.height / 2));

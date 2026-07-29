@@ -162,12 +162,12 @@ class SimpleSunburstChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -692,7 +692,7 @@ class _SimpleSunburstPainter extends CustomPainter {
         text: segment.data.label,
         style: labelStyle.copyWith(
           color: textColor,
-          fontWeight: TenunFontWeight.w800,
+          fontWeight: FontWeight.w800,
           fontSize: math.max(9, math.min(labelStyle.fontSize ?? 12, 12)),
         ),
       ),
@@ -741,7 +741,7 @@ class _SimpleSunburstPainter extends CustomPainter {
         text: label,
         style: valueStyle.copyWith(
           color: valueStyle.color,
-          fontWeight: TenunFontWeight.w800,
+          fontWeight: FontWeight.w800,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1062,7 +1062,7 @@ class _DefaultSunburstTooltip extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurface,
-      fontWeight: TenunFontWeight.w700,
+      fontWeight: FontWeight.w700,
     );
 
     return Material(
@@ -1102,7 +1102,7 @@ class _DefaultSunburstTooltip extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: TenunFontWeight.w700,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

@@ -162,7 +162,7 @@ class _WaterfallChartState extends State<WaterfallChart>
                       widget.tooltipTextStyle?.copyWith(color: Colors.white) ??
                       const TextStyle(
                         color: Colors.white,
-                        fontWeight: TenunFontWeight.bold,
+                        fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
                 ),
@@ -272,14 +272,14 @@ class _WaterfallChartState extends State<WaterfallChart>
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: Colors.grey[600],
                                 fontSize: 11,
-                                fontWeight: TenunFontWeight.w500,
+                                fontWeight: FontWeight.w500,
                               ),
                           valueTextStyle:
                               widget.valueTextStyle ??
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: Colors.grey[800],
                                 fontSize: 10,
-                                fontWeight: TenunFontWeight.w600,
+                                fontWeight: FontWeight.w600,
                               ),
                           axisTextStyle:
                               widget.axisTextStyle ??
@@ -329,7 +329,7 @@ class _WaterfallChartState extends State<WaterfallChart>
             Text(
               widget.title!,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: TenunFontWeight.bold,
+                fontWeight: FontWeight.bold,
                 color: Colors.grey[800],
               ),
             ),
@@ -446,7 +446,7 @@ class _WaterfallChartState extends State<WaterfallChart>
           style: const TextStyle(
             fontSize: 12,
             color: Colors.black54,
-            fontWeight: TenunFontWeight.w500,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],
@@ -1184,7 +1184,7 @@ class _EnhancedWaterfallChartExampleState
                       const SizedBox(width: 8),
                       Text(
                         'Selected: $_selectedInfo',
-                        style: const TextStyle(fontWeight: TenunFontWeight.w500),
+                        style: const TextStyle(fontWeight: FontWeight.w500),
                       ),
                       const SizedBox(width: 8),
                       IconButton(
@@ -1208,7 +1208,7 @@ class _EnhancedWaterfallChartExampleState
               'Compact Version',
               style: TextStyle(
                 fontSize: 20,
-                fontWeight: TenunFontWeight.bold,
+                fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
             ),
@@ -1242,7 +1242,7 @@ class _EnhancedWaterfallChartExampleState
           'Enhanced Features',
           style: TextStyle(
             fontSize: 20,
-            fontWeight: TenunFontWeight.bold,
+            fontWeight: FontWeight.bold,
             color: Colors.black87,
           ),
         ),
@@ -1323,7 +1323,7 @@ class _EnhancedWaterfallChartExampleState
                     child: Text(
                       title,
                       style: const TextStyle(
-                        fontWeight: TenunFontWeight.bold,
+                        fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
                     ),

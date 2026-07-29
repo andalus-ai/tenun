@@ -442,7 +442,7 @@ class _SunburstPainter extends ChartPainterBase {
         theme.typography.titleStyle.copyWith(
           color: theme.titleColor,
           fontSize: 13,
-          fontWeight: TenunFontWeight.w600,
+          fontWeight: FontWeight.w600,
         ),
         maxWidth: innerR * 1.8,
         align: TextAlign.center,
@@ -552,7 +552,7 @@ class _SunburstPainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: Colors.white,
           fontSize: 9.5,
-          fontWeight: TenunFontWeight.w600,
+          fontWeight: FontWeight.w600,
         ),
         maxWidth: ringW * 1.8,
         align: TextAlign.center,
@@ -608,7 +608,7 @@ class _Tooltip extends StatelessWidget {
               children: [
                 Text(
                   node.name,
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('Value: ${node.total.toStringAsFixed(1)}'),
                 if (node.parent != null)

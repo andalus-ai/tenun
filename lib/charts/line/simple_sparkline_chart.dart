@@ -1006,7 +1006,7 @@ class _DefaultSparklineTooltip extends StatelessWidget {
               style: TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 11,
-                fontWeight: TenunFontWeight.w700,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

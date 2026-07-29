@@ -535,7 +535,7 @@ class _ChoroplethState extends State<ChoroplethChartWidget>
               children: [
                 Text(
                   r.name,
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('Value: $v'),
               ],
@@ -749,7 +749,7 @@ class _ChoroplethPainter extends ChartPainterBase {
           theme.typography.axisLabelStyle.copyWith(
             color: Colors.white.withValues(alpha: .9),
             fontSize: 9,
-            fontWeight: TenunFontWeight.w600,
+            fontWeight: FontWeight.w600,
           ),
         );
         tp.paint(canvas, Offset(cx - tp.width / 2, cy - tp.height / 2));

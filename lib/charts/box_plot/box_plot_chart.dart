@@ -405,7 +405,7 @@ class _BoxState extends State<BoxPlotChartWidget>
                   _hovCat < cfg.categories.length
                       ? cfg.categories[_hovCat]
                       : '',
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('Max:    ${b.max.toStringAsFixed(2)}'),
                 Text('Q3:     ${b.q3.toStringAsFixed(2)}'),

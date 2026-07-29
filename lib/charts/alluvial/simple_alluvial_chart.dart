@@ -183,23 +183,23 @@ class SimpleAlluvialChart extends StatelessWidget {
             labelStyle ??
             theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 12,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
         final resolvedValueStyle =
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontWeight: TenunFontWeight.w600,
+              fontWeight: FontWeight.w600,
             ) ??
             TextStyle(
               color: colorScheme.onSurfaceVariant,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w600,
+              fontWeight: FontWeight.w600,
             );
 
         return ChartApiSurface(
@@ -749,10 +749,7 @@ class _SimpleAlluvialPainter extends CustomPainter {
           width: math.min(96, math.max(52, geometry.stageGap + nodeWidth)),
           height: 16,
         ),
-        valueStyle.copyWith(
-          color: borderColor,
-          fontWeight: TenunFontWeight.w800,
-        ),
+        valueStyle.copyWith(color: borderColor, fontWeight: FontWeight.w800),
         align: TextAlign.center,
       );
     }
@@ -1195,7 +1192,7 @@ class _DefaultAlluvialTooltip extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: TenunFontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 for (final row in rows)
@@ -1211,9 +1208,7 @@ class _DefaultAlluvialTooltip extends StatelessWidget {
                             row.value,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: TenunFontWeight.w700,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],

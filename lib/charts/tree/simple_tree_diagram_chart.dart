@@ -150,23 +150,23 @@ class SimpleTreeDiagramChart extends StatelessWidget {
             labelStyle ??
             theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurfaceVariant,
               fontSize: 12,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
         final resolvedValueStyle =
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             );
 
         return ChartApiSurface(
@@ -604,7 +604,7 @@ class _SimpleTreeDiagramPainter extends CustomPainter {
         color: (active ? node.color : labelStyle.color)?.withValues(
           alpha: progress,
         ),
-        fontWeight: active ? TenunFontWeight.w800 : labelStyle.fontWeight,
+        fontWeight: active ? FontWeight.w800 : labelStyle.fontWeight,
       );
       _drawText(
         canvas,
@@ -1013,12 +1013,12 @@ class _DefaultTreeTooltip extends StatelessWidget {
           style:
               theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onInverseSurface,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ) ??
               TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 11,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1028,7 +1028,7 @@ class _DefaultTreeTooltip extends StatelessWidget {
                 data.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 3),
               Text(trail, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -1039,7 +1039,7 @@ class _DefaultTreeTooltip extends StatelessWidget {
                   const Spacer(),
                   Text(
                     formattedValue,
-                    style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),

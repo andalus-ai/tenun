@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/bar/bar_chart_variants.dart';
@@ -36,7 +37,9 @@ void main() {
           child: TenunChartFromJson(
             jsonConfig: payload,
             onRenderError: (error, stackTrace) {
-              print('Render error for ${payload['type']}: $error');
+              if (kDebugMode) {
+                print('Render error for ${payload['type']}: $error');
+              }
             },
           ),
         ),

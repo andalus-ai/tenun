@@ -166,12 +166,12 @@ class SimpleGaugeChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.headlineSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 24,
-              fontWeight: TenunFontWeight.w800,
+              fontWeight: FontWeight.w800,
             );
 
         return ChartApiSurface(
@@ -693,7 +693,7 @@ class _SimpleGaugePainter extends CustomPainter {
       labelStyle.copyWith(
         color: targetColor,
         fontSize: (labelStyle.fontSize ?? 12) * 0.9,
-        fontWeight: TenunFontWeight.w800,
+        fontWeight: FontWeight.w800,
       ),
       maxWidth: 72,
       textAlign: TextAlign.center,
@@ -1020,7 +1020,7 @@ class _DefaultGaugeTooltip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onInverseSurface,
-                      fontWeight: TenunFontWeight.w700,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],

@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
-import 'package:tenun/registry/bundle_cartesian.dart' hide lineRegistration, areaRegistration, barRegistration, scatterRegistration;
-import 'package:tenun/registry/bundle_financial.dart';
+import 'package:tenun/registry/bundle_cartesian.dart'
+    hide
+        lineRegistration,
+        areaRegistration,
+        barRegistration,
+        scatterRegistration;
 import 'package:tenun/registry/bundle_flow.dart';
 import 'package:tenun/registry/bundle_geo.dart';
 import 'package:tenun/registry/bundle_radial.dart';

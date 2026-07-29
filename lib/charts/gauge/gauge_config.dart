@@ -481,7 +481,7 @@ class _GaugePainter extends ChartPainterBase {
         theme.typography.titleStyle.copyWith(
           color: config.valueColor ?? theme.titleColor,
           fontSize: 22,
-          fontWeight: TenunFontWeight.w700,
+          fontWeight: FontWeight.w700,
         ),
       );
       tp.paint(canvas, Offset(cx - tp.width / 2, cy + radius * 0.22));

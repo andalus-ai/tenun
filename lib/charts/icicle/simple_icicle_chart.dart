@@ -164,12 +164,12 @@ class SimpleIcicleChart extends StatelessWidget {
             valueStyle ??
             theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             ) ??
             TextStyle(
               color: colorScheme.onSurface,
               fontSize: 11,
-              fontWeight: TenunFontWeight.w700,
+              fontWeight: FontWeight.w700,
             );
 
         return ChartApiSurface(
@@ -622,7 +622,7 @@ class _SimpleIciclePainter extends CustomPainter {
         text: segment.data.label,
         style: labelStyle.copyWith(
           color: readable.withValues(alpha: progress),
-          fontWeight: TenunFontWeight.w800,
+          fontWeight: FontWeight.w800,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -978,12 +978,12 @@ class _DefaultIcicleTooltip extends StatelessWidget {
           style:
               theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onInverseSurface,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ) ??
               TextStyle(
                 color: colorScheme.onInverseSurface,
                 fontSize: 11,
-                fontWeight: TenunFontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -993,7 +993,7 @@ class _DefaultIcicleTooltip extends StatelessWidget {
                 data.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 3),
               Text(trail, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -1003,7 +1003,7 @@ class _DefaultIcicleTooltip extends StatelessWidget {
                   const Expanded(child: Text('Value')),
                   Text(
                     formattedValue,
-                    style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
@@ -1012,7 +1012,7 @@ class _DefaultIcicleTooltip extends StatelessWidget {
                   const Expanded(child: Text('Share')),
                   Text(
                     formattedShare,
-                    style: const TextStyle(fontWeight: TenunFontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),

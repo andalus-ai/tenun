@@ -19,7 +19,7 @@ class ConfusionMatrixChartWidget extends StatelessWidget {
               config.title!.text ?? '',
               style: TextStyle(
                 fontSize: config.title!.fontSize,
-                fontWeight: TenunFontWeight.bold,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -27,7 +27,7 @@ class ConfusionMatrixChartWidget extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 4),
           child: Text(
             'Predicted',
-            style: TextStyle(fontWeight: TenunFontWeight.bold, fontSize: 12),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
         ),
         Expanded(
@@ -39,10 +39,7 @@ class ConfusionMatrixChartWidget extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 8),
                   child: Text(
                     'Actual',
-                    style: TextStyle(
-                      fontWeight: TenunFontWeight.bold,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
               ),
@@ -84,7 +81,7 @@ class ConfusionMatrixPainter extends ChartPainterBase {
     final textStyle = TextStyle(
       color: Colors.black,
       fontSize: (cellH * 0.15).clamp(8.0, 14.0),
-      fontWeight: TenunFontWeight.bold,
+      fontWeight: FontWeight.bold,
     );
 
     for (int i = 0; i < n; i++) {

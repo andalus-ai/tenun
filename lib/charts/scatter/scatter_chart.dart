@@ -97,7 +97,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
                     widget.config.title!.text!,
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: TenunFontWeight.bold,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -304,7 +304,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
               series.name ?? 'Series ${seriesIndex + 1}',
               style: const TextStyle(
                 color: Colors.white,
-                fontWeight: TenunFontWeight.bold,
+                fontWeight: FontWeight.bold,
                 fontSize: 12,
               ),
             ),

@@ -1,7 +1,10 @@
 name: tenun
 description: "Tenun is a production-ready Flutter Charting library with JSON configuration, zoom/pan/fling state machines, drill-down hierarchies, cross-chart synchronization, and zero-allocation rendering pipelines. Designed for dashboards, financial apps, and data-heavy enterprise UIs."
-version: 0.1.2+1
-homepage:
+version: 0.1.3
+homepage: https://github.com/bhangun/tenun
+repository: https://github.com/bhangun/tenun
+issue_tracker: https://github.com/bhangun/tenun/issues
+
 #publish_to: none
 
 environment:
@@ -14,7 +17,7 @@ dependencies:
     sdk: flutter
   image: ^4.5.4
   intl: ^0.20.2
-  tenun_core: ^0.1.1+1
+  tenun_core: ^0.1.2
   #tenun_core:
   #  path: ../tenun_core
 

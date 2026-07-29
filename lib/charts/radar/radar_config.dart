@@ -345,7 +345,7 @@ class _RadarState extends State<RadarChartWidget>
               children: [
                 Text(
                   s.name ?? 'Series ${_hovSeries + 1}',
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 ...List.generate(
                   math.min(cfg.axes.length, data.length),

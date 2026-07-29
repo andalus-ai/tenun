@@ -156,7 +156,7 @@ class _BubbleChartWidgetState extends State<BubbleChartWidget>
                   p.label!,
                   style: theme.typography.tooltipStyle.copyWith(
                     color: theme.tooltipTextColor,
-                    fontWeight: TenunFontWeight.bold,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               Text(

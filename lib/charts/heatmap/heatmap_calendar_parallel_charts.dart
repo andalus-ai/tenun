@@ -300,7 +300,7 @@ class _HeatmapState extends State<HeatmapChartWidget>
               children: [
                 Text(
                   '${_hovRow < cfg.yLabels.length ? cfg.yLabels[_hovRow] : ""} / ${_hovCol < cfg.xLabels.length ? cfg.xLabels[_hovCol] : ""}',
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('Value: ${val.toStringAsFixed(1)}'),
               ],

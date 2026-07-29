@@ -3,3 +3,11 @@
 - Add documentation
 - Bump tenun_core version to 0.1.0
 - Remove publish_to: none
+
+## 0.1.2
+
+- Change FontWeight from custom enum to dart ui FontWeight
+
+## 0.1.3
+
+- Change to FontWeight again

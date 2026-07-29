@@ -1208,7 +1208,7 @@ class _LineMLPainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: mlColor,
           fontSize: 9,
-          fontWeight: TenunFontWeight.w600,
+          fontWeight: FontWeight.w600,
         ),
       );
       tp.paint(
@@ -1780,7 +1780,7 @@ class _FuncPlotPainter extends ChartPainterBase {
         theme.typography.axisLabelStyle.copyWith(
           color: color,
           fontSize: 9.5,
-          fontWeight: TenunFontWeight.w600,
+          fontWeight: FontWeight.w600,
         ),
       );
       tp.paint(
@@ -1975,7 +1975,7 @@ class _SpkMatState extends State<_SparklineMatrixWidget>
                                   .copyWith(
                                     color: cfg.theme.titleColor,
                                     fontSize: 10,
-                                    fontWeight: TenunFontWeight.w600,
+                                    fontWeight: FontWeight.w600,
                                   ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -2792,7 +2792,7 @@ class _DynTSPainter extends ChartPainterBase {
       theme.typography.axisLabelStyle.copyWith(
         color: color,
         fontSize: 9.5,
-        fontWeight: TenunFontWeight.bold,
+        fontWeight: FontWeight.bold,
       ),
     );
     tp.paint(canvas, Offset(pts.last.dx + 5, pts.last.dy - tp.height / 2));

@@ -347,7 +347,7 @@ class _HistState extends State<HistogramChartWidget>
               children: [
                 Text(
                   '[${lo.toStringAsFixed(1)}, ${hi.toStringAsFixed(1)})',
-                  style: const TextStyle(fontWeight: TenunFontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text('Count: $count'),
                 Text('Frequency: $pct%'),

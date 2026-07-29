@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/pie/pie_config.dart';
 
@@ -17,8 +16,8 @@ void main() {
         },
       ],
     });
-    
-    final widget = PieChartWidget(config: config);
+
+    PieChartWidget(config: config);
     // Use reflection or just instantiate a similar test to see what it does
     // Actually, I can just patch PieChartWidget to print slices length
   });

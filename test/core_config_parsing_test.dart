@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
@@ -73,7 +75,7 @@ void main() {
 
       final line = config as LineChartConfig;
       expect(line.title?.textStyle.fontStyle, TenunFontStyle.italic);
-      expect(line.title?.textStyle.fontWeight, TenunFontWeight.w700);
+      expect(line.title?.textStyle.fontWeight, FontWeight.w700);
       expect(line.tooltip?.textStyle, isA<ChartTextStyle>());
       expect(line.tooltip?.axisPointer?.lineStyle?.width, 3);
       expect(line.legend?.selected, {'Revenue': true});
