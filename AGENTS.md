@@ -29,6 +29,11 @@
 - Do not duplicate shared canvas line-drawing mechanics across Cartesian chart painters.
 - Preserve chart-specific tick calculation, orientation, labels, and visual styling in each family.
 
+## Shared axis label layout
+- Use `CartesianAxisLabelPainter` for shared TextPainter measurement and anchor alignment across Cartesian families.
+- Keep each chart family's tick selection, label formatting, axis styling, and coordinate calculation local to that family.
+- Avoid direct TextPainter layout/paint duplication in Cartesian axis-label methods when the shared helper can express the placement.
+
 ## Implementation quality
 - Add or update tests for behavior and public exports.
 - Test bundle membership and data-shape availability whenever chart-family ownership changes.
