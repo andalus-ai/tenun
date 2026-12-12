@@ -55,10 +55,14 @@ class CartesianHitTestIndex<T> {
 
   CartesianHitTestEntry<T>? firstAt(Offset position) {
     if (!position.dx.isFinite || !position.dy.isFinite) return null;
-    for (final entry in _entries.reversed) {
-      if (entry.contains(position)) return entry;
+    CartesianHitTestEntry<T>? best;
+    for (final entry in _entries) {
+      if (!entry.contains(position)) continue;
+      if (best == null || entry.priority >= best.priority) {
+        best = entry;
+      }
     }
-    return null;
+    return best;
   }
 
   List<CartesianHitTestEntry<T>> allAt(Offset position) {
