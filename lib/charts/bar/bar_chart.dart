@@ -7,6 +7,7 @@ import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_hit_test_index.dart';
+import '../common/cartesian_tooltip_card.dart';
 import 'bar_config.dart';
 
 /// Bar chart widget that renders based on configuration using CustomPainter
@@ -66,56 +67,16 @@ class _BarChartWidgetState extends State<BarChartWidget>
         child: CompositedTransformFollower(
           link: _layerLink,
           offset: Offset(0, -60),
-          child: Material(
-            elevation: 8,
-            borderRadius: BorderRadius.circular(8),
-            color: Colors.black.withValues(alpha: 0.85),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    data['label'] ?? '',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ...List.generate(
-                    data['values']?.length ?? 0,
-                    (index) => Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: data['colors']?[index] ?? Colors.grey,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '${data['seriesNames']?[index] ?? ''}: ${data['values']?[index] ?? ''}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+          child: CartesianTooltipCard(
+            config: widget.config.tooltip,
+            title: data['label']?.toString() ?? '',
+            width: 150,
+            items: List<CartesianTooltipItem>.generate(
+              data['values']?.length ?? 0,
+              (index) => CartesianTooltipItem(
+                name: data['seriesNames']?[index]?.toString() ?? '',
+                value: data['values']?[index]?.toString() ?? '',
+                color: data['colors']?[index] as Color? ?? Colors.grey,
               ),
             ),
           ),
