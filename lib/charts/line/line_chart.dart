@@ -129,11 +129,12 @@ class _LineChartWidgetState extends State<LineChartWidget>
   }
 
 
-  void _showTooltip(_LineTooltipData? data) {
-    if (data == null) {
+  void _showTooltip(Object? rawData) {
+    if (rawData is! _LineTooltipData) {
       _hideTooltip();
       return;
     }
+    final data = rawData;
     _tooltipOverlay?.remove();
     _tooltipOverlay = OverlayEntry(
       builder: (context) => Positioned(
@@ -209,7 +210,7 @@ class LineChartPainter extends CustomPainter {
   final int endIndex;
   final double progress;
   final String _configSignature;
-  final ValueChanged<_LineTooltipData?>? onHover;
+  final ValueChanged<Object?>? onHover;
   final CartesianHitTestIndex<_LinePointHitData> _hitTests =
       CartesianHitTestIndex<_LinePointHitData>();
   final CartesianHitTestIndex<_LineAxisHitData> _axisHitTests =
