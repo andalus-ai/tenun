@@ -35,3 +35,9 @@
 - Keep examples compiling against published package dependencies.
 - Run `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, and `flutter test`.
 - Do not claim validation passed unless the commands were actually run.
+
+## Cartesian interaction primitives
+- Use `CartesianHitTestIndex<T>` for shared local-coordinate rectangular hit testing across Cartesian chart families.
+- Keep hit-test payloads typed and chart-family-owned; do not store geometry and payload together in loosely typed maps.
+- Preserve existing public tooltip/callback payloads through compatibility adapters when migrating internal hit-test storage.
+- Define pointer geometry in painter-local coordinates and reject non-finite coordinates or invalid bounds.
