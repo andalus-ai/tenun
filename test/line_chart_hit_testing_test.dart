@@ -4,6 +4,7 @@ import 'package:tenun/charts/line/line_chart.dart';
 import 'package:tenun/charts/line/line_config.dart';
 import 'package:tenun_core/core/chart_type.dart';
 import 'package:tenun_core/core/series.dart';
+import 'package:tenun_core/core/tooltip.dart';
 
 void main() {
   group('LineChartPainter hit testing', () {
@@ -54,11 +55,48 @@ void main() {
         startIndex: 2,
         endIndex: 4,
         progress: 1,
+        onHover: (_) {},
       );
       _paint(painter);
 
       expect(painter.hitTest(const Offset(50, 108)), isTrue);
       expect(painter.hitTest(const Offset(290, 36)), isTrue);
+    });
+
+    test('axis trigger selects all series at the nearest category', () {
+      var selected = false;
+      final painter = LineChartPainter(
+        config: LineChartConfig(
+          series: [
+            Series(
+              type: ChartType.line,
+              name: 'Revenue',
+              data: [50.0, 60.0, 70.0],
+              dataLabels: ['Jan', 'Feb', 'Mar'],
+              color: Colors.blue,
+            ),
+            Series(
+              type: ChartType.line,
+              name: 'Expenses',
+              data: [20.0, 30.0, 40.0],
+              dataLabels: ['Jan', 'Feb', 'Mar'],
+              color: Colors.red,
+            ),
+          ],
+          tooltip: ChartTooltip(trigger: TooltipTrigger.axis),
+        ),
+        maxY: 100,
+        startIndex: 0,
+        endIndex: 2,
+        progress: 1,
+        onHover: (data) => selected = data != null,
+      );
+      _paint(painter);
+
+      // Axis mode spans the plot height, not only the point's circular region.
+      expect(painter.hitTest(const Offset(50, 180)), isTrue);
+      expect(selected, isTrue);
+      expect(painter.hitTest(const Offset(150, 180)), isFalse);
     });
 
     test('returns false outside rendered point regions', () {

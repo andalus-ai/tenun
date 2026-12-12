@@ -10,6 +10,7 @@ import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_hit_test_index.dart';
+import '../common/cartesian_tooltip_card.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -100,8 +101,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
           child: MouseRegion(
             onHover: (event) {
               if (config.tooltip?.show != true ||
-                  config.tooltip?.trigger == TooltipTrigger.none ||
-                  config.tooltip?.trigger == TooltipTrigger.axis) return;
+                  config.tooltip?.trigger == TooltipTrigger.none) return;
               _activePainter?.hitTest(event.localPosition);
             },
             onExit: (_) => _hideTooltip(),
@@ -130,7 +130,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
 
 
   void _showTooltip(Object? rawData) {
-    if (rawData is! _LinePointHitData) {
+    if (rawData is! _LineTooltipData) {
       _hideTooltip();
       return;
     }
@@ -144,37 +144,19 @@ class _LineChartWidgetState extends State<LineChartWidget>
           showWhenUnlinked: false,
           offset: const Offset(8, 8),
           child: IgnorePointer(
-            child: Material(
-              elevation: 8,
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.black.withValues(alpha: 0.88),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(data.label,
-                      style: const TextStyle(color: Colors.white,
-                        fontWeight: FontWeight.bold, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(width: 8, height: 8,
-                        decoration: BoxDecoration(
-                          color: data.color, shape: BoxShape.circle)),
-                      const SizedBox(width: 6),
-                      Flexible(child: Text(
-                        '${data.seriesName}: ${data.value.toStringAsFixed(widget.config.tooltip?.precision ?? 2)}',
-                        style: TextStyle(color: Colors.white,
-                          fontSize: widget.config.tooltip?.fontSize ?? 12),
-                        overflow: TextOverflow.ellipsis,
-                      )),
-                    ]),
-                  ],
+            child: CartesianTooltipCard(
+              config: widget.config.tooltip,
+              title: data.label,
+              width: 176,
+              items: data.points.map((point) => CartesianTooltipItem(
+                name: point.seriesName,
+                value: point.value.toStringAsFixed(
+                  widget.config.tooltip?.precision ?? 2,
                 ),
-              ),
+                color: point.color,
+              )).toList(growable: false),
             ),
-          ),
+          )
         ),
       ),
     );
@@ -231,6 +213,8 @@ class LineChartPainter extends CustomPainter {
   final ValueChanged<Object?>? onHover;
   final CartesianHitTestIndex<_LinePointHitData> _hitTests =
       CartesianHitTestIndex<_LinePointHitData>();
+  final CartesianHitTestIndex<_LineAxisHitData> _axisHitTests =
+      CartesianHitTestIndex<_LineAxisHitData>();
 
   LineChartPainter({
     required this.config,
@@ -246,6 +230,7 @@ class LineChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _hitTests.clear();
+    _axisHitTests.clear();
     if (config.series.isEmpty) return;
 
     final int visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
@@ -281,6 +266,20 @@ class LineChartPainter extends CustomPainter {
         final x = viewport.indexToCanvasX(j - startIndex);
         final y = viewport.dataYToCanvasY(value * progress);
         points.add(Offset(x, y));
+        if (onHover != null && x.isFinite) {
+          final axisLabel = config.xAxis?.data != null &&
+                  j < config.xAxis!.data!.length
+              ? config.xAxis!.data![j].toString()
+              : series.dataLabels != null &&
+                    j < series.dataLabels!.length
+                  ? series.dataLabels![j]
+                  : j.toString();
+          _axisHitTests.add(CartesianHitTestEntry<_LineAxisHitData>(
+            bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
+            data: _LineAxisHitData(index: j, label: axisLabel),
+            priority: i,
+          ));
+        }
         if (onHover != null && x.isFinite && y.isFinite) {
           final label = config.xAxis?.data != null &&
                   j < config.xAxis!.data!.length
@@ -499,8 +498,27 @@ class LineChartPainter extends CustomPainter {
 
   /// Selects a rendered point using painter-local coordinates.
   bool hitTest(Offset position) {
+    if (config.tooltip?.trigger == TooltipTrigger.axis) {
+      final axisHit = _axisHitTests.firstAt(position);
+      if (axisHit == null) {
+        onHover?.call(null);
+        return false;
+      }
+      final points = _hitTests.entries
+          .where((entry) => entry.data.index == axisHit.data.index)
+          .map((entry) => entry.data)
+          .toList(growable: false);
+      onHover?.call(_LineTooltipData(
+        label: axisHit.data.label,
+        points: points,
+      ));
+      return points.isNotEmpty;
+    }
+
     final hit = _hitTests.firstAt(position);
-    onHover?.call(hit?.data);
+    onHover?.call(hit == null
+        ? null
+        : _LineTooltipData(label: hit.data.label, points: [hit.data]));
     return hit != null;
   }
 
@@ -530,4 +548,18 @@ class _LinePointHitData {
     required this.value,
     required this.color,
   });
+}
+
+class _LineAxisHitData {
+  final int index;
+  final String label;
+
+  const _LineAxisHitData({required this.index, required this.label});
+}
+
+class _LineTooltipData {
+  final String label;
+  final List<_LinePointHitData> points;
+
+  const _LineTooltipData({required this.label, required this.points});
 }

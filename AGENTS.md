@@ -52,3 +52,11 @@
 - Keep hit testing in painter-local coordinates and clear/rebuild hit regions
   on every paint so animation, data, and viewport changes cannot leave stale
   geometry.
+
+## Cartesian tooltip behavior
+- Use `CartesianTooltipCard` for shared Bar/Line tooltip presentation; keep
+  hit-test payloads and geometry owned by each chart renderer.
+- Keep `item`, `axis`, and `none` trigger semantics distinct. Item mode
+  selects one series item; axis mode groups all series at one category; none
+  disables point tooltip interaction.
+- Keep tooltip styling driven by the existing `ChartTooltip` configuration.
