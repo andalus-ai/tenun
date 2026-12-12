@@ -13,7 +13,7 @@
 
 ## Tooltip behavior
 - Hover tooltips are enabled when the chart-level tooltip is shown and its
-  trigger is not `none`.
+  trigger is `item` (the default); `none` and `axis` are not presented as point tooltips.
 - The tooltip displays the point label, series name, and value. Tooltip
   precision and font size use the existing shared tooltip configuration.
 - The feature adds no new chart configuration or callback API.
