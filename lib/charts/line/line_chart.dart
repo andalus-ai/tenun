@@ -9,6 +9,7 @@ import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_interaction_surface.dart';
 import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
 import 'line_config.dart';
@@ -98,15 +99,27 @@ class _LineChartWidgetState extends State<LineChartWidget>
             ),
           ),
         Expanded(
-          child: MouseRegion(
-            onHover: (event) {
-              if (config.tooltip?.show != true ||
-                  config.tooltip?.trigger == TooltipTrigger.none) return;
-              _activePainter?.hitTest(event.localPosition);
-            },
-            onExit: (_) => _hideTooltip(),
-            child: CompositedTransformTarget(
-              link: _layerLink,
+          child: CompositedTransformTarget(
+            link: _layerLink,
+            child: CartesianInteractionSurface(
+              semanticsLabel: 'Line chart',
+              onHover: config.tooltip?.show == true &&
+                      config.tooltip?.trigger != TooltipTrigger.none
+                  ? (position) => _activePainter?.hitTest(position)
+                  : null,
+              onTap: config.tooltip?.show == true &&
+                      config.tooltip?.trigger != TooltipTrigger.none
+                  ? (position) => _activePainter?.hitTest(position)
+                  : null,
+              onExit: _hideTooltip,
+              onDismiss: _hideTooltip,
+              keyboardItemCount: () =>
+                  config.tooltip?.show == true &&
+                          config.tooltip?.trigger != TooltipTrigger.none
+                      ? (_activePainter?.keyboardSelectionCount ?? 0)
+                      : 0,
+              onKeyboardSelect: (index) =>
+                  _activePainter?.hitTestKeyboardSelection(index),
               child: CustomPaint(
                 size: Size.infinite,
                 painter: _activePainter = LineChartPainter(
@@ -495,6 +508,33 @@ class LineChartPainter extends CustomPainter {
     }
   }
 
+
+  /// Number of renderer-owned hit regions available to keyboard navigation.
+  int get keyboardSelectionCount {
+    if (config.tooltip?.trigger == TooltipTrigger.axis) {
+      return _axisHitTests.entries.map((entry) => entry.data.index).toSet().length;
+    }
+    return _hitTests.length;
+  }
+
+  /// Selects a hit region by category/paint order for keyboard navigation.
+  bool hitTestKeyboardSelection(int selectionIndex) {
+    if (config.tooltip?.trigger == TooltipTrigger.axis) {
+      final categories = _axisHitTests.entries
+          .map((entry) => entry.data.index)
+          .toSet()
+          .toList()
+        ..sort();
+      if (selectionIndex < 0 || selectionIndex >= categories.length) return false;
+      final entry = _axisHitTests.entries.firstWhere(
+        (candidate) => candidate.data.index == categories[selectionIndex],
+      );
+      return hitTest(entry.bounds.center);
+    }
+    final entries = _hitTests.entries;
+    if (selectionIndex < 0 || selectionIndex >= entries.length) return false;
+    return hitTest(entries[selectionIndex].bounds.center);
+  }
 
   /// Selects a rendered point using painter-local coordinates.
   bool hitTest(Offset position) {

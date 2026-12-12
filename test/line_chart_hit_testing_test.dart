@@ -63,6 +63,40 @@ void main() {
       expect(painter.hitTest(const Offset(290, 36)), isTrue);
     });
 
+    test('keyboard selection follows categories in axis mode', () {
+      Object? selected;
+      final painter = LineChartPainter(
+        config: LineChartConfig(
+          series: [
+            Series(
+              type: ChartType.line,
+              name: 'Revenue',
+              data: [50.0, 60.0, 70.0],
+              dataLabels: ['Jan', 'Feb', 'Mar'],
+            ),
+            Series(
+              type: ChartType.line,
+              name: 'Expenses',
+              data: [20.0, 30.0, 40.0],
+              dataLabels: ['Jan', 'Feb', 'Mar'],
+            ),
+          ],
+          tooltip: ChartTooltip(trigger: TooltipTrigger.axis),
+        ),
+        maxY: 100,
+        startIndex: 0,
+        endIndex: 2,
+        progress: 1,
+        onHover: (data) => selected = data,
+      );
+      _paint(painter);
+
+      expect(painter.keyboardSelectionCount, 3);
+      expect(painter.hitTestKeyboardSelection(1), isTrue);
+      expect(selected, isNotNull);
+      expect(painter.hitTestKeyboardSelection(3), isFalse);
+    });
+
     test('axis trigger selects all series at the nearest category', () {
       var selected = false;
       final painter = LineChartPainter(
