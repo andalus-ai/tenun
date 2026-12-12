@@ -10,6 +10,7 @@ import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_hit_test_index.dart';
+import '../common/cartesian_tooltip_card.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -144,37 +145,21 @@ class _LineChartWidgetState extends State<LineChartWidget>
           showWhenUnlinked: false,
           offset: const Offset(8, 8),
           child: IgnorePointer(
-            child: Material(
-              elevation: 8,
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.black.withValues(alpha: 0.88),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(data.label,
-                      style: const TextStyle(color: Colors.white,
-                        fontWeight: FontWeight.bold, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(width: 8, height: 8,
-                        decoration: BoxDecoration(
-                          color: data.color, shape: BoxShape.circle)),
-                      const SizedBox(width: 6),
-                      Flexible(child: Text(
-                        '${data.seriesName}: ${data.value.toStringAsFixed(widget.config.tooltip?.precision ?? 2)}',
-                        style: TextStyle(color: Colors.white,
-                          fontSize: widget.config.tooltip?.fontSize ?? 12),
-                        overflow: TextOverflow.ellipsis,
-                      )),
-                    ]),
-                  ],
+            child: CartesianTooltipCard(
+              config: widget.config.tooltip,
+              title: data.label,
+              width: 176,
+              items: [
+                CartesianTooltipItem(
+                  name: data.seriesName,
+                  value: data.value.toStringAsFixed(
+                    widget.config.tooltip?.precision ?? 2,
+                  ),
+                  color: data.color,
                 ),
-              ),
+              ],
             ),
-          ),
+          )
         ),
       ),
     );
