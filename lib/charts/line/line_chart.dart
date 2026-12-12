@@ -8,6 +8,7 @@ import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_axis_label_painter.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -339,7 +340,6 @@ class LineChartPainter extends CustomPainter {
 
     for (int i = startIndex; i <= endIndex; i += step) {
       String label;
-
       if (config.xAxis?.data != null && i < config.xAxis!.data!.length) {
         label = config.xAxis!.data![i].toString();
       } else if (config.series.first.dataLabels != null &&
@@ -349,23 +349,20 @@ class LineChartPainter extends CustomPainter {
         label = i.toString();
       }
 
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: TextStyle(
-            color: safeStringToColor(
-              config.xAxis?.color ?? '#000000',
-              Colors.black,
-            ),
-            fontSize: config.xAxis?.fontSize ?? 10,
+      final x = viewport.indexToCanvasX(i - startIndex);
+      CartesianAxisLabelPainter.paint(
+        canvas,
+        label,
+        Offset(x, size.height - 15),
+        style: TextStyle(
+          color: safeStringToColor(
+            config.xAxis?.color ?? '#000000',
+            Colors.black,
           ),
+          fontSize: config.xAxis?.fontSize ?? 10,
         ),
-        textDirection: TextDirection.ltr,
+        horizontalAlignment: CartesianLabelHorizontalAlignment.center,
       );
-
-      textPainter.layout();
-      final x = viewport.indexToCanvasX(i - startIndex) - textPainter.width / 2;
-      textPainter.paint(canvas, Offset(x, size.height - 15));
     }
   }
 
@@ -374,17 +371,13 @@ class LineChartPainter extends CustomPainter {
     for (int i = 0; i <= divisions; i++) {
       final value = (maxY * i / divisions).toStringAsFixed(0);
       final y = (size.height - 20) - (i / divisions) * (size.height - 40);
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: value,
-          style: const TextStyle(color: Colors.grey, fontSize: 10),
-        ),
-        textDirection: TextDirection.ltr,
+      CartesianAxisLabelPainter.paint(
+        canvas,
+        value,
+        Offset(5, y - 6),
+        style: const TextStyle(color: Colors.grey, fontSize: 10),
+        horizontalAlignment: CartesianLabelHorizontalAlignment.right,
       );
-
-      textPainter.layout();
-      textPainter.paint(canvas, Offset(5 - textPainter.width, y - 6));
     }
   }
 
