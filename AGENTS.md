@@ -18,6 +18,8 @@
 ## API and compatibility
 - Treat files under `lib/` as public only when exported by a documented entrypoint.
 - Prefer focused entrypoints and explicit exports over broad accidental exports.
+- Maintain a focused family barrel for each chart family being modularized; the root `tenun.dart` entrypoint should re-export those barrels to preserve compatibility.
+- Add import-level tests whenever a focused family entrypoint is introduced or its exports change.
 - Preserve existing public APIs unless a deliberate breaking change is documented.
 - Mark deprecated compatibility APIs and provide migration guidance before removal.
 - Keep chart configuration serializable, validated, and backward-compatible where practical.

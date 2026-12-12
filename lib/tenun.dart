@@ -5,23 +5,12 @@
 
 export 'package:tenun_core/tenun_core.dart';
 
-// Standard Cartesian charts.
+// Standard Cartesian chart families.
 export 'charts/area/area_chart.dart';
 export 'charts/area/area_chart_config.dart';
 export 'charts/area/simple_area_chart.dart';
-export 'charts/bar/bar_chart.dart';
-export 'charts/bar/bar_config.dart';
-export 'charts/bar/bar_series.dart';
-export 'charts/bar/multi_bar.dart';
-export 'charts/bar/simple_bar_chart.dart';
-export 'charts/bar/simple_stacked_bar_chart.dart';
-export 'charts/bar/stacked_bar_chart.dart';
-export 'charts/line/line_chart.dart';
-export 'charts/line/line_config.dart';
-export 'charts/line/line_series.dart';
-export 'charts/line/simple_line_chart.dart';
-export 'charts/line/simple_sparkline_chart.dart';
-export 'charts/line/simple_step_chart.dart';
+export 'charts/bar/bar.dart';
+export 'charts/line/line.dart';
 export 'charts/scatter/scatter_chart.dart';
 export 'charts/scatter/scatter_chart_painter.dart';
 export 'charts/scatter/scatter_config.dart';
