@@ -6,6 +6,7 @@ import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_hit_test_index.dart';
 import 'bar_config.dart';
 
 /// Bar chart widget that renders based on configuration using CustomPainter
@@ -389,15 +390,19 @@ class BarChartPainter extends CustomPainter {
               barHeight,
             );
             // Store bar hit test data
-            _barHitTests.add({
-              'rect': touchRect,
-              'index': i,
-              'seriesIndex': seriesIndex,
-              'value': value,
-              'color': color,
-              'seriesName': series.name ?? 'Series ${seriesIndex + 1}',
-              'label': _getLabel(i),
-            });
+            _barHitTests.add(
+              CartesianHitTestEntry<_BarHitData>(
+                bounds: touchRect,
+                data: _BarHitData(
+                  index: i,
+                  seriesIndex: seriesIndex,
+                  value: value,
+                  color: color,
+                  seriesName: series.name ?? 'Series ${seriesIndex + 1}',
+                  label: _getLabel(i),
+                ),
+              ),
+            );
           }
         }
       }
@@ -498,15 +503,19 @@ class BarChartPainter extends CustomPainter {
               barWidth,
               availableBarHeight + 10,
             );
-            _barHitTests.add({
-              'rect': touchRect,
-              'index': i,
-              'seriesIndex': seriesIndex,
-              'value': value,
-              'color': color,
-              'seriesName': series.name ?? 'Series ${seriesIndex + 1}',
-              'label': _getLabel(i),
-            });
+            _barHitTests.add(
+              CartesianHitTestEntry<_BarHitData>(
+                bounds: touchRect,
+                data: _BarHitData(
+                  index: i,
+                  seriesIndex: seriesIndex,
+                  value: value,
+                  color: color,
+                  seriesName: series.name ?? 'Series ${seriesIndex + 1}',
+                  label: _getLabel(i),
+                ),
+              ),
+            );
           }
         }
       }
@@ -517,7 +526,8 @@ class BarChartPainter extends CustomPainter {
     _drawHorizontalYAxisLabels(canvas, size, startIndex, endIndex, groupHeight);
   }
 
-  final List<Map<String, dynamic>> _barHitTests = [];
+  final CartesianHitTestIndex<_BarHitData> _barHitTests =
+      CartesianHitTestIndex<_BarHitData>();
 
   String _getLabel(int index) {
     if (config.xAxis?.data != null && index < config.xAxis!.data!.length) {
@@ -771,31 +781,45 @@ class BarChartPainter extends CustomPainter {
 
   @override
   bool hitTest(Offset position) {
-    for (final barData in _barHitTests) {
-      if ((barData['rect'] as Rect).contains(position)) {
-        // Group data by x-index for multi-series
-        final currentIndex = barData['index'] as int;
-        final List<Map<String, dynamic>> groupedBars = _barHitTests
-            .where((b) => b['index'] == currentIndex)
-            .toList();
-
-        final tooltipData = {
-          'label': barData['label'],
-          'values': groupedBars
-              .map((b) => (b['value'] as num).toStringAsFixed(0))
-              .toList(),
-          'colors': groupedBars.map((b) => b['color'] as Color).toList(),
-          'seriesNames': groupedBars
-              .map((b) => b['seriesName'] as String)
-              .toList(),
-        };
-
-        onHover?.call(position, tooltipData);
-        return true;
-      }
+    final hit = _barHitTests.firstAt(position);
+    if (hit == null) {
+      onHover?.call(position, null);
+      return false;
     }
 
-    onHover?.call(position, null);
-    return false;
+    // Preserve the legacy grouped tooltip payload for existing consumers.
+    final groupedBars = _barHitTests.entries
+        .where((entry) => entry.data.index == hit.data.index)
+        .map((entry) => entry.data)
+        .toList(growable: false);
+    final tooltipData = <String, dynamic>{
+      'label': hit.data.label,
+      'values': groupedBars
+          .map((bar) => bar.value.toStringAsFixed(0))
+          .toList(),
+      'colors': groupedBars.map((bar) => bar.color).toList(),
+      'seriesNames': groupedBars.map((bar) => bar.seriesName).toList(),
+    };
+
+    onHover?.call(position, tooltipData);
+    return true;
   }
+}
+
+class _BarHitData {
+  final int index;
+  final int seriesIndex;
+  final double value;
+  final Color color;
+  final String seriesName;
+  final String label;
+
+  const _BarHitData({
+    required this.index,
+    required this.seriesIndex,
+    required this.value,
+    required this.color,
+    required this.seriesName,
+    required this.label,
+  });
 }
