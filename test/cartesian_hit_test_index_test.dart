@@ -20,6 +20,21 @@ void main() {
       expect(index.firstAt(const Offset(50, 50)), isNull);
     });
 
+    test('higher priority wins over later paint order', () {
+      final index = CartesianHitTestIndex<String>()
+        ..add(const CartesianHitTestEntry(
+          bounds: Rect.fromLTWH(0, 0, 20, 20),
+          data: 'priority',
+          priority: 10,
+        ))
+        ..add(const CartesianHitTestEntry(
+          bounds: Rect.fromLTWH(0, 0, 20, 20),
+          data: 'later',
+        ));
+
+      expect(index.firstAt(const Offset(10, 10))?.data, 'priority');
+    });
+
     test('returns every overlapping entry in paint order', () {
       final index = CartesianHitTestIndex<int>()
         ..add(const CartesianHitTestEntry(
