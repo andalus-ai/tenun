@@ -5,6 +5,9 @@
 - `tenun_core` owns shared contracts, models, configuration primitives, registry abstractions, and rendering foundations.
 - `tenun_pro` owns commercial chart implementations and commercial-only capabilities.
 - Do not add a second implementation of a chart or shared primitive when an authoritative implementation already exists.
+- Registration bundles in `tenun` must describe only chart types implemented and owned by the Apache/core package; Pro-only families belong in `tenun_pro` bundles.
+- Do not publish empty shape bundles for chart families that are not implemented in this package.
+- Keep the core registration bundle as the canonical ownership source for manifests; compatibility facades must not create duplicate ownership entries.
 
 ## Dependency rules
 - Allowed: `tenun -> tenun_core`.
@@ -21,6 +24,7 @@
 
 ## Implementation quality
 - Add or update tests for behavior and public exports.
+- Test bundle membership and data-shape availability whenever chart-family ownership changes.
 - Keep examples compiling against published package dependencies.
 - Run `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, and `flutter test`.
 - Do not claim validation passed unless the commands were actually run.
