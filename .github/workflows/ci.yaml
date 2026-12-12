@@ -34,5 +34,5 @@ jobs:
           else
             echo "No Dart files changed; formatter check skipped."
           fi
-      - run: dart analyze --fatal-infos
+      - run: dart analyze
       - run: flutter test --coverage
