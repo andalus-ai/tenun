@@ -4,10 +4,13 @@ import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
+import 'package:tenun_core/core/tooltip.dart';
 import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_hit_test_index.dart';
+import '../common/cartesian_tooltip_card.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -23,6 +26,9 @@ class _LineChartWidgetState extends State<LineChartWidget>
     with SingleTickerProviderStateMixin {
   late final ChartAnimationController _anim;
   late String _configSignature;
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _tooltipOverlay;
+  LineChartPainter? _activePainter;
 
   @override
   void initState() {
@@ -48,6 +54,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
 
   @override
   void dispose() {
+    _hideTooltip();
     _anim.dispose();
     super.dispose();
   }
@@ -91,15 +98,27 @@ class _LineChartWidgetState extends State<LineChartWidget>
             ),
           ),
         Expanded(
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: LineChartPainter(
-              config: config,
-              maxY: maxY,
-              startIndex: startIndex,
-              endIndex: endIndex,
-              progress: _anim.progress,
-              configSignature: _configSignature,
+          child: MouseRegion(
+            onHover: (event) {
+              if (config.tooltip?.show != true ||
+                  config.tooltip?.trigger == TooltipTrigger.none) return;
+              _activePainter?.hitTest(event.localPosition);
+            },
+            onExit: (_) => _hideTooltip(),
+            child: CompositedTransformTarget(
+              link: _layerLink,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _activePainter = LineChartPainter(
+                  config: config,
+                  maxY: maxY,
+                  startIndex: startIndex,
+                  endIndex: endIndex,
+                  progress: _anim.progress,
+                  configSignature: _configSignature,
+                  onHover: _showTooltip,
+                ),
+              ),
             ),
           ),
         ),
@@ -107,6 +126,46 @@ class _LineChartWidgetState extends State<LineChartWidget>
           Padding(padding: const EdgeInsets.all(8.0), child: _createLegend()),
       ],
     );
+  }
+
+
+  void _showTooltip(Object? rawData) {
+    if (rawData is! _LineTooltipData) {
+      _hideTooltip();
+      return;
+    }
+    final data = rawData;
+    _tooltipOverlay?.remove();
+    _tooltipOverlay = OverlayEntry(
+      builder: (context) => Positioned(
+        width: 176,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: const Offset(8, 8),
+          child: IgnorePointer(
+            child: CartesianTooltipCard(
+              config: widget.config.tooltip,
+              title: data.label,
+              width: 176,
+              items: data.points.map((point) => CartesianTooltipItem(
+                name: point.seriesName,
+                value: point.value.toStringAsFixed(
+                  widget.config.tooltip?.precision ?? 2,
+                ),
+                color: point.color,
+              )).toList(growable: false),
+            ),
+          )
+        ),
+      ),
+    );
+    Overlay.of(context).insert(_tooltipOverlay!);
+  }
+
+  void _hideTooltip() {
+    _tooltipOverlay?.remove();
+    _tooltipOverlay = null;
   }
 
   Widget _createLegend() {
@@ -151,6 +210,11 @@ class LineChartPainter extends CustomPainter {
   final int endIndex;
   final double progress;
   final String _configSignature;
+  final ValueChanged<Object?>? onHover;
+  final CartesianHitTestIndex<_LinePointHitData> _hitTests =
+      CartesianHitTestIndex<_LinePointHitData>();
+  final CartesianHitTestIndex<_LineAxisHitData> _axisHitTests =
+      CartesianHitTestIndex<_LineAxisHitData>();
 
   LineChartPainter({
     required this.config,
@@ -159,11 +223,14 @@ class LineChartPainter extends CustomPainter {
     required this.endIndex,
     required this.progress,
     String? configSignature,
+    this.onHover,
   }) : _configSignature =
            configSignature ?? ChartDataSignature.fromConfig(config).hash;
 
   @override
   void paint(Canvas canvas, Size size) {
+    _hitTests.clear();
+    _axisHitTests.clear();
     if (config.series.isEmpty) return;
 
     final int visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
@@ -199,6 +266,46 @@ class LineChartPainter extends CustomPainter {
         final x = viewport.indexToCanvasX(j - startIndex);
         final y = viewport.dataYToCanvasY(value * progress);
         points.add(Offset(x, y));
+        if (onHover != null && x.isFinite) {
+          final axisLabel = config.xAxis?.data != null &&
+                  j < config.xAxis!.data!.length
+              ? config.xAxis!.data![j].toString()
+              : series.dataLabels != null &&
+                    j < series.dataLabels!.length
+                  ? series.dataLabels![j]
+                  : j.toString();
+          _axisHitTests.add(CartesianHitTestEntry<_LineAxisHitData>(
+            bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
+            data: _LineAxisHitData(index: j, label: axisLabel),
+            priority: i,
+          ));
+        }
+        if (onHover != null && x.isFinite && y.isFinite) {
+          final label = config.xAxis?.data != null &&
+                  j < config.xAxis!.data!.length
+              ? config.xAxis!.data![j].toString()
+              : series.dataLabels != null &&
+                    j < series.dataLabels!.length
+                  ? series.dataLabels![j]
+                  : j.toString();
+          final dotRadius = (config.showDots ? config.dotSize / 2 : 0.0)
+              .clamp(0.0, 12.0);
+          _hitTests.add(CartesianHitTestEntry<_LinePointHitData>(
+            bounds: Rect.fromCircle(
+              center: Offset(x, y),
+              radius: dotRadius < 8 ? 8 : dotRadius + 6,
+            ),
+            data: _LinePointHitData(
+              index: j,
+              seriesIndex: i,
+              label: label,
+              seriesName: series.name ?? 'Series ${i + 1}',
+              value: value,
+              color: color,
+            ),
+            priority: i,
+          ));
+        }
       }
 
       if (points.isNotEmpty) {
@@ -388,6 +495,33 @@ class LineChartPainter extends CustomPainter {
     }
   }
 
+
+  /// Selects a rendered point using painter-local coordinates.
+  bool hitTest(Offset position) {
+    if (config.tooltip?.trigger == TooltipTrigger.axis) {
+      final axisHit = _axisHitTests.firstAt(position);
+      if (axisHit == null) {
+        onHover?.call(null);
+        return false;
+      }
+      final points = _hitTests.entries
+          .where((entry) => entry.data.index == axisHit.data.index)
+          .map((entry) => entry.data)
+          .toList(growable: false);
+      onHover?.call(_LineTooltipData(
+        label: axisHit.data.label,
+        points: points,
+      ));
+      return points.isNotEmpty;
+    }
+
+    final hit = _hitTests.firstAt(position);
+    onHover?.call(hit == null
+        ? null
+        : _LineTooltipData(label: hit.data.label, points: [hit.data]));
+    return hit != null;
+  }
+
   @override
   bool shouldRepaint(covariant LineChartPainter oldDelegate) {
     return oldDelegate._configSignature != _configSignature ||
@@ -396,4 +530,36 @@ class LineChartPainter extends CustomPainter {
         oldDelegate.endIndex != endIndex ||
         oldDelegate.progress != progress;
   }
+}
+
+class _LinePointHitData {
+  final int index;
+  final int seriesIndex;
+  final String label;
+  final String seriesName;
+  final double value;
+  final Color color;
+
+  const _LinePointHitData({
+    required this.index,
+    required this.seriesIndex,
+    required this.label,
+    required this.seriesName,
+    required this.value,
+    required this.color,
+  });
+}
+
+class _LineAxisHitData {
+  final int index;
+  final String label;
+
+  const _LineAxisHitData({required this.index, required this.label});
+}
+
+class _LineTooltipData {
+  final String label;
+  final List<_LinePointHitData> points;
+
+  const _LineTooltipData({required this.label, required this.points});
 }

@@ -4,9 +4,11 @@ import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
+import 'package:tenun_core/core/tooltip.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_hit_test_index.dart';
+import '../common/cartesian_tooltip_card.dart';
 import 'bar_config.dart';
 
 /// Bar chart widget that renders based on configuration using CustomPainter
@@ -27,6 +29,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
   Map<String, dynamic>? _tooltipData;
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
+  BarChartPainter? _activePainter;
 
   @override
   void initState() {
@@ -65,57 +68,17 @@ class _BarChartWidgetState extends State<BarChartWidget>
         width: 150,
         child: CompositedTransformFollower(
           link: _layerLink,
-          offset: Offset(0, -60),
-          child: Material(
-            elevation: 8,
-            borderRadius: BorderRadius.circular(8),
-            color: Colors.black.withValues(alpha: 0.85),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    data['label'] ?? '',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ...List.generate(
-                    data['values']?.length ?? 0,
-                    (index) => Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: data['colors']?[index] ?? Colors.grey,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '${data['seriesNames']?[index] ?? ''}: ${data['values']?[index] ?? ''}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+          offset: const Offset(8, 8),
+          child: CartesianTooltipCard(
+            config: widget.config.tooltip,
+            title: data['label']?.toString() ?? '',
+            width: 150,
+            items: List<CartesianTooltipItem>.generate(
+              data['values']?.length ?? 0,
+              (index) => CartesianTooltipItem(
+                name: data['seriesNames']?[index]?.toString() ?? '',
+                value: data['values']?[index]?.toString() ?? '',
+                color: data['colors']?[index] as Color? ?? Colors.grey,
               ),
             ),
           ),
@@ -142,6 +105,11 @@ class _BarChartWidgetState extends State<BarChartWidget>
         if (widget.config.title != null) _buildTitle(context),
         Expanded(
           child: MouseRegion(
+            onHover: (event) {
+              if (widget.config.tooltip?.show != true ||
+                  widget.config.tooltip?.trigger == TooltipTrigger.none) return;
+              _activePainter?.hitTest(event.localPosition);
+            },
             onExit: (_) => _hideTooltip(),
             child: CompositedTransformTarget(
               link: _layerLink,
@@ -207,14 +175,15 @@ class _BarChartWidgetState extends State<BarChartWidget>
 
     return CustomPaint(
       size: Size.infinite,
-      painter: BarChartPainter(
+      painter: _activePainter = BarChartPainter(
         config: widget.config,
         maxY: maxY,
         startIndex: visibleRange.start,
         endIndex: visibleRange.end,
         progress: _anim.progress,
         configSignature: _configSignature,
-        onHover: widget.config.tooltip?.show == true
+        onHover: widget.config.tooltip?.show == true &&
+                widget.config.tooltip?.trigger != TooltipTrigger.none
             ? (position, data) {
                 setState(() {
                   _hoverPosition = position;
@@ -788,10 +757,12 @@ class BarChartPainter extends CustomPainter {
     }
 
     // Preserve the legacy grouped tooltip payload for existing consumers.
-    final groupedBars = _barHitTests.entries
-        .where((entry) => entry.data.index == hit.data.index)
-        .map((entry) => entry.data)
-        .toList(growable: false);
+    final groupedBars = config.tooltip?.trigger == TooltipTrigger.axis
+        ? _barHitTests.entries
+            .where((entry) => entry.data.index == hit.data.index)
+            .map((entry) => entry.data)
+            .toList(growable: false)
+        : [hit.data];
     final tooltipData = <String, dynamic>{
       'label': hit.data.label,
       'values': groupedBars
