@@ -21,7 +21,10 @@ class CartesianTooltipCard extends StatelessWidget {
     final tooltip = config;
     final textStyle = tooltip?.textStyle;
     final foreground = _color(textStyle?.color ?? tooltip?.textColor, Colors.black);
-    final background = _color(\n      tooltip?.backgroundColor ?? textStyle?.backgroundColor,\n      Colors.white,\n    );
+    final background = _color(
+      tooltip?.backgroundColor ?? textStyle?.backgroundColor,
+      Colors.white,
+    );
     final borderColor = tooltip?.borderColor == null
         ? Colors.transparent
         : _color(tooltip!.borderColor, Colors.transparent);
@@ -84,7 +87,8 @@ class CartesianTooltipCard extends StatelessWidget {
                         style: TextStyle(
                           color: foreground,
                           fontSize: textStyle?.fontSize ?? tooltip?.fontSize ?? 12,
-                          fontWeight: textStyle?.fontWeight,\n                          fontFamily: textStyle?.fontFamily,
+                          fontWeight: textStyle?.fontWeight,
+                          fontFamily: textStyle?.fontFamily,
                         ),
                       ),
                     ),
