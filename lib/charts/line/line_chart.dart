@@ -265,7 +265,7 @@ class LineChartPainter extends CustomPainter {
         final x = viewport.indexToCanvasX(j - startIndex);
         final y = viewport.dataYToCanvasY(value * progress);
         points.add(Offset(x, y));
-        if (i == 0 && onHover != null && x.isFinite) {
+        if (onHover != null && x.isFinite) {
           final axisLabel = config.xAxis?.data != null &&
                   j < config.xAxis!.data!.length
               ? config.xAxis!.data![j].toString()
@@ -276,6 +276,7 @@ class LineChartPainter extends CustomPainter {
           _axisHitTests.add(CartesianHitTestEntry<_LineAxisHitData>(
             bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
             data: _LineAxisHitData(index: j, label: axisLabel),
+            priority: i,
           ));
         }
         if (onHover != null && x.isFinite && y.isFinite) {
