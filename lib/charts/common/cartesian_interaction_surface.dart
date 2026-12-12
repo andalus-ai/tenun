@@ -108,8 +108,17 @@ class _CartesianInteractionSurfaceState
       child: Focus(
         focusNode: _focusNode,
         onKeyEvent: _handleKeyEvent,
+        onFocusChange: (hasFocus) {
+          if (!hasFocus) {
+            _selectedIndex = -1;
+            widget.onDismiss?.call();
+          }
+        },
         child: TapRegion(
-          onTapOutside: (_) => widget.onDismiss?.call(),
+          onTapOutside: (_) {
+            _selectedIndex = -1;
+            widget.onDismiss?.call();
+          },
           child: MouseRegion(
             onHover: widget.onHover == null
                 ? null
