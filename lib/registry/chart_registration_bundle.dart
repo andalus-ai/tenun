@@ -7,17 +7,9 @@
 import 'package:tenun_core/core/chart_registry.dart';
 import 'package:tenun_core/core/chart_type.dart';
 import 'package:tenun_core/registry/registry_tools_core.dart';
-import 'bundle_calendar.dart';
 import 'bundle_cartesian.dart';
 import 'bundle_core.dart' as core;
-import 'bundle_financial.dart';
-import 'bundle_flow.dart';
-import 'bundle_geo.dart';
-import 'bundle_graph.dart';
-import 'bundle_hierarchical.dart';
-import 'bundle_matrix.dart';
 import 'bundle_pie.dart';
-import 'bundle_radial.dart';
 
 /// Basic/core bar chart registration.
 final barRegistration = core.coreBarRegistration;
@@ -44,7 +36,11 @@ final allChartsBundle = RegistrationBundle(
   registrations: core.coreChartsBundle.registrations,
 );
 
-/// Shape-based bundling for Apache/free-tier chart registrations.
+/// Shape-based bundles for chart data shapes implemented by this package.
+///
+/// Shapes that have no Apache/core registrations are intentionally omitted;
+/// commercial chart families are registered by `tenun_pro` and must not
+/// appear as empty bundles in the core package.
 Map<ChartSeriesDataShape, RegistrationBundle> buildShapeBundles() {
   RegistrationBundle make(
     ChartSeriesDataShape shape,
@@ -52,14 +48,14 @@ Map<ChartSeriesDataShape, RegistrationBundle> buildShapeBundles() {
     String description,
     Set<ChartType> allowed,
   ) {
-    final regs = allChartsBundle.registrations
+    final registrations = allChartsBundle.registrations
         .where((registration) => allowed.contains(registration.type))
         .toList(growable: false);
 
     return RegistrationBundle(
       name: name,
       description: '$description (${shape.name})',
-      registrations: regs,
+      registrations: registrations,
     );
   }
 
@@ -75,54 +71,6 @@ Map<ChartSeriesDataShape, RegistrationBundle> buildShapeBundles() {
       'shape_pie',
       'Core charts for label/value slices',
       pieLikeTypes,
-    ),
-    ChartSeriesDataShape.hierarchical: make(
-      ChartSeriesDataShape.hierarchical,
-      'shape_hierarchical',
-      'Pro charts for tree/hierarchy data',
-      hierarchicalTypes,
-    ),
-    ChartSeriesDataShape.matrix: make(
-      ChartSeriesDataShape.matrix,
-      'shape_matrix',
-      'Pro charts for matrix/grid value data',
-      matrixTypes,
-    ),
-    ChartSeriesDataShape.graph: make(
-      ChartSeriesDataShape.graph,
-      'shape_graph',
-      'Pro charts for node-link graph data',
-      graphTypes,
-    ),
-    ChartSeriesDataShape.flow: make(
-      ChartSeriesDataShape.flow,
-      'shape_flow',
-      'Pro charts for flow/process data',
-      flowTypes,
-    ),
-    ChartSeriesDataShape.financial: make(
-      ChartSeriesDataShape.financial,
-      'shape_financial',
-      'Pro charts for OHLC/trading data',
-      financialTypes,
-    ),
-    ChartSeriesDataShape.radial: make(
-      ChartSeriesDataShape.radial,
-      'shape_radial',
-      'Pro charts for radial/polar metrics',
-      radialTypes,
-    ),
-    ChartSeriesDataShape.calendar: make(
-      ChartSeriesDataShape.calendar,
-      'shape_calendar',
-      'Pro charts for date-bucketed activity',
-      calendarTypes,
-    ),
-    ChartSeriesDataShape.geospatial: make(
-      ChartSeriesDataShape.geospatial,
-      'shape_geo',
-      'Pro charts for region/value map data',
-      geoTypes,
     ),
   };
 }

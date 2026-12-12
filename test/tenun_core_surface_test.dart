@@ -37,6 +37,29 @@ void main() {
     expect(entrypointTypes, isNot(contains(ChartType.treemap)));
   });
 
+  test('shape bundles contain only non-empty core-owned families', () {
+    expect(
+      seriesShapeBundles.keys.toSet(),
+      {
+        ChartSeriesDataShape.cartesian,
+        ChartSeriesDataShape.pieLike,
+      },
+    );
+    expect(seriesShapeBundles.values, isNotEmpty);
+    for (final bundle in seriesShapeBundles.values) {
+      expect(bundle.registrations, isNotEmpty, reason: bundle.name);
+      expect(
+        bundle.registrations.map((registration) => registration.type),
+        everyElement(isNot(ChartType.candlestick)),
+      );
+    }
+    expect(
+      getBundleForSeriesShape(ChartSeriesDataShape.hierarchical),
+      isNull,
+    );
+    expect(getBundleForSeriesShape(ChartSeriesDataShape.matrix), isNull);
+  });
+
   test('core bundle can bootstrap local JSON rendering types', () {
     final previous = ChartRegistry.snapshot();
     try {
