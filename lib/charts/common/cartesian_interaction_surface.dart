@@ -43,14 +43,6 @@ class _CartesianInteractionSurfaceState
   }
 
   @override
-  void didUpdateWidget(covariant CartesianInteractionSurface oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.semanticsLabel != widget.semanticsLabel) {
-      _focusNode.debugLabel = '${widget.semanticsLabel} interaction';
-    }
-  }
-
-  @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
