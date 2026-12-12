@@ -7,6 +7,7 @@ import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
+import '../common/cartesian_grid_painter.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -286,24 +287,27 @@ class LineChartPainter extends CustomPainter {
       )
       ..strokeWidth = config.grid?.horizontalWidth ?? 0.5
       ..style = PaintingStyle.stroke;
+    final bounds = Rect.fromLTRB(50, 0, size.width - 10, size.height - 20);
+    final horizontalLines = config.grid?.showHorizontalLines ?? true
+        ? List<double>.generate(
+            6,
+            (index) => (index / 5) * (size.height - 40),
+          )
+        : const <double>[];
+    final verticalLines = config.grid?.showVerticalLines ?? false
+        ? List<double>.generate(
+            (endIndex - startIndex + 1).clamp(1, 1 << 20),
+            (index) => viewport.indexToCanvasX(index),
+          )
+        : const <double>[];
 
-    if (config.grid?.showHorizontalLines ?? true) {
-      const divisions = 5;
-      for (int i = 0; i <= divisions; i++) {
-        final y = (i / divisions) * (size.height - 40);
-        canvas.drawLine(Offset(50, y), Offset(size.width - 10, y), gridPaint);
-      }
-    }
-
-    if (config.grid?.showVerticalLines ?? false) {
-      final visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
-      if (visibleCount > 0) {
-        for (int i = startIndex; i <= endIndex; i++) {
-          final x = viewport.indexToCanvasX(i - startIndex);
-          canvas.drawLine(Offset(x, 0), Offset(x, size.height - 20), gridPaint);
-        }
-      }
-    }
+    CartesianGridPainter.drawGrid(
+      canvas,
+      bounds,
+      horizontalLines: horizontalLines,
+      verticalLines: verticalLines,
+      paint: gridPaint,
+    );
   }
 
   void _drawAxes(Canvas canvas, Size size) {
@@ -312,12 +316,11 @@ class LineChartPainter extends CustomPainter {
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
 
-    canvas.drawLine(
-      Offset(50, size.height - 20),
-      Offset(size.width - 10, size.height - 20),
-      axisPaint,
+    CartesianGridPainter.drawAxes(
+      canvas,
+      Rect.fromLTRB(50, 0, size.width - 10, size.height - 20),
+      paint: axisPaint,
     );
-    canvas.drawLine(Offset(50, 0), Offset(50, size.height - 20), axisPaint);
   }
 
   void _drawXAxisLabels(
