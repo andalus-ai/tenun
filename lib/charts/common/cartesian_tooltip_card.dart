@@ -20,8 +20,8 @@ class CartesianTooltipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tooltip = config;
     final textStyle = tooltip?.textStyle;
-    final foreground = _color(tooltip?.textColor, Colors.black);
-    final background = _color(tooltip?.backgroundColor, Colors.white);
+    final foreground = _color(textStyle?.color ?? tooltip?.textColor, Colors.black);
+    final background = _color(\n      tooltip?.backgroundColor ?? textStyle?.backgroundColor,\n      Colors.white,\n    );
     final borderColor = tooltip?.borderColor == null
         ? Colors.transparent
         : _color(tooltip!.borderColor, Colors.transparent);
@@ -30,7 +30,7 @@ class CartesianTooltipCard extends StatelessWidget {
       color: Colors.transparent,
       child: Container(
         width: width,
-        padding: EdgeInsets.all(tooltip?.padding ?? 10),
+        padding: EdgeInsets.all(tooltip?.padding ?? textStyle?.padding ?? 10),
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(tooltip?.borderRadius ?? 8),
@@ -84,7 +84,7 @@ class CartesianTooltipCard extends StatelessWidget {
                         style: TextStyle(
                           color: foreground,
                           fontSize: textStyle?.fontSize ?? tooltip?.fontSize ?? 12,
-                          fontWeight: textStyle?.fontWeight,
+                          fontWeight: textStyle?.fontWeight,\n                          fontFamily: textStyle?.fontFamily,
                         ),
                       ),
                     ),
@@ -99,7 +99,7 @@ class CartesianTooltipCard extends StatelessWidget {
 
   static Color _color(String? value, Color fallback) {
     if (value == null || value.isEmpty) return fallback;
-    final normalized = value.replaceFirst('#', '');
+    final normalized = value.replaceFirst('#', '').replaceFirst('0x', '');
     final parsed = int.tryParse(normalized, radix: 16);
     if (parsed == null) return fallback;
     return Color(normalized.length == 6 ? 0xFF000000 | parsed : parsed);
