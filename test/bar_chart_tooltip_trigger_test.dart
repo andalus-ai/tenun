@@ -21,6 +21,19 @@ void main() {
       expect(tooltip?['seriesNames'], ['Revenue']);
     });
 
+    test('keyboard selection navigates categories in axis mode', () {
+      Map<String, dynamic>? tooltip;
+      final painter = _painter(
+        TooltipTrigger.axis,
+        (data) => tooltip = data,
+      );
+      _paint(painter);
+
+      expect(painter.keyboardSelectionCount, 2);
+      expect(painter.hitTestKeyboardSelection(1), isTrue);
+      expect(tooltip?['label'], 'Item 2');
+      expect(painter.hitTestKeyboardSelection(2), isFalse);
+    });
     test('axis trigger groups all series for the selected category', () {
       Map<String, dynamic>? tooltip;
       final painter = _painter(
