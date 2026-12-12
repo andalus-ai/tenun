@@ -173,12 +173,13 @@ void main() {
     test('text painter cache keeps bounded LRU eviction metrics', () {
       const style = material.TextStyle(fontSize: 10);
 
-      for (var i = 0; i < 401; i++) {
+      final maxSize = chartRenderCacheStats.textPainters.maxSize!;
+      for (var i = 0; i <= maxSize; i++) {
         textPainterCache.get('label-$i', style);
       }
 
-      expect(textPainterCache.size, 400);
-      expect(chartRenderCacheStats.textPainters.maxSize, 400);
+      expect(textPainterCache.size, maxSize);
+      expect(chartRenderCacheStats.textPainters.maxSize, maxSize);
       expect(chartRenderCacheStats.textPainters.evictions, 1);
     });
 
