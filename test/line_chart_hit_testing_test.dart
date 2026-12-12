@@ -31,6 +31,7 @@ void main() {
         startIndex: 0,
         endIndex: 2,
         progress: 1,
+        onHover: (_) {},
       );
       _paint(painter);
 
