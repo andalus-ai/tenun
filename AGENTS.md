@@ -24,6 +24,11 @@
 - Mark deprecated compatibility APIs and provide migration guidance before removal.
 - Keep chart configuration serializable, validated, and backward-compatible where practical.
 
+## Shared rendering primitives
+- Keep Cartesian grid and axis line geometry in `lib/charts/common/`; chart families provide their own bounds, positions, and paints.
+- Do not duplicate shared canvas line-drawing mechanics across Cartesian chart painters.
+- Preserve chart-specific tick calculation, orientation, labels, and visual styling in each family.
+
 ## Implementation quality
 - Add or update tests for behavior and public exports.
 - Test bundle membership and data-shape availability whenever chart-family ownership changes.
