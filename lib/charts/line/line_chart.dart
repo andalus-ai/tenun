@@ -8,6 +8,7 @@ import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_hit_test_index.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -23,6 +24,9 @@ class _LineChartWidgetState extends State<LineChartWidget>
     with SingleTickerProviderStateMixin {
   late final ChartAnimationController _anim;
   late String _configSignature;
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _tooltipOverlay;
+  LineChartPainter? _activePainter;
 
   @override
   void initState() {
@@ -48,6 +52,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
 
   @override
   void dispose() {
+    _hideTooltip();
     _anim.dispose();
     super.dispose();
   }
@@ -91,15 +96,27 @@ class _LineChartWidgetState extends State<LineChartWidget>
             ),
           ),
         Expanded(
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: LineChartPainter(
-              config: config,
-              maxY: maxY,
-              startIndex: startIndex,
-              endIndex: endIndex,
-              progress: _anim.progress,
-              configSignature: _configSignature,
+          child: MouseRegion(
+            onHover: (event) {
+              if (config.tooltip?.show != true ||
+                  config.tooltip?.trigger == TooltipTrigger.none) return;
+              _activePainter?.hitTest(event.localPosition);
+            },
+            onExit: (_) => _hideTooltip(),
+            child: CompositedTransformTarget(
+              link: _layerLink,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _activePainter = LineChartPainter(
+                  config: config,
+                  maxY: maxY,
+                  startIndex: startIndex,
+                  endIndex: endIndex,
+                  progress: _anim.progress,
+                  configSignature: _configSignature,
+                  onHover: _showTooltip,
+                ),
+              ),
             ),
           ),
         ),
@@ -107,6 +124,63 @@ class _LineChartWidgetState extends State<LineChartWidget>
           Padding(padding: const EdgeInsets.all(8.0), child: _createLegend()),
       ],
     );
+  }
+
+
+  void _showTooltip(_LinePointHitData? data) {
+    if (data == null) {
+      _hideTooltip();
+      return;
+    }
+    _tooltipOverlay?.remove();
+    _tooltipOverlay = OverlayEntry(
+      builder: (context) => Positioned(
+        width: 176,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: const Offset(8, 8),
+          child: IgnorePointer(
+            child: Material(
+              elevation: 8,
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.black.withValues(alpha: 0.88),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(data.label,
+                      style: const TextStyle(color: Colors.white,
+                        fontWeight: FontWeight.bold, fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Container(width: 8, height: 8,
+                        decoration: BoxDecoration(
+                          color: data.color, shape: BoxShape.circle)),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(
+                        '${data.seriesName}: ${data.value.toStringAsFixed(widget.config.tooltip?.precision ?? 2)}',
+                        style: TextStyle(color: Colors.white,
+                          fontSize: widget.config.tooltip?.fontSize ?? 12),
+                        overflow: TextOverflow.ellipsis,
+                      )),
+                    ]),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context).insert(_tooltipOverlay!);
+  }
+
+  void _hideTooltip() {
+    _tooltipOverlay?.remove();
+    _tooltipOverlay = null;
   }
 
   Widget _createLegend() {
@@ -151,6 +225,9 @@ class LineChartPainter extends CustomPainter {
   final int endIndex;
   final double progress;
   final String _configSignature;
+  final ValueChanged<_LinePointHitData?>? onHover;
+  final CartesianHitTestIndex<_LinePointHitData> _hitTests =
+      CartesianHitTestIndex<_LinePointHitData>();
 
   LineChartPainter({
     required this.config,
@@ -159,11 +236,13 @@ class LineChartPainter extends CustomPainter {
     required this.endIndex,
     required this.progress,
     String? configSignature,
+    this.onHover,
   }) : _configSignature =
            configSignature ?? ChartDataSignature.fromConfig(config).hash;
 
   @override
   void paint(Canvas canvas, Size size) {
+    _hitTests.clear();
     if (config.series.isEmpty) return;
 
     final int visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
@@ -199,6 +278,32 @@ class LineChartPainter extends CustomPainter {
         final x = viewport.indexToCanvasX(j - startIndex);
         final y = viewport.dataYToCanvasY(value * progress);
         points.add(Offset(x, y));
+        if (onHover != null && x.isFinite && y.isFinite) {
+          final label = config.xAxis?.data != null &&
+                  j < config.xAxis!.data!.length
+              ? config.xAxis!.data![j].toString()
+              : series.dataLabels != null &&
+                    j < series.dataLabels!.length
+                  ? series.dataLabels![j]
+                  : j.toString();
+          final dotRadius = (config.showDots ? config.dotSize / 2 : 0.0)
+              .clamp(0.0, 12.0);
+          _hitTests.add(CartesianHitTestEntry<_LinePointHitData>(
+            bounds: Rect.fromCircle(
+              center: Offset(x, y),
+              radius: dotRadius < 8 ? 8 : dotRadius + 6,
+            ),
+            data: _LinePointHitData(
+              index: j,
+              seriesIndex: i,
+              label: label,
+              seriesName: series.name ?? 'Series ${i + 1}',
+              value: value,
+              color: color,
+            ),
+            priority: i,
+          ));
+        }
       }
 
       if (points.isNotEmpty) {
@@ -388,6 +493,14 @@ class LineChartPainter extends CustomPainter {
     }
   }
 
+
+  /// Selects a rendered point using painter-local coordinates.
+  bool hitTest(Offset position) {
+    final hit = _hitTests.firstAt(position);
+    onHover?.call(hit?.data);
+    return hit != null;
+  }
+
   @override
   bool shouldRepaint(covariant LineChartPainter oldDelegate) {
     return oldDelegate._configSignature != _configSignature ||
@@ -396,4 +509,22 @@ class LineChartPainter extends CustomPainter {
         oldDelegate.endIndex != endIndex ||
         oldDelegate.progress != progress;
   }
+}
+
+class _LinePointHitData {
+  final int index;
+  final int seriesIndex;
+  final String label;
+  final String seriesName;
+  final double value;
+  final Color color;
+
+  const _LinePointHitData({
+    required this.index,
+    required this.seriesIndex,
+    required this.label,
+    required this.seriesName,
+    required this.value,
+    required this.color,
+  });
 }
