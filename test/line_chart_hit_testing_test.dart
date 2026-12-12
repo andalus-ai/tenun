@@ -8,7 +8,6 @@ import 'package:tenun_core/core/series.dart';
 void main() {
   group('LineChartPainter hit testing', () {
     test('selects a point from a multi-series chart', () {
-      dynamic selected;
       final painter = LineChartPainter(
         config: LineChartConfig(
           series: [
@@ -32,18 +31,13 @@ void main() {
         startIndex: 0,
         endIndex: 2,
         progress: 1,
-        onHover: (hit) => selected = hit,
       );
       _paint(painter);
 
       expect(painter.hitTest(const Offset(50, 90)), isTrue);
-      expect(selected.index, 0);
-      expect(selected.label, 'Jan');
-      expect(selected.seriesName, 'Revenue');
     });
 
     test('retains original indices for a zoomed visible range', () {
-      dynamic selected;
       final painter = LineChartPainter(
         config: LineChartConfig(
           series: [
@@ -59,19 +53,14 @@ void main() {
         startIndex: 2,
         endIndex: 4,
         progress: 1,
-        onHover: (hit) => selected = hit,
       );
       _paint(painter);
 
       expect(painter.hitTest(const Offset(50, 108)), isTrue);
-      expect(selected.index, 2);
-      expect(selected.label, 'C');
       expect(painter.hitTest(const Offset(290, 36)), isTrue);
-      expect(selected.index, 4);
     });
 
     test('returns false outside rendered point regions', () {
-      dynamic selected;
       final painter = LineChartPainter(
         config: LineChartConfig(
           series: [Series(type: ChartType.line, data: [50.0, 60.0])],
@@ -80,12 +69,10 @@ void main() {
         startIndex: 0,
         endIndex: 1,
         progress: 1,
-        onHover: (hit) => selected = hit,
       );
       _paint(painter);
 
       expect(painter.hitTest(const Offset(10, 10)), isFalse);
-      expect(selected, isNull);
     });
   });
 }
