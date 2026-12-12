@@ -29,6 +29,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
   Map<String, dynamic>? _tooltipData;
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
+  BarChartPainter? _activePainter;
 
   @override
   void initState() {
@@ -67,7 +68,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
         width: 150,
         child: CompositedTransformFollower(
           link: _layerLink,
-          offset: Offset(0, -60),
+          offset: const Offset(8, 8),
           child: CartesianTooltipCard(
             config: widget.config.tooltip,
             title: data['label']?.toString() ?? '',
@@ -104,6 +105,11 @@ class _BarChartWidgetState extends State<BarChartWidget>
         if (widget.config.title != null) _buildTitle(context),
         Expanded(
           child: MouseRegion(
+            onHover: (event) {
+              if (widget.config.tooltip?.show != true ||
+                  widget.config.tooltip?.trigger == TooltipTrigger.none) return;
+              _activePainter?.hitTest(event.localPosition);
+            },
             onExit: (_) => _hideTooltip(),
             child: CompositedTransformTarget(
               link: _layerLink,
@@ -169,7 +175,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
 
     return CustomPaint(
       size: Size.infinite,
-      painter: BarChartPainter(
+      painter: _activePainter = BarChartPainter(
         config: widget.config,
         maxY: maxY,
         startIndex: visibleRange.start,
