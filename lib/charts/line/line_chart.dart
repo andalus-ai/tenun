@@ -100,7 +100,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
           child: MouseRegion(
             onHover: (event) {
               if (config.tooltip?.show != true ||
-                  config.tooltip?.trigger == TooltipTrigger.none) return;
+                  config.tooltip?.trigger == TooltipTrigger.none ||
+                  config.tooltip?.trigger == TooltipTrigger.axis) return;
               _activePainter?.hitTest(event.localPosition);
             },
             onExit: (_) => _hideTooltip(),
