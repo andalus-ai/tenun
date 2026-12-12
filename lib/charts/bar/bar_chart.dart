@@ -6,6 +6,7 @@ import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_axis_label_painter.dart';
 import 'bar_config.dart';
 
 /// Bar chart widget that renders based on configuration using CustomPainter
@@ -599,25 +600,19 @@ class BarChartPainter extends CustomPainter {
         label = i.toString();
       }
 
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      );
-
-      textPainter.layout();
       final x =
-          50 +
-          (i - startIndex) * groupWidth +
-          groupWidth / 2 -
-          textPainter.width / 2;
-      textPainter.paint(canvas, Offset(x, size.height - 15));
+          50 + (i - startIndex) * groupWidth + groupWidth / 2;
+      CartesianAxisLabelPainter.paint(
+        canvas,
+        label,
+        Offset(x, size.height - 15),
+        style: const TextStyle(
+          color: Colors.white70,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+        horizontalAlignment: CartesianLabelHorizontalAlignment.center,
+      );
     }
   }
 
@@ -626,21 +621,17 @@ class BarChartPainter extends CustomPainter {
     for (int i = 0; i <= divisions; i++) {
       final value = (maxY * i / divisions).toStringAsFixed(0);
       final y = (size.height - 20) - (i / divisions) * (size.height - 40);
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: value,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
+      CartesianAxisLabelPainter.paint(
+        canvas,
+        value,
+        Offset(5, y - 6),
+        style: const TextStyle(
+          color: Colors.white70,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
         ),
-        textDirection: TextDirection.ltr,
+        horizontalAlignment: CartesianLabelHorizontalAlignment.right,
       );
-
-      textPainter.layout();
-      textPainter.paint(canvas, Offset(5 - textPainter.width, y - 6));
     }
   }
 
@@ -701,23 +692,16 @@ class BarChartPainter extends CustomPainter {
     for (int i = 0; i <= divisions; i++) {
       final value = (maxY * i / divisions).toStringAsFixed(0);
       final x = 90 + (i / divisions) * chartWidth;
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: value,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      );
-
-      textPainter.layout();
-      textPainter.paint(
+      CartesianAxisLabelPainter.paint(
         canvas,
-        Offset(x - textPainter.width / 2, size.height - 15),
+        value,
+        Offset(x, size.height - 15),
+        style: const TextStyle(
+          color: Colors.white70,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+        horizontalAlignment: CartesianLabelHorizontalAlignment.center,
       );
     }
   }
@@ -732,31 +716,24 @@ class BarChartPainter extends CustomPainter {
     final visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
     final step = visibleCount > 12 ? (visibleCount / 12).ceil() : 1;
     for (int i = startIndex; i <= endIndex; i += step) {
-      String label;
-      if (config.yAxis?.data != null && i < config.yAxis!.data!.length) {
-        label = config.yAxis!.data![i].toString();
-      } else {
-        label = 'Item ${i + 1}';
-      }
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      );
-
-      textPainter.layout();
+      final label =
+          config.yAxis?.data != null && i < config.yAxis!.data!.length
+          ? config.yAxis!.data![i].toString()
+          : 'Item ${i + 1}';
       final y =
-          (i - startIndex) * groupHeight +
-          groupHeight / 2 -
-          textPainter.height / 2;
-      textPainter.paint(canvas, Offset(85 - textPainter.width, y));
+          (i - startIndex) * groupHeight + groupHeight / 2;
+      CartesianAxisLabelPainter.paint(
+        canvas,
+        label,
+        Offset(85, y),
+        style: const TextStyle(
+          color: Colors.white70,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+        horizontalAlignment: CartesianLabelHorizontalAlignment.right,
+        verticalAlignment: CartesianLabelVerticalAlignment.center,
+      );
     }
   }
 
