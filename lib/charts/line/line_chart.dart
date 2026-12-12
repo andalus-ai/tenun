@@ -101,8 +101,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
           child: MouseRegion(
             onHover: (event) {
               if (config.tooltip?.show != true ||
-                  config.tooltip?.trigger == TooltipTrigger.none ||
-                  config.tooltip?.trigger == TooltipTrigger.axis) return;
+                  config.tooltip?.trigger == TooltipTrigger.none) return;
               _activePainter?.hitTest(event.localPosition);
             },
             onExit: (_) => _hideTooltip(),
@@ -130,12 +129,11 @@ class _LineChartWidgetState extends State<LineChartWidget>
   }
 
 
-  void _showTooltip(Object? rawData) {
-    if (rawData is! _LinePointHitData) {
+  void _showTooltip(_LineTooltipData? data) {
+    if (data == null) {
       _hideTooltip();
       return;
     }
-    final data = rawData;
     _tooltipOverlay?.remove();
     _tooltipOverlay = OverlayEntry(
       builder: (context) => Positioned(
@@ -149,15 +147,13 @@ class _LineChartWidgetState extends State<LineChartWidget>
               config: widget.config.tooltip,
               title: data.label,
               width: 176,
-              items: [
-                CartesianTooltipItem(
-                  name: data.seriesName,
-                  value: data.value.toStringAsFixed(
-                    widget.config.tooltip?.precision ?? 2,
-                  ),
-                  color: data.color,
+              items: data.points.map((point) => CartesianTooltipItem(
+                name: point.seriesName,
+                value: point.value.toStringAsFixed(
+                  widget.config.tooltip?.precision ?? 2,
                 ),
-              ],
+                color: point.color,
+              )).toList(growable: false),
             ),
           )
         ),
@@ -213,9 +209,11 @@ class LineChartPainter extends CustomPainter {
   final int endIndex;
   final double progress;
   final String _configSignature;
-  final ValueChanged<Object?>? onHover;
+  final ValueChanged<_LineTooltipData?>? onHover;
   final CartesianHitTestIndex<_LinePointHitData> _hitTests =
       CartesianHitTestIndex<_LinePointHitData>();
+  final CartesianHitTestIndex<_LineAxisHitData> _axisHitTests =
+      CartesianHitTestIndex<_LineAxisHitData>();
 
   LineChartPainter({
     required this.config,
@@ -231,6 +229,7 @@ class LineChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _hitTests.clear();
+    _axisHitTests.clear();
     if (config.series.isEmpty) return;
 
     final int visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
@@ -266,6 +265,19 @@ class LineChartPainter extends CustomPainter {
         final x = viewport.indexToCanvasX(j - startIndex);
         final y = viewport.dataYToCanvasY(value * progress);
         points.add(Offset(x, y));
+        if (i == 0 && onHover != null && x.isFinite) {
+          final axisLabel = config.xAxis?.data != null &&
+                  j < config.xAxis!.data!.length
+              ? config.xAxis!.data![j].toString()
+              : series.dataLabels != null &&
+                    j < series.dataLabels!.length
+                  ? series.dataLabels![j]
+                  : j.toString();
+          _axisHitTests.add(CartesianHitTestEntry<_LineAxisHitData>(
+            bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
+            data: _LineAxisHitData(index: j, label: axisLabel),
+          ));
+        }
         if (onHover != null && x.isFinite && y.isFinite) {
           final label = config.xAxis?.data != null &&
                   j < config.xAxis!.data!.length
@@ -484,8 +496,27 @@ class LineChartPainter extends CustomPainter {
 
   /// Selects a rendered point using painter-local coordinates.
   bool hitTest(Offset position) {
+    if (config.tooltip?.trigger == TooltipTrigger.axis) {
+      final axisHit = _axisHitTests.firstAt(position);
+      if (axisHit == null) {
+        onHover?.call(null);
+        return false;
+      }
+      final points = _hitTests.entries
+          .where((entry) => entry.data.index == axisHit.data.index)
+          .map((entry) => entry.data)
+          .toList(growable: false);
+      onHover?.call(_LineTooltipData(
+        label: axisHit.data.label,
+        points: points,
+      ));
+      return points.isNotEmpty;
+    }
+
     final hit = _hitTests.firstAt(position);
-    onHover?.call(hit?.data);
+    onHover?.call(hit == null
+        ? null
+        : _LineTooltipData(label: hit.data.label, points: [hit.data]));
     return hit != null;
   }
 
@@ -515,4 +546,18 @@ class _LinePointHitData {
     required this.value,
     required this.color,
   });
+}
+
+class _LineAxisHitData {
+  final int index;
+  final String label;
+
+  const _LineAxisHitData({required this.index, required this.label});
+}
+
+class _LineTooltipData {
+  final String label;
+  final List<_LinePointHitData> points;
+
+  const _LineTooltipData({required this.label, required this.points});
 }
