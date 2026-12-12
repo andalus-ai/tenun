@@ -41,3 +41,14 @@
 - Keep hit-test payloads typed and chart-family-owned; do not store geometry and payload together in loosely typed maps.
 - Preserve existing public tooltip/callback payloads through compatibility adapters when migrating internal hit-test storage.
 - Define pointer geometry in painter-local coordinates and reject non-finite coordinates or invalid bounds.
+
+## Line chart interaction
+- Reuse `CartesianHitTestIndex<T>` for line-point hit regions; do not add a
+  separate point-selection index.
+- Generate hit regions from the same viewport transforms as the painted points
+  and retain original data indices across zoomed ranges.
+- Keep line-point payloads owned by the Line renderer and keep tooltip
+  presentation aligned with the existing shared `ChartTooltip` configuration.
+- Keep hit testing in painter-local coordinates and clear/rebuild hit regions
+  on every paint so animation, data, and viewport changes cannot leave stale
+  geometry.
