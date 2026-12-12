@@ -175,7 +175,8 @@ class _BarChartWidgetState extends State<BarChartWidget>
         endIndex: visibleRange.end,
         progress: _anim.progress,
         configSignature: _configSignature,
-        onHover: widget.config.tooltip?.show == true
+        onHover: widget.config.tooltip?.show == true &&
+                widget.config.tooltip?.trigger != TooltipTrigger.none
             ? (position, data) {
                 setState(() {
                   _hoverPosition = position;
@@ -749,10 +750,12 @@ class BarChartPainter extends CustomPainter {
     }
 
     // Preserve the legacy grouped tooltip payload for existing consumers.
-    final groupedBars = _barHitTests.entries
-        .where((entry) => entry.data.index == hit.data.index)
-        .map((entry) => entry.data)
-        .toList(growable: false);
+    final groupedBars = config.tooltip?.trigger == TooltipTrigger.axis
+        ? _barHitTests.entries
+            .where((entry) => entry.data.index == hit.data.index)
+            .map((entry) => entry.data)
+            .toList(growable: false)
+        : [hit.data];
     final tooltipData = <String, dynamic>{
       'label': hit.data.label,
       'values': groupedBars
