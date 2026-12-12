@@ -60,3 +60,16 @@
   selects one series item; axis mode groups all series at one category; none
   disables point tooltip interaction.
 - Keep tooltip styling driven by the existing `ChartTooltip` configuration.
+
+
+## Cartesian accessible interactions
+- Route mouse hover and touch tap through the shared
+  `CartesianInteractionSurface`; do not implement separate pointer behavior
+  in individual Cartesian chart widgets.
+- Keep keyboard navigation renderer-owned: expose stable hit-region selection
+  methods rather than leaking chart payload types into shared UI code.
+- Support arrow-key navigation, Enter/Space selection, Escape dismissal, and
+  an accessible chart label/hint.
+- Clear transient tooltips when the pointer exits or a tap occurs outside the
+  chart; preserve touch-selected tooltips until another interaction dismisses
+  them.
