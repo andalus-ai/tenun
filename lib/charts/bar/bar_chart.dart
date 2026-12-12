@@ -7,6 +7,7 @@ import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/tooltip.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
+import '../common/cartesian_interaction_surface.dart';
 import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
 import 'bar_config.dart';
@@ -104,25 +105,28 @@ class _BarChartWidgetState extends State<BarChartWidget>
       children: [
         if (widget.config.title != null) _buildTitle(context),
         Expanded(
-          child: MouseRegion(
-            onHover: (event) {
-              if (widget.config.tooltip?.show != true ||
-                  widget.config.tooltip?.trigger == TooltipTrigger.none) return;
-              _activePainter?.hitTest(event.localPosition);
-            },
-            onExit: (_) => _hideTooltip(),
-            child: CompositedTransformTarget(
-              link: _layerLink,
-              child: GestureDetector(
-                onTapDown: widget.config.tooltip?.show == true
-                    ? (details) {
-                        if (_tooltipData != null && _hoverPosition != null) {
-                          _showTooltip(_hoverPosition!, _tooltipData!);
-                        }
-                      }
-                    : null,
-                child: _buildChart(context, maxY),
-              ),
+          child: CompositedTransformTarget(
+            link: _layerLink,
+            child: CartesianInteractionSurface(
+              semanticsLabel: 'Bar chart',
+              onHover: widget.config.tooltip?.show == true &&
+                      widget.config.tooltip?.trigger != TooltipTrigger.none
+                  ? (position) => _activePainter?.hitTest(position)
+                  : null,
+              onTap: widget.config.tooltip?.show == true &&
+                      widget.config.tooltip?.trigger != TooltipTrigger.none
+                  ? (position) => _activePainter?.hitTest(position)
+                  : null,
+              onExit: _hideTooltip,
+              onDismiss: _hideTooltip,
+              keyboardItemCount: () =>
+                  widget.config.tooltip?.show == true &&
+                          widget.config.tooltip?.trigger != TooltipTrigger.none
+                      ? (_activePainter?.keyboardSelectionCount ?? 0)
+                      : 0,
+              onKeyboardSelect: (index) =>
+                  _activePainter?.hitTestKeyboardSelection(index),
+              child: _buildChart(context, maxY),
             ),
           ),
         ),
@@ -746,6 +750,29 @@ class BarChartPainter extends CustomPainter {
         oldDelegate.startIndex != startIndex ||
         oldDelegate.endIndex != endIndex ||
         oldDelegate.progress != progress;
+  }
+
+  /// Number of renderer-owned hit regions available to keyboard navigation.
+  int get keyboardSelectionCount {
+    final entries = _barHitTests.entries;
+    if (config.tooltip?.trigger != TooltipTrigger.axis) return entries.length;
+    return entries.map((entry) => entry.data.index).toSet().length;
+  }
+
+  /// Selects a hit region by paint order for keyboard navigation.
+  bool hitTestKeyboardSelection(int selectionIndex) {
+    final entries = _barHitTests.entries;
+    if (config.tooltip?.trigger == TooltipTrigger.axis) {
+      final categories = entries.map((entry) => entry.data.index).toSet().toList()
+        ..sort();
+      if (selectionIndex < 0 || selectionIndex >= categories.length) return false;
+      final entry = entries.firstWhere(
+        (candidate) => candidate.data.index == categories[selectionIndex],
+      );
+      return hitTest(entry.bounds.center);
+    }
+    if (selectionIndex < 0 || selectionIndex >= entries.length) return false;
+    return hitTest(entries[selectionIndex].bounds.center);
   }
 
   @override
