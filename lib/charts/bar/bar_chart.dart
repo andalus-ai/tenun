@@ -26,8 +26,6 @@ class _BarChartWidgetState extends State<BarChartWidget>
     with SingleTickerProviderStateMixin {
   late final ChartAnimationController _anim;
   late String _configSignature;
-  Offset? _hoverPosition;
-  Map<String, dynamic>? _tooltipData;
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
   BarChartPainter? _activePainter;
@@ -61,7 +59,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
     super.dispose();
   }
 
-  void _showTooltip(Offset position, Map<String, dynamic> data) {
+  void _showTooltip(Map<String, dynamic> data) {
     _hideTooltip();
 
     _overlayEntry = OverlayEntry(
@@ -93,7 +91,6 @@ class _BarChartWidgetState extends State<BarChartWidget>
   void _hideTooltip() {
     _overlayEntry?.remove();
     _overlayEntry = null;
-    _tooltipData = null;
   }
 
   @override
@@ -188,13 +185,9 @@ class _BarChartWidgetState extends State<BarChartWidget>
         configSignature: _configSignature,
         onHover: widget.config.tooltip?.show == true &&
                 widget.config.tooltip?.trigger != TooltipTrigger.none
-            ? (position, data) {
-                setState(() {
-                  _hoverPosition = position;
-                  _tooltipData = data;
-                });
+            ? (_, data) {
                 if (data != null) {
-                  _showTooltip(position, data);
+                  _showTooltip(data);
                 } else {
                   _hideTooltip();
                 }
