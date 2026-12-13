@@ -77,6 +77,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
   void didUpdateWidget(covariant LineChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
+    final configChanged = nextSignature != _configSignature;
+    _configSignature = nextSignature;
     if (oldWidget.animationPreset != widget.animationPreset) {
       _anim?.dispose();
       _anim = null;
@@ -88,8 +90,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
         );
         _anim!.forward();
       }
-    } else if (nextSignature != _configSignature) {
-      _configSignature = nextSignature;
+    } else if (configChanged) {
       _anim?.replay();
     }
   }
