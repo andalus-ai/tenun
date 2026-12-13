@@ -27,7 +27,6 @@ class _BarChartWidgetState extends State<BarChartWidget>
     with SingleTickerProviderStateMixin {
   late final ChartAnimationController _anim;
   late String _configSignature;
-  final LayerLink _layerLink = LayerLink();
   final GlobalKey _chartKey = GlobalKey();
   OverlayEntry? _overlayEntry;
   BarChartPainter? _activePainter;
@@ -112,11 +111,9 @@ class _BarChartWidgetState extends State<BarChartWidget>
       children: [
         if (widget.config.title != null) _buildTitle(context),
         Expanded(
-          child: CompositedTransformTarget(
+          child: CartesianInteractionSurface(
             key: _chartKey,
-            link: _layerLink,
-            child: CartesianInteractionSurface(
-              semanticsLabel: 'Bar chart',
+            semanticsLabel: 'Bar chart',
               onHover: widget.config.tooltip?.show == true &&
                       widget.config.tooltip?.trigger != TooltipTrigger.none
                   ? (position) => _activePainter?.hitTest(position)
