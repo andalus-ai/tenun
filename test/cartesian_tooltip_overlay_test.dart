@@ -6,11 +6,13 @@ void main() {
   testWidgets('positions measured tooltip inside viewport edges', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: SizedBox(
+        home: Center(
+          child: SizedBox(
           width: 300,
           height: 200,
           child: Overlay(
             initialEntries: [OverlayEntry(builder: _buildTooltip)],
+          ),
           ),
         ),
       ),
@@ -29,7 +31,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: SizedBox(
+        home: Center(
+          child: SizedBox(
           width: 100,
           height: 100,
           child: Overlay(
@@ -47,6 +50,7 @@ void main() {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
