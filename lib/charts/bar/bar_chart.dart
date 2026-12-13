@@ -475,7 +475,7 @@ class BarChartPainter extends CustomPainter {
 
         if (i < seriesData.length) {
           final value = _extractValue(seriesData[i]);
-          final barWidth = (value / maxY) * chartWidth * progress;
+          final barWidth = (value / maxY) * chartWidth * _currentProgress;
           final color = series.color ?? getDefaultSeriesColor(seriesIndex);
 
           final barY =
