@@ -24,16 +24,20 @@ class BarChartWidget extends StatefulWidget {
 }
 
 class _BarChartWidgetState extends State<BarChartWidget>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final ChartAnimationController _anim;
   late String _configSignature;
   final GlobalKey _chartKey = GlobalKey();
+  ScrollPosition? _scrollPosition;
+  Offset? _tooltipChartAnchor;
+  Offset? _overlayAnchor;
   OverlayEntry? _overlayEntry;
   BarChartPainter? _activePainter;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
     _anim = ChartAnimationController(
       vsync: this,
@@ -42,6 +46,19 @@ class _BarChartWidgetState extends State<BarChartWidget>
     _anim.addListener(() => setState(() {}));
     _anim.forward();
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextPosition = Scrollable.maybeOf(context)?.position;
+    if (nextPosition == _scrollPosition) return;
+    _scrollPosition?.removeListener(_refreshTooltipPosition);
+    _scrollPosition = nextPosition;
+    _scrollPosition?.addListener(_refreshTooltipPosition);
+  }
+
+  @override
+  void didChangeMetrics() => _refreshTooltipPosition();
 
   @override
   void didUpdateWidget(covariant BarChartWidget oldWidget) {
@@ -55,6 +72,8 @@ class _BarChartWidgetState extends State<BarChartWidget>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scrollPosition?.removeListener(_refreshTooltipPosition);
     _anim.dispose();
     _hideTooltip();
     super.dispose();
@@ -62,22 +81,14 @@ class _BarChartWidgetState extends State<BarChartWidget>
 
   void _showTooltip(Offset chartLocalAnchor, Map<String, dynamic> data) {
     _hideTooltip();
-    final chartObject = _chartKey.currentContext?.findRenderObject();
+    _tooltipChartAnchor = chartLocalAnchor;
+    if (!_refreshTooltipPosition()) return;
     final overlay = Overlay.of(context);
-    final overlayObject = overlay.context.findRenderObject();
-    if (chartObject is! RenderBox ||
-        overlayObject is! RenderBox ||
-        !chartObject.hasSize ||
-        !overlayObject.hasSize) {
-      return;
-    }
-    final globalAnchor = chartObject.localToGlobal(chartLocalAnchor);
-    final overlayAnchor = overlayObject.globalToLocal(globalAnchor);
 
     _overlayEntry = OverlayEntry(
       builder: (context) => Positioned.fill(
         child: CartesianTooltipOverlay(
-          anchor: overlayAnchor,
+          anchor: _overlayAnchor ?? Offset.zero,
           child: CartesianTooltipCard(
             config: widget.config.tooltip,
             title: data['label']?.toString() ?? '',
@@ -97,7 +108,28 @@ class _BarChartWidgetState extends State<BarChartWidget>
     overlay.insert(_overlayEntry!);
   }
 
+  bool _refreshTooltipPosition() {
+    final chartObject = _chartKey.currentContext?.findRenderObject();
+    final overlay = Overlay.maybeOf(context);
+    final overlayObject = overlay?.context.findRenderObject();
+    final chartAnchor = _tooltipChartAnchor;
+    if (chartAnchor == null ||
+        chartObject is! RenderBox ||
+        overlayObject is! RenderBox ||
+        !chartObject.hasSize ||
+        !overlayObject.hasSize) {
+      return false;
+    }
+    _overlayAnchor = overlayObject.globalToLocal(
+      chartObject.localToGlobal(chartAnchor),
+    );
+    _overlayEntry?.markNeedsBuild();
+    return true;
+  }
+
   void _hideTooltip() {
+    _tooltipChartAnchor = null;
+    _overlayAnchor = null;
     _overlayEntry?.remove();
     _overlayEntry = null;
   }
