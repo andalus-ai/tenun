@@ -196,9 +196,9 @@ class _BarChartWidgetState extends State<BarChartWidget>
         configSignature: _configSignature,
         onHover: widget.config.tooltip?.show == true &&
                 widget.config.tooltip?.trigger != TooltipTrigger.none
-            ? (_, data) {
+            ? (position, data) {
                 if (data != null) {
-                  _showTooltip(_, data);
+                  _showTooltip(position, data);
                 } else {
                   _hideTooltip();
                 }
