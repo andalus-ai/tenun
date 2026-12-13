@@ -8,13 +8,13 @@ import 'package:tenun_core/core/chart_animation_system.dart';
 
 void main() {
   testWidgets('bar chart defaults to the static path', (tester) async {
-    const config = BarChartConfig(series: []);
-    const chart = BarChartWidget(config: config);
+    final config = BarChartConfig(series: []);
+    final chart = BarChartWidget(config: config);
 
     expect(chart.animationPreset.type, ChartAnimationType.none);
 
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: SizedBox(
           width: 320,
           height: 240,
@@ -30,9 +30,9 @@ void main() {
   testWidgets('bar chart animation is opt-in and painter driven', (
     tester,
   ) async {
-    const config = BarChartConfig(series: []);
+    final config = BarChartConfig(series: []);
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: SizedBox(
           width: 320,
           height: 240,
@@ -56,12 +56,12 @@ void main() {
   testWidgets('line chart defaults to static and supports opt-in repaint', (
     tester,
   ) async {
-    const config = LineChartConfig(series: []);
-    const chart = LineChartWidget(config: config);
+    final config = LineChartConfig(series: []);
+    final chart = LineChartWidget(config: config);
     expect(chart.animationPreset.type, ChartAnimationType.none);
 
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: SizedBox(
           width: 320,
           height: 240,
