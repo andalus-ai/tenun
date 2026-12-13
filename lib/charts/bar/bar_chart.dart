@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:tenun_core/core/chart_animation_system.dart';
+import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
@@ -31,6 +32,7 @@ class BarChartWidget extends StatefulWidget {
 class _BarChartWidgetState extends State<BarChartWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   ChartAnimationController? _anim;
+  ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
 
   Animation<double> get _animation =>
       _anim?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
@@ -51,20 +53,38 @@ class _BarChartWidgetState extends State<BarChartWidget>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
-    if (animationPresetIsEnabled) {
-      _anim = ChartAnimationController(vsync: this, preset: widget.animationPreset);
-      _anim!.forward();
-    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _syncAnimationPolicy();
     final nextPosition = Scrollable.maybeOf(context)?.position;
     if (nextPosition == _scrollPosition) return;
     _scrollPosition?.removeListener(_refreshTooltipPosition);
     _scrollPosition = nextPosition;
     _scrollPosition?.addListener(_refreshTooltipPosition);
+  }
+
+  void _syncAnimationPolicy() {
+    final effective = ChartAnimationPolicy.resolveForContext(
+      context,
+      requested: widget.animationPreset,
+    );
+    final unchanged =
+        effective.type == _effectiveAnimationPreset.type &&
+        effective.duration == _effectiveAnimationPreset.duration &&
+        identical(effective.curve, _effectiveAnimationPreset.curve);
+    if (unchanged) return;
+
+    _anim?.dispose();
+    _anim = null;
+    _effectiveAnimationPreset = effective;
+    if (effective.type != ChartAnimationType.none &&
+        effective.duration > Duration.zero) {
+      _anim = ChartAnimationController(vsync: this, preset: effective);
+      _anim!.forward();
+    }
   }
 
   @override
@@ -79,16 +99,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
     final configChanged = nextSignature != _configSignature;
     _configSignature = nextSignature;
     if (oldWidget.animationPreset != widget.animationPreset) {
-      _anim?.dispose();
-      _anim = null;
-      if (widget.animationPreset.type != ChartAnimationType.none &&
-          widget.animationPreset.duration > Duration.zero) {
-        _anim = ChartAnimationController(
-          vsync: this,
-          preset: widget.animationPreset,
-        );
-        _anim!.forward();
-      }
+      _syncAnimationPolicy();
     } else if (configChanged) {
       _anim?.replay();
     }
