@@ -93,3 +93,14 @@
   refresh the overlay-local position without changing hit-test geometry.
 - Measure and constrain tooltip content against the current overlay viewport;
   keep the overlay pointer-transparent.
+
+
+## Cartesian tooltip overlay efficiency
+- Cache measured tooltip dimensions and remeasure only when the tooltip child
+  or viewport constraints change.
+- Coalesce pending post-frame measurements and guard callbacks against disposed
+  State/RenderBox instances.
+- Anchor-only pointer/scroll updates must reuse cached dimensions and update
+  placement without scheduling a measurement.
+- Keep measurement and overlay rebuild work out of chart painters and hit-test
+  indexes.
