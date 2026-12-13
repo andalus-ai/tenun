@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tenun/charts/bar/bar_chart.dart';
+import 'package:tenun/charts/bar/bar_config.dart';
+import 'package:tenun/charts/line/line_chart.dart';
+import 'package:tenun/charts/line/line_config.dart';
+import 'package:tenun_core/core/chart_animation_system.dart';
+
+void main() {
+  testWidgets('Bar painter repaints from animation without widget rebuilds', (
+    tester,
+  ) async {
+    final controller = AnimationController(
+      vsync: tester,
+      duration: const Duration(milliseconds: 300),
+    );
+    final painter = _CountingBarPainter(
+      config: BarChartConfig(series: const []),
+      maxY: 100,
+      startIndex: 0,
+      endIndex: 0,
+      progress: 0,
+      animation: controller,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomPaint(size: const Size(240, 160), painter: painter),
+      ),
+    );
+    final initialPaints = painter.paintCount;
+
+    controller.forward();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(painter.paintCount, greaterThan(initialPaints));
+    controller.dispose();
+  });
+
+  testWidgets('Line painter repaints from animation listenable', (tester) async {
+    final controller = AnimationController(
+      vsync: tester,
+      duration: const Duration(milliseconds: 300),
+    );
+    final painter = _CountingLinePainter(
+      config: LineChartConfig(series: const []),
+      maxY: 100,
+      startIndex: 0,
+      endIndex: 0,
+      progress: 0,
+      animation: controller,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomPaint(size: const Size(240, 160), painter: painter),
+      ),
+    );
+    final initialPaints = painter.paintCount;
+
+    controller.forward();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(painter.paintCount, greaterThan(initialPaints));
+    controller.dispose();
+  });
+
+  testWidgets('Bar chart supports a ticker-free static preset', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          width: 320,
+          height: 240,
+          child: BarChartWidget(
+            config: BarChartConfig(series: const []),
+            animationPreset: ChartAnimationPreset.none,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(BarChartWidget), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Line chart supports a ticker-free static preset', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          width: 320,
+          height: 240,
+          child: LineChartWidget(
+            config: LineChartConfig(series: const []),
+            animationPreset: ChartAnimationPreset.none,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(LineChartWidget), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _CountingBarPainter extends BarChartPainter {
+  _CountingBarPainter({
+    required super.config,
+    required super.maxY,
+    required super.startIndex,
+    required super.endIndex,
+    required super.progress,
+    required super.animation,
+  });
+
+  int paintCount = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintCount++;
+    super.paint(canvas, size);
+  }
+}
+
+class _CountingLinePainter extends LineChartPainter {
+  _CountingLinePainter({
+    required super.config,
+    required super.maxY,
+    required super.startIndex,
+    required super.endIndex,
+    required super.progress,
+    required super.animation,
+  });
+
+  int paintCount = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintCount++;
+    super.paint(canvas, size);
+  }
+}
