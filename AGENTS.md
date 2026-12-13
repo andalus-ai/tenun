@@ -95,6 +95,11 @@
   keep the overlay pointer-transparent.
 
 
+## Reduced-motion and renderer policy
+- Bar, Line, and Area renderers must resolve requested presets through `ChartAnimationPolicy.resolveForContext` before allocating controllers.
+- Platform `MediaQueryData.disableAnimations` overrides every renderer-level animation request and must restore the zero-ticker static path.
+- Re-evaluate the policy in `didChangeDependencies` so accessibility preference changes take effect without replacing chart configuration.
+
 ## Animated chart renderer integration
 - Standard chart widgets default to static rendering; motion is opt-in through an explicit `ChartAnimationPreset` parameter.
 - For animated CustomPainters, pass the same stable `Animation<double>` as `CustomPainter(repaint: ...)` and read its current value inside `paint`; do not rebuild the widget tree on every tick.
