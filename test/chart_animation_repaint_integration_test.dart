@@ -27,6 +27,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('bar chart respects platform reduced motion', (tester) async {
+    final config = BarChartConfig(series: []);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: SizedBox(
+            width: 320,
+            height: 240,
+            child: BarChartWidget(
+              config: config,
+              animationPreset: ChartAnimationPreset.grow,
+            ),
+          ),
+        ),
+      ),
+    );
+    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<BarChartPainter>()
+        .first;
+    expect(painter.repaintAnimation, isNull);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('line chart respects platform reduced motion', (tester) async {
+    final config = LineChartConfig(series: []);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: SizedBox(
+            width: 320,
+            height: 240,
+            child: LineChartWidget(
+              config: config,
+              animationPreset: ChartAnimationPreset.draw,
+            ),
+          ),
+        ),
+      ),
+    );
+    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<LineChartPainter>()
+        .first;
+    expect(painter.repaintAnimation, isNull);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('bar chart animation is opt-in and painter driven', (
     tester,
   ) async {
