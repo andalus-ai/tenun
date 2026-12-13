@@ -28,7 +28,6 @@ class _LineChartWidgetState extends State<LineChartWidget>
     with SingleTickerProviderStateMixin {
   late final ChartAnimationController _anim;
   late String _configSignature;
-  final LayerLink _layerLink = LayerLink();
   final GlobalKey _chartKey = GlobalKey();
   OverlayEntry? _tooltipOverlay;
   LineChartPainter? _activePainter;
@@ -101,11 +100,9 @@ class _LineChartWidgetState extends State<LineChartWidget>
             ),
           ),
         Expanded(
-          child: CompositedTransformTarget(
+          child: CartesianInteractionSurface(
             key: _chartKey,
-            link: _layerLink,
-            child: CartesianInteractionSurface(
-              semanticsLabel: 'Line chart',
+            semanticsLabel: 'Line chart',
               onHover: config.tooltip?.show == true &&
                       config.tooltip?.trigger != TooltipTrigger.none
                   ? (position) => _activePainter?.hitTest(position)
@@ -123,7 +120,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
                       : 0,
               onKeyboardSelect: (index) =>
                   _activePainter?.hitTestKeyboardSelection(index),
-              child: CustomPaint(
+            child: CustomPaint(
                 size: Size.infinite,
                 painter: _activePainter = LineChartPainter(
                   config: config,
@@ -134,7 +131,6 @@ class _LineChartWidgetState extends State<LineChartWidget>
                   configSignature: _configSignature,
                   onHover: _showTooltip,
                 ),
-              ),
             ),
           ),
         ),
