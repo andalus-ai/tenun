@@ -59,7 +59,9 @@ class _LineChartWidgetState extends State<LineChartWidget>
   }
 
   @override
-  void didChangeMetrics() => _refreshTooltipPosition();
+  void didChangeMetrics() {
+    _refreshTooltipPosition();
+  }
 
   @override
   void didUpdateWidget(covariant LineChartWidget oldWidget) {
