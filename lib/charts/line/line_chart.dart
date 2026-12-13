@@ -17,8 +17,13 @@ import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
   final LineChartConfig config;
+  final ChartAnimationPreset animationPreset;
 
-  const LineChartWidget({super.key, required this.config});
+  const LineChartWidget({
+    super.key,
+    required this.config,
+    this.animationPreset = ChartAnimationPreset.none,
+  });
 
   @override
   State<LineChartWidget> createState() => _LineChartWidgetState();
@@ -26,7 +31,10 @@ class LineChartWidget extends StatefulWidget {
 
 class _LineChartWidgetState extends State<LineChartWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final ChartAnimationController _anim;
+  ChartAnimationController? _anim;
+
+  Animation<double> get _animation =>
+      _anim?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
   late String _configSignature;
   final GlobalKey _chartKey = GlobalKey();
   ScrollPosition? _scrollPosition;
@@ -40,12 +48,14 @@ class _LineChartWidgetState extends State<LineChartWidget>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
-    _anim = ChartAnimationController(
-      vsync: this,
-      preset: ChartAnimationPreset.draw,
-    );
-    _anim.addListener(() => setState(() {}));
-    _anim.forward();
+    if (widget.animationPreset.type != ChartAnimationType.none &&
+        widget.animationPreset.duration > Duration.zero) {
+      _anim = ChartAnimationController(
+        vsync: this,
+        preset: widget.animationPreset,
+      );
+      _anim!.forward();
+    }
   }
 
   @override
@@ -69,7 +79,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
     if (nextSignature != _configSignature) {
       _configSignature = nextSignature;
-      _anim.replay();
+      _anim?.replay();
     }
   }
 
@@ -78,7 +88,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
     _hideTooltip();
     WidgetsBinding.instance.removeObserver(this);
     _scrollPosition?.removeListener(_refreshTooltipPosition);
-    _anim.dispose();
+    _anim?.dispose();
     super.dispose();
   }
 
@@ -148,7 +158,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
                   maxY: maxY,
                   startIndex: startIndex,
                   endIndex: endIndex,
-                  progress: _anim.progress,
+                  progress: _animation.value,
+                  repaintAnimation: _anim?.animation,
                   configSignature: _configSignature,
                   onHover: _showTooltip,
                 ),
@@ -264,6 +275,8 @@ class LineChartPainter extends CustomPainter {
   final int startIndex;
   final int endIndex;
   final double progress;
+  final Animation<double>? repaintAnimation;
+  double get _currentProgress => repaintAnimation?.value ?? progress;
   final String _configSignature;
   final ValueChanged<Object?>? onHover;
   final CartesianHitTestIndex<_LinePointHitData> _hitTests =
@@ -277,10 +290,12 @@ class LineChartPainter extends CustomPainter {
     required this.startIndex,
     required this.endIndex,
     required this.progress,
+    this.repaintAnimation,
     String? configSignature,
     this.onHover,
   }) : _configSignature =
-           configSignature ?? ChartDataSignature.fromConfig(config).hash;
+           configSignature ?? ChartDataSignature.fromConfig(config).hash,
+       super(repaint: repaintAnimation);
 
   @override
   void paint(Canvas canvas, Size size) {
