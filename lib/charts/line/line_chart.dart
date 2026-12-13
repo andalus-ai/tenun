@@ -12,6 +12,7 @@ import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_interaction_surface.dart';
 import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
+import '../common/cartesian_tooltip_overlay.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -24,16 +25,20 @@ class LineChartWidget extends StatefulWidget {
 }
 
 class _LineChartWidgetState extends State<LineChartWidget>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final ChartAnimationController _anim;
   late String _configSignature;
-  final LayerLink _layerLink = LayerLink();
+  final GlobalKey _chartKey = GlobalKey();
+  ScrollPosition? _scrollPosition;
+  Offset? _tooltipChartAnchor;
+  Offset? _overlayAnchor;
   OverlayEntry? _tooltipOverlay;
   LineChartPainter? _activePainter;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
     _anim = ChartAnimationController(
       vsync: this,
@@ -41,6 +46,21 @@ class _LineChartWidgetState extends State<LineChartWidget>
     );
     _anim.addListener(() => setState(() {}));
     _anim.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextPosition = Scrollable.maybeOf(context)?.position;
+    if (nextPosition == _scrollPosition) return;
+    _scrollPosition?.removeListener(_refreshTooltipPosition);
+    _scrollPosition = nextPosition;
+    _scrollPosition?.addListener(_refreshTooltipPosition);
+  }
+
+  @override
+  void didChangeMetrics() {
+    _refreshTooltipPosition();
   }
 
   @override
@@ -56,6 +76,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
   @override
   void dispose() {
     _hideTooltip();
+    WidgetsBinding.instance.removeObserver(this);
+    _scrollPosition?.removeListener(_refreshTooltipPosition);
     _anim.dispose();
     super.dispose();
   }
@@ -99,10 +121,9 @@ class _LineChartWidgetState extends State<LineChartWidget>
             ),
           ),
         Expanded(
-          child: CompositedTransformTarget(
-            link: _layerLink,
-            child: CartesianInteractionSurface(
-              semanticsLabel: 'Line chart',
+          child: CartesianInteractionSurface(
+            key: _chartKey,
+            semanticsLabel: 'Line chart',
               onHover: config.tooltip?.show == true &&
                       config.tooltip?.trigger != TooltipTrigger.none
                   ? (position) => _activePainter?.hitTest(position)
@@ -120,7 +141,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
                       : 0,
               onKeyboardSelect: (index) =>
                   _activePainter?.hitTestKeyboardSelection(index),
-              child: CustomPaint(
+            child: CustomPaint(
                 size: Size.infinite,
                 painter: _activePainter = LineChartPainter(
                   config: config,
@@ -131,7 +152,6 @@ class _LineChartWidgetState extends State<LineChartWidget>
                   configSignature: _configSignature,
                   onHover: _showTooltip,
                 ),
-              ),
             ),
           ),
         ),
@@ -148,35 +168,57 @@ class _LineChartWidgetState extends State<LineChartWidget>
       return;
     }
     final data = rawData;
+    _tooltipChartAnchor = data.anchor;
+    if (!_refreshTooltipPosition()) {
+      _hideTooltip();
+      return;
+    }
+    final overlay = Overlay.of(context);
     _tooltipOverlay?.remove();
     _tooltipOverlay = OverlayEntry(
-      builder: (context) => Positioned(
-        width: 176,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: const Offset(8, 8),
-          child: IgnorePointer(
-            child: CartesianTooltipCard(
-              config: widget.config.tooltip,
-              title: data.label,
-              width: 176,
-              items: data.points.map((point) => CartesianTooltipItem(
-                name: point.seriesName,
-                value: point.value.toStringAsFixed(
-                  widget.config.tooltip?.precision ?? 2,
-                ),
-                color: point.color,
-              )).toList(growable: false),
-            ),
-          )
+      builder: (context) => Positioned.fill(
+        child: CartesianTooltipOverlay(
+          anchor: _overlayAnchor ?? Offset.zero,
+          child: CartesianTooltipCard(
+            config: widget.config.tooltip,
+            title: data.label,
+            width: 176,
+            items: data.points.map((point) => CartesianTooltipItem(
+              name: point.seriesName,
+              value: point.value.toStringAsFixed(
+                widget.config.tooltip?.precision ?? 2,
+              ),
+              color: point.color,
+            )).toList(growable: false),
+          ),
         ),
       ),
     );
-    Overlay.of(context).insert(_tooltipOverlay!);
+    overlay.insert(_tooltipOverlay!);
+  }
+
+  bool _refreshTooltipPosition() {
+    final chartObject = _chartKey.currentContext?.findRenderObject();
+    final overlay = Overlay.maybeOf(context);
+    final overlayObject = overlay?.context.findRenderObject();
+    final chartAnchor = _tooltipChartAnchor;
+    if (chartAnchor == null ||
+        chartObject is! RenderBox ||
+        overlayObject is! RenderBox ||
+        !chartObject.hasSize ||
+        !overlayObject.hasSize) {
+      return false;
+    }
+    _overlayAnchor = overlayObject.globalToLocal(
+      chartObject.localToGlobal(chartAnchor),
+    );
+    _tooltipOverlay?.markNeedsBuild();
+    return true;
   }
 
   void _hideTooltip() {
+    _tooltipChartAnchor = null;
+    _overlayAnchor = null;
     _tooltipOverlay?.remove();
     _tooltipOverlay = null;
   }
@@ -551,6 +593,7 @@ class LineChartPainter extends CustomPainter {
       onHover?.call(_LineTooltipData(
         label: axisHit.data.label,
         points: points,
+        anchor: position,
       ));
       return points.isNotEmpty;
     }
@@ -558,7 +601,7 @@ class LineChartPainter extends CustomPainter {
     final hit = _hitTests.firstAt(position);
     onHover?.call(hit == null
         ? null
-        : _LineTooltipData(label: hit.data.label, points: [hit.data]));
+        : _LineTooltipData(label: hit.data.label, points: [hit.data], anchor: position));
     return hit != null;
   }
 
@@ -600,6 +643,11 @@ class _LineAxisHitData {
 class _LineTooltipData {
   final String label;
   final List<_LinePointHitData> points;
+  final Offset anchor;
 
-  const _LineTooltipData({required this.label, required this.points});
+  const _LineTooltipData({
+    required this.label,
+    required this.points,
+    required this.anchor,
+  });
 }
