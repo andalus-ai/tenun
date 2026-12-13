@@ -58,7 +58,9 @@ class _BarChartWidgetState extends State<BarChartWidget>
   }
 
   @override
-  void didChangeMetrics() => _refreshTooltipPosition();
+  void didChangeMetrics() {
+    _refreshTooltipPosition();
+  }
 
   @override
   void didUpdateWidget(covariant BarChartWidget oldWidget) {
