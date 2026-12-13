@@ -100,3 +100,12 @@
 - For animated CustomPainters, pass the same stable `Animation<double>` as `CustomPainter(repaint: ...)` and read its current value inside `paint`; do not rebuild the widget tree on every tick.
 - Hit-test indexes derived from animated geometry must be rebuilt in the same paint pass so pointer and keyboard interaction match the visible frame.
 - Keep data processing and geometry preprocessing outside animation tick callbacks wherever possible.
+## Cartesian tooltip overlay efficiency
+- Cache measured tooltip dimensions and remeasure only when the tooltip child
+  or viewport constraints change.
+- Coalesce pending post-frame measurements and guard callbacks against disposed
+  State/RenderBox instances.
+- Anchor-only pointer/scroll updates must reuse cached dimensions and update
+  placement without scheduling a measurement.
+- Keep measurement and overlay rebuild work out of chart painters and hit-test
+  indexes.
