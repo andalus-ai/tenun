@@ -303,7 +303,7 @@ class BarChartPainter extends CustomPainter {
     required this.maxY,
     required this.startIndex,
     required this.endIndex,
-    required this.progress,
+    required double progress,
     this.onHover,
     this.animation,
     String? configSignature,
@@ -795,7 +795,8 @@ class BarChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant BarChartPainter oldDelegate) {
-    return oldDelegate._configSignature != _configSignature ||
+    return oldDelegate.animation != animation ||
+        oldDelegate._configSignature != _configSignature ||
         oldDelegate.maxY != maxY ||
         oldDelegate.startIndex != startIndex ||
         oldDelegate.endIndex != endIndex ||
