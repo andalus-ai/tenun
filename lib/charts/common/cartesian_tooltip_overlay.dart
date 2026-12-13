@@ -84,7 +84,7 @@ class _CartesianTooltipOverlayState extends State<CartesianTooltipOverlay> {
                     maxWidth: (viewport.width - widget.margin * 2)
                         .clamp(0.0, double.infinity).toDouble(),
                     maxHeight: (viewport.height - widget.margin * 2)
-                        .clamp(0.0, double.infinity),
+                        .clamp(0.0, double.infinity).toDouble(),
                   ),
                   child: KeyedSubtree(
                     key: _contentKey,
