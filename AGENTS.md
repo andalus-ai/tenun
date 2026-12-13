@@ -73,3 +73,13 @@
 - Clear transient tooltips when the pointer exits or a tap occurs outside the
   chart; preserve touch-selected tooltips until another interaction dismisses
   them.
+
+## Cartesian tooltip placement
+- Keep tooltip placement policy shared across Cartesian chart families in
+  `lib/charts/common/`; do not duplicate edge-flipping or viewport-clamping
+  calculations in Bar and Line widgets.
+- Convert painter-local hit anchors to overlay-local coordinates at the widget
+  boundary. Keep painter hit testing local to the chart.
+- Recompute placement from the current overlay viewport and measured tooltip
+  size after resize, scroll, or orientation changes.
+- Keep tooltip measurement and placement out of CustomPainter implementations.
