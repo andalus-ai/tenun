@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:tenun_core/core/chart_animation_system.dart';
+import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/series.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -29,12 +30,18 @@ class AreaChartWidget extends StatefulWidget {
 class _AreaChartWidgetState extends State<AreaChartWidget>
     with TickerProviderStateMixin {
   ChartAnimationController? _anim;
+  ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
   int? _activeIndex;
   Offset? _pointerLocal;
 
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _configureAnimation(play: true);
   }
 
@@ -51,10 +58,21 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
   }
 
   void _configureAnimation({required bool play}) {
-    final preset = widget.animationPreset;
+    final preset = ChartAnimationPolicy.resolveForContext(
+      context,
+      requested: widget.animationPreset,
+    );
+    final unchanged =
+        preset.type == _effectiveAnimationPreset.type &&
+        preset.duration == _effectiveAnimationPreset.duration &&
+        identical(preset.curve, _effectiveAnimationPreset.curve);
+    if (unchanged) return;
+
+    _anim?.dispose();
+    _anim = null;
+    _effectiveAnimationPreset = preset;
     if (preset.type == ChartAnimationType.none ||
         preset.duration <= Duration.zero) {
-      _anim = null;
       return;
     }
     final controller = ChartAnimationController(vsync: this, preset: preset);
