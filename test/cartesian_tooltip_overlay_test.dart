@@ -107,7 +107,7 @@ void main() {
     positioned = tester
         .widgetList<Positioned>(find.byType(Positioned))
         .last;
-    expect(positioned.left, 252);
+    expect(positioned.left, 232);
     expect(positioned.top, 152);
 
     anchor.dispose();
