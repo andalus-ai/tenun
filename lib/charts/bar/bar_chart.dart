@@ -16,8 +16,13 @@ import 'bar_config.dart';
 /// Bar chart widget that renders based on configuration using CustomPainter
 class BarChartWidget extends StatefulWidget {
   final BarChartConfig config;
+  final ChartAnimationPreset animationPreset;
 
-  const BarChartWidget({super.key, required this.config});
+  const BarChartWidget({
+    super.key,
+    required this.config,
+    this.animationPreset = ChartAnimationPreset.grow,
+  });
 
   @override
   State<BarChartWidget> createState() => _BarChartWidgetState();
@@ -25,7 +30,7 @@ class BarChartWidget extends StatefulWidget {
 
 class _BarChartWidgetState extends State<BarChartWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final ChartAnimationController _anim;
+  late ChartAnimationController _anim;
   late String _configSignature;
   final GlobalKey _chartKey = GlobalKey();
   ScrollPosition? _scrollPosition;
@@ -41,9 +46,8 @@ class _BarChartWidgetState extends State<BarChartWidget>
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
     _anim = ChartAnimationController(
       vsync: this,
-      preset: ChartAnimationPreset.grow,
+      preset: widget.animationPreset,
     );
-    _anim.addListener(() => setState(() {}));
     _anim.forward();
   }
 
@@ -66,6 +70,11 @@ class _BarChartWidgetState extends State<BarChartWidget>
   void didUpdateWidget(covariant BarChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
+    if (oldWidget.animationPreset != widget.animationPreset) {
+      _anim.dispose();
+      _anim = ChartAnimationController(vsync: this, preset: widget.animationPreset);
+      _anim.forward();
+    }
     if (nextSignature != _configSignature) {
       _configSignature = nextSignature;
       _anim.replay();
@@ -224,6 +233,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
         startIndex: visibleRange.start,
         endIndex: visibleRange.end,
         progress: _anim.progress,
+        animation: _anim.animation,
         configSignature: _configSignature,
         onHover: widget.config.tooltip?.show == true &&
                 widget.config.tooltip?.trigger != TooltipTrigger.none
@@ -282,7 +292,9 @@ class BarChartPainter extends CustomPainter {
   final double maxY;
   final int startIndex;
   final int endIndex;
-  final double progress;
+  final double _progress;
+  final Animation<double>? animation;
+  double get progress => animation?.value ?? _progress;
   final Function(Offset, Map<String, dynamic>?)? onHover;
   final String _configSignature;
 
@@ -293,9 +305,12 @@ class BarChartPainter extends CustomPainter {
     required this.endIndex,
     required this.progress,
     this.onHover,
+    this.animation,
     String? configSignature,
-  }) : _configSignature =
-           configSignature ?? ChartDataSignature.fromConfig(config).hash;
+  }) : _progress = progress,
+       _configSignature =
+           configSignature ?? ChartDataSignature.fromConfig(config).hash,
+       super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
