@@ -65,6 +65,74 @@ void main() {
     controller.dispose();
   });
 
+  testWidgets('Bar chart pauses and resumes when TickerMode changes', (
+    tester,
+  ) async {
+    final config = BarChartConfig(series: []);
+    Widget buildChart(bool tickerEnabled) => MaterialApp(
+      home: TickerMode(
+        enabled: tickerEnabled,
+        child: SizedBox(
+          width: 320,
+          height: 240,
+          child: BarChartWidget(
+            config: config,
+            animationPreset: ChartAnimationPreset.grow,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(buildChart(false));
+    final painter = () => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<BarChartPainter>()
+        .first;
+    final initial = painter().repaintAnimation!.value;
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(painter().repaintAnimation!.value, initial);
+
+    await tester.pumpWidget(buildChart(true));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(painter().repaintAnimation!.value, greaterThan(initial));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Line chart pauses and resumes when TickerMode changes', (
+    tester,
+  ) async {
+    final config = LineChartConfig(series: const []);
+    Widget buildChart(bool tickerEnabled) => MaterialApp(
+      home: TickerMode(
+        enabled: tickerEnabled,
+        child: SizedBox(
+          width: 320,
+          height: 240,
+          child: LineChartWidget(
+            config: config,
+            animationPreset: ChartAnimationPreset.draw,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(buildChart(false));
+    final painter = () => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<LineChartPainter>()
+        .first;
+    final initial = painter().repaintAnimation!.value;
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(painter().repaintAnimation!.value, initial);
+
+    await tester.pumpWidget(buildChart(true));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(painter().repaintAnimation!.value, greaterThan(initial));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Bar chart supports a ticker-free static preset', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
