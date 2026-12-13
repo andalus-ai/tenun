@@ -33,6 +33,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   ChartAnimationController? _anim;
   ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
+  bool _tickerModeEnabled = true;
 
   Animation<double> get _animation =>
       _anim?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
@@ -59,6 +60,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncAnimationPolicy();
+    _syncTickerMode();
     final nextPosition = Scrollable.maybeOf(context)?.position;
     if (nextPosition == _scrollPosition) return;
     _scrollPosition?.removeListener(_refreshTooltipPosition);
@@ -84,6 +86,18 @@ class _BarChartWidgetState extends State<BarChartWidget>
         effective.duration > Duration.zero) {
       _anim = ChartAnimationController(vsync: this, preset: effective);
       _anim!.forward();
+      if (!_tickerModeEnabled) _anim!.pause();
+    }
+  }
+
+  void _syncTickerMode() {
+    final enabled = TickerMode.of(context);
+    if (enabled == _tickerModeEnabled) return;
+    _tickerModeEnabled = enabled;
+    if (enabled) {
+      _anim?.resume();
+    } else {
+      _anim?.pause();
     }
   }
 
@@ -102,6 +116,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
       _syncAnimationPolicy();
     } else if (configChanged) {
       _anim?.replay();
+      if (!_tickerModeEnabled) _anim?.pause();
     }
   }
 
