@@ -76,6 +76,8 @@ class _BarChartWidgetState extends State<BarChartWidget>
   void didUpdateWidget(covariant BarChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
+    final configChanged = nextSignature != _configSignature;
+    _configSignature = nextSignature;
     if (oldWidget.animationPreset != widget.animationPreset) {
       _anim?.dispose();
       _anim = null;
@@ -87,8 +89,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
         );
         _anim!.forward();
       }
-    } else if (nextSignature != _configSignature) {
-      _configSignature = nextSignature;
+    } else if (configChanged) {
       _anim?.replay();
     }
   }
