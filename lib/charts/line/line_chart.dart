@@ -17,8 +17,13 @@ import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
   final LineChartConfig config;
+  final ChartAnimationPreset animationPreset;
 
-  const LineChartWidget({super.key, required this.config});
+  const LineChartWidget({
+    super.key,
+    required this.config,
+    this.animationPreset = ChartAnimationPreset.draw,
+  });
 
   @override
   State<LineChartWidget> createState() => _LineChartWidgetState();
@@ -26,7 +31,7 @@ class LineChartWidget extends StatefulWidget {
 
 class _LineChartWidgetState extends State<LineChartWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final ChartAnimationController _anim;
+  late ChartAnimationController _anim;
   late String _configSignature;
   final GlobalKey _chartKey = GlobalKey();
   ScrollPosition? _scrollPosition;
@@ -42,9 +47,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
     _anim = ChartAnimationController(
       vsync: this,
-      preset: ChartAnimationPreset.draw,
+      preset: widget.animationPreset,
     );
-    _anim.addListener(() => setState(() {}));
     _anim.forward();
   }
 
@@ -67,6 +71,11 @@ class _LineChartWidgetState extends State<LineChartWidget>
   void didUpdateWidget(covariant LineChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
+    if (oldWidget.animationPreset != widget.animationPreset) {
+      _anim.dispose();
+      _anim = ChartAnimationController(vsync: this, preset: widget.animationPreset);
+      _anim.forward();
+    }
     if (nextSignature != _configSignature) {
       _configSignature = nextSignature;
       _anim.replay();
@@ -149,6 +158,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
                   startIndex: startIndex,
                   endIndex: endIndex,
                   progress: _anim.progress,
+                  animation: _anim.animation,
                   configSignature: _configSignature,
                   onHover: _showTooltip,
                 ),
@@ -263,7 +273,9 @@ class LineChartPainter extends CustomPainter {
   final double maxY;
   final int startIndex;
   final int endIndex;
-  final double progress;
+  final double _progress;
+  final Animation<double>? animation;
+  double get progress => animation?.value ?? _progress;
   final String _configSignature;
   final ValueChanged<Object?>? onHover;
   final CartesianHitTestIndex<_LinePointHitData> _hitTests =
@@ -279,8 +291,11 @@ class LineChartPainter extends CustomPainter {
     required this.progress,
     String? configSignature,
     this.onHover,
-  }) : _configSignature =
-           configSignature ?? ChartDataSignature.fromConfig(config).hash;
+    this.animation,
+  }) : _progress = progress,
+       _configSignature =
+           configSignature ?? ChartDataSignature.fromConfig(config).hash,
+       super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -607,7 +622,8 @@ class LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant LineChartPainter oldDelegate) {
-    return oldDelegate._configSignature != _configSignature ||
+    return oldDelegate.animation != animation ||
+        oldDelegate._configSignature != _configSignature ||
         oldDelegate.maxY != maxY ||
         oldDelegate.startIndex != startIndex ||
         oldDelegate.endIndex != endIndex ||
