@@ -10,6 +10,7 @@ import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_interaction_surface.dart';
 import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
+import '../common/cartesian_tooltip_overlay.dart';
 import 'bar_config.dart';
 
 /// Bar chart widget that renders based on configuration using CustomPainter
@@ -27,6 +28,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
   late final ChartAnimationController _anim;
   late String _configSignature;
   final LayerLink _layerLink = LayerLink();
+  final GlobalKey _chartKey = GlobalKey();
   OverlayEntry? _overlayEntry;
   BarChartPainter? _activePainter;
 
@@ -59,15 +61,24 @@ class _BarChartWidgetState extends State<BarChartWidget>
     super.dispose();
   }
 
-  void _showTooltip(Map<String, dynamic> data) {
+  void _showTooltip(Offset chartLocalAnchor, Map<String, dynamic> data) {
     _hideTooltip();
+    final chartObject = _chartKey.currentContext?.findRenderObject();
+    final overlay = Overlay.of(context);
+    final overlayObject = overlay.context.findRenderObject();
+    if (chartObject is! RenderBox ||
+        overlayObject is! RenderBox ||
+        !chartObject.hasSize ||
+        !overlayObject.hasSize) {
+      return;
+    }
+    final globalAnchor = chartObject.localToGlobal(chartLocalAnchor);
+    final overlayAnchor = overlayObject.globalToLocal(globalAnchor);
 
     _overlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        width: 150,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          offset: const Offset(8, 8),
+      builder: (context) => Positioned.fill(
+        child: CartesianTooltipOverlay(
+          anchor: overlayAnchor,
           child: CartesianTooltipCard(
             config: widget.config.tooltip,
             title: data['label']?.toString() ?? '',
@@ -84,8 +95,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
         ),
       ),
     );
-
-    Overlay.of(context).insert(_overlayEntry!);
+    overlay.insert(_overlayEntry!);
   }
 
   void _hideTooltip() {
@@ -103,6 +113,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
         if (widget.config.title != null) _buildTitle(context),
         Expanded(
           child: CompositedTransformTarget(
+            key: _chartKey,
             link: _layerLink,
             child: CartesianInteractionSurface(
               semanticsLabel: 'Bar chart',
@@ -187,7 +198,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
                 widget.config.tooltip?.trigger != TooltipTrigger.none
             ? (_, data) {
                 if (data != null) {
-                  _showTooltip(data);
+                  _showTooltip(_, data);
                 } else {
                   _hideTooltip();
                 }
