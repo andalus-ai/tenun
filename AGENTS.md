@@ -109,6 +109,6 @@
 ## Area chart animation and geometry
 - `AreaChartWidget` must default to `ChartAnimationPreset.none`; animation is explicitly opt-in.
 - Animation ticks must repaint the `CustomPainter` directly. Do not call `State.setState` for animation frames.
-- Area point transforms are data/viewport geometry, not animation state: compute them once per data/viewport pair and animate via canvas clipping/reveal.
+- Area point transforms and line/fill paths are data/viewport geometry, not animation state: compute/cache them once per data/viewport pair and animate via canvas clipping/reveal.
 - Invalidate cached area points when the viewport rectangle or chart data object changes; never reuse geometry across a changed data snapshot.
 - Keep pointer/tooltip state updates separate from animation ticks.
