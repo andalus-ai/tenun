@@ -16,8 +16,13 @@ import 'bar_config.dart';
 /// Bar chart widget that renders based on configuration using CustomPainter
 class BarChartWidget extends StatefulWidget {
   final BarChartConfig config;
+  final ChartAnimationPreset animationPreset;
 
-  const BarChartWidget({super.key, required this.config});
+  const BarChartWidget({
+    super.key,
+    required this.config,
+    this.animationPreset = ChartAnimationPreset.none,
+  });
 
   @override
   State<BarChartWidget> createState() => _BarChartWidgetState();
@@ -25,7 +30,10 @@ class BarChartWidget extends StatefulWidget {
 
 class _BarChartWidgetState extends State<BarChartWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final ChartAnimationController _anim;
+  ChartAnimationController? _anim;
+
+  Animation<double> get _animation =>
+      _anim?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
   late String _configSignature;
   final GlobalKey _chartKey = GlobalKey();
   ScrollPosition? _scrollPosition;
@@ -34,17 +42,19 @@ class _BarChartWidgetState extends State<BarChartWidget>
   OverlayEntry? _overlayEntry;
   BarChartPainter? _activePainter;
 
+  bool get animationPresetIsEnabled =>
+      widget.animationPreset.type != ChartAnimationType.none &&
+      widget.animationPreset.duration > Duration.zero;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _configSignature = ChartDataSignature.fromConfig(widget.config).hash;
-    _anim = ChartAnimationController(
-      vsync: this,
-      preset: ChartAnimationPreset.grow,
-    );
-    _anim.addListener(() => setState(() {}));
-    _anim.forward();
+    if (animationPresetIsEnabled) {
+      _anim = ChartAnimationController(vsync: this, preset: widget.animationPreset);
+      _anim!.forward();
+    }
   }
 
   @override
@@ -68,7 +78,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
     if (nextSignature != _configSignature) {
       _configSignature = nextSignature;
-      _anim.replay();
+      _anim?.replay();
     }
   }
 
@@ -76,7 +86,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _scrollPosition?.removeListener(_refreshTooltipPosition);
-    _anim.dispose();
+    _anim?.dispose();
     _hideTooltip();
     super.dispose();
   }
@@ -223,7 +233,8 @@ class _BarChartWidgetState extends State<BarChartWidget>
         maxY: maxY,
         startIndex: visibleRange.start,
         endIndex: visibleRange.end,
-        progress: _anim.progress,
+        progress: _animation.value,
+        repaintAnimation: _anim?.animation,
         configSignature: _configSignature,
         onHover: widget.config.tooltip?.show == true &&
                 widget.config.tooltip?.trigger != TooltipTrigger.none
@@ -283,6 +294,8 @@ class BarChartPainter extends CustomPainter {
   final int startIndex;
   final int endIndex;
   final double progress;
+  final Animation<double>? repaintAnimation;
+  double get _currentProgress => repaintAnimation?.value ?? progress;
   final Function(Offset, Map<String, dynamic>?)? onHover;
   final String _configSignature;
 
@@ -292,10 +305,12 @@ class BarChartPainter extends CustomPainter {
     required this.startIndex,
     required this.endIndex,
     required this.progress,
+    this.repaintAnimation,
     this.onHover,
     String? configSignature,
   }) : _configSignature =
-           configSignature ?? ChartDataSignature.fromConfig(config).hash;
+           configSignature ?? ChartDataSignature.fromConfig(config).hash,
+       super(repaint: repaintAnimation);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -346,7 +361,7 @@ class BarChartPainter extends CustomPainter {
 
         if (i < seriesData.length) {
           final value = _extractValue(seriesData[i]);
-          final barHeight = (value / maxY) * chartHeight * progress;
+          final barHeight = (value / maxY) * chartHeight * _currentProgress;
           final color = series.color ?? getDefaultSeriesColor(seriesIndex);
 
           final barX =
