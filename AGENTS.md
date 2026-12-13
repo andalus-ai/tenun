@@ -95,6 +95,11 @@
   keep the overlay pointer-transparent.
 
 
+## Animated chart renderer integration
+- Standard chart widgets default to static rendering; motion is opt-in through an explicit `ChartAnimationPreset` parameter.
+- For animated CustomPainters, pass the same stable `Animation<double>` as `CustomPainter(repaint: ...)` and read its current value inside `paint`; do not rebuild the widget tree on every tick.
+- Hit-test indexes derived from animated geometry must be rebuilt in the same paint pass so pointer and keyboard interaction match the visible frame.
+- Keep data processing and geometry preprocessing outside animation tick callbacks wherever possible.
 ## Cartesian tooltip overlay efficiency
 - Cache measured tooltip dimensions and remeasure only when the tooltip child
   or viewport constraints change.
