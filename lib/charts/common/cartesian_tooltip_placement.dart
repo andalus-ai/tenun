@@ -48,8 +48,12 @@ abstract final class CartesianTooltipPlacement {
 
     final maxLeft = safeRight - tooltipSize.width;
     final maxTop = safeBottom - tooltipSize.height;
-    left = maxLeft < safeLeft ? safeLeft : left.clamp(safeLeft, maxLeft);
-    top = maxTop < safeTop ? safeTop : top.clamp(safeTop, maxTop);
+    left = maxLeft < safeLeft
+        ? safeLeft
+        : left.clamp(safeLeft, maxLeft).toDouble();
+    top = maxTop < safeTop
+        ? safeTop
+        : top.clamp(safeTop, maxTop).toDouble();
 
     return Offset(left, top);
   }
