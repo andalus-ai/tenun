@@ -58,6 +58,7 @@ class _CartesianTooltipOverlayState extends State<CartesianTooltipOverlay> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        _scheduleMeasurement();
         final viewport = Rect.fromLTWH(
           0,
           0,
@@ -78,9 +79,17 @@ class _CartesianTooltipOverlayState extends State<CartesianTooltipOverlay> {
               left: position.dx,
               top: position.dy,
               child: IgnorePointer(
-                child: KeyedSubtree(
-                  key: _contentKey,
-                  child: widget.child,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: (viewport.width - widget.margin * 2)
+                        .clamp(0.0, double.infinity),
+                    maxHeight: (viewport.height - widget.margin * 2)
+                        .clamp(0.0, double.infinity),
+                  ),
+                  child: KeyedSubtree(
+                    key: _contentKey,
+                    child: widget.child,
+                  ),
                 ),
               ),
             ),
