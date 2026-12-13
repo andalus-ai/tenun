@@ -27,7 +27,7 @@ class AreaChartWidget extends StatefulWidget {
 }
 
 class _AreaChartWidgetState extends State<AreaChartWidget>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   ChartAnimationController? _anim;
   int? _activeIndex;
   Offset? _pointerLocal;
