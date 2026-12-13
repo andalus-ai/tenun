@@ -100,6 +100,11 @@
 - Platform `MediaQueryData.disableAnimations` overrides every renderer-level animation request and must restore the zero-ticker static path.
 - Re-evaluate the policy in `didChangeDependencies` so accessibility preference changes take effect without replacing chart configuration.
 
+## TickerMode animation lifecycle
+- Bar, Line, and Area chart controllers must pause with `ChartAnimationController.pause()` when `TickerMode` is disabled and resume from the preserved progress when enabled.
+- Re-evaluate `TickerMode.of(context)` in `didChangeDependencies`; do not rely solely on muted tickers because elapsed animation time must not jump when a subtree becomes visible again.
+- When a data/config replay occurs while the subtree is disabled, pause the newly scheduled animation immediately.
+
 ## Animated chart renderer integration
 - Standard chart widgets default to static rendering; motion is opt-in through an explicit `ChartAnimationPreset` parameter.
 - For animated CustomPainters, pass the same stable `Animation<double>` as `CustomPainter(repaint: ...)` and read its current value inside `paint`; do not rebuild the widget tree on every tick.
