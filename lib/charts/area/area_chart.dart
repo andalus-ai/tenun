@@ -584,33 +584,40 @@ class _AreaChartPainter extends CustomPainter {
   void _drawSeries(Canvas canvas, Rect rect, _AreaSeriesData series) {
     if (series.points.isEmpty) return;
 
-    final linePath = Path();
-    final areaPath = Path();
+    var linePath = series.linePath;
+    var areaPath = series.areaPath;
+    if (linePath == null || areaPath == null) {
+      linePath = Path();
+      areaPath = Path();
 
-    final first = series.points.first;
-    linePath.moveTo(first.dx, first.dy);
-    areaPath.moveTo(first.dx, rect.bottom);
-    areaPath.lineTo(first.dx, first.dy);
+      final first = series.points.first;
+      linePath.moveTo(first.dx, first.dy);
+      areaPath.moveTo(first.dx, rect.bottom);
+      areaPath.lineTo(first.dx, first.dy);
 
-    for (int i = 1; i < series.points.length; i++) {
-      final current = series.points[i - 1];
-      final next = series.points[i];
+      for (int i = 1; i < series.points.length; i++) {
+        final current = series.points[i - 1];
+        final next = series.points[i];
 
-      if (config.curveSmoothness > 0) {
-        final distance =
-            (next.dx - current.dx) * config.curveSmoothness.clamp(0.0, 0.5);
-        final cp1 = Offset(current.dx + distance, current.dy);
-        final cp2 = Offset(next.dx - distance, next.dy);
-        linePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
-        areaPath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
-      } else {
-        linePath.lineTo(next.dx, next.dy);
-        areaPath.lineTo(next.dx, next.dy);
+        if (config.curveSmoothness > 0) {
+          final distance =
+              (next.dx - current.dx) * config.curveSmoothness.clamp(0.0, 0.5);
+          final cp1 = Offset(current.dx + distance, current.dy);
+          final cp2 = Offset(next.dx - distance, next.dy);
+          linePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
+          areaPath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
+        } else {
+          linePath.lineTo(next.dx, next.dy);
+          areaPath.lineTo(next.dx, next.dy);
+        }
       }
-    }
 
-    areaPath.lineTo(series.points.last.dx, rect.bottom);
-    areaPath.close();
+      areaPath.lineTo(series.points.last.dx, rect.bottom);
+      areaPath.close();
+      series
+        ..linePath = linePath
+        ..areaPath = areaPath;
+    }
 
     final resolvedAreaColor = _resolveAreaColor(series.color);
     final areaPaint = Paint()..style = PaintingStyle.fill;
@@ -861,6 +868,8 @@ class _AreaSeriesData {
   final Color color;
   final double width;
   final List<Offset> points;
+  Path? linePath;
+  Path? areaPath;
 
   _AreaSeriesData({
     required this.name,
@@ -905,6 +914,8 @@ extension on _AreaSeriesData {
     double progress,
   ) {
     points.clear();
+    linePath = null;
+    areaPath = null;
     if (values.isEmpty) return;
 
     for (int i = 0; i < values.length; i++) {
