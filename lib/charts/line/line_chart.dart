@@ -288,7 +288,7 @@ class LineChartPainter extends CustomPainter {
     required this.maxY,
     required this.startIndex,
     required this.endIndex,
-    required this.progress,
+    required double progress,
     String? configSignature,
     this.onHover,
     this.animation,
