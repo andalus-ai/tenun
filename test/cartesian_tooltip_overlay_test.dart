@@ -5,16 +5,12 @@ import 'package:tenun/charts/common/cartesian_tooltip_overlay.dart';
 void main() {
   testWidgets('positions measured tooltip inside viewport edges', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: SizedBox(
           width: 300,
           height: 200,
           child: Overlay(
-            initialEntries: [
-              OverlayEntry(
-                builder: _buildTooltip,
-              ),
-            ],
+            initialEntries: [OverlayEntry(builder: _buildTooltip)],
           ),
         ),
       ),
@@ -32,7 +28,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: SizedBox(
           width: 100,
           height: 100,
@@ -41,8 +37,12 @@ void main() {
               OverlayEntry(
                 builder: (context) => Positioned.fill(
                   child: CartesianTooltipOverlay(
-                    anchor: Offset(95, 95),
-                    child: SizedBox(width: 180, height: 40),
+                    anchor: const Offset(95, 95),
+                    child: const SizedBox(
+                      key: ValueKey('tooltip-content'),
+                      width: 180,
+                      height: 40,
+                    ),
                   ),
                 ),
               ),
@@ -53,21 +53,16 @@ void main() {
     );
     await tester.pump();
 
-    final content = tester.getSize(
-      find.descendant(
-        of: find.byType(CartesianTooltipOverlay),
-        matching: find.byType(SizedBox).last,
-      ),
-    );
-    expect(content.width, lessThanOrEqualTo(84));
+    expect(tester.getSize(find.byKey(const ValueKey('tooltip-content'))).width,
+        lessThanOrEqualTo(84));
   });
 }
 
 Widget _buildTooltip(BuildContext context) {
-  return const Positioned.fill(
+  return Positioned.fill(
     child: CartesianTooltipOverlay(
-      anchor: Offset(280, 180),
-      child: SizedBox(width: 80, height: 40),
+      anchor: const Offset(280, 180),
+      child: const SizedBox(width: 80, height: 40),
     ),
   );
 }
