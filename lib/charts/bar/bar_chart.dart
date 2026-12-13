@@ -319,7 +319,6 @@ class BarChartPainter extends CustomPainter {
     required this.progress,
     this.repaintAnimation,
     this.onHover,
-    this.animation,
     String? configSignature,
   }) : _configSignature =
            configSignature ?? ChartDataSignature.fromConfig(config).hash,
