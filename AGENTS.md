@@ -83,3 +83,13 @@
 - Recompute placement from the current overlay viewport and measured tooltip
   size after resize, scroll, or orientation changes.
 - Keep tooltip measurement and placement out of CustomPainter implementations.
+
+## Cartesian tooltip overlay integration
+- Use `CartesianTooltipOverlay` for Bar/Line tooltip placement; do not add
+  chart-family-specific edge flipping, viewport clamping, or measurement.
+- Convert chart-local hit anchors into the active overlay's local coordinates
+  in the chart widget. Keep painter hit testing strictly chart-local.
+- Keep the selected chart-local anchor so scroll and window-metric changes can
+  refresh the overlay-local position without changing hit-test geometry.
+- Measure and constrain tooltip content against the current overlay viewport;
+  keep the overlay pointer-transparent.
