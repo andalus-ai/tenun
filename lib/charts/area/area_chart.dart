@@ -761,7 +761,7 @@ class _AreaChartData {
     final labelsLength = categoryLabels.length;
 
     if (labelsLength == 0) {
-      return const _AreaChartData(
+      return _AreaChartData(
         xLabels: [],
         seriesData: [],
         minY: 0,
