@@ -117,3 +117,14 @@
 - Area point transforms and line/fill paths are data/viewport geometry, not animation state: compute/cache them once per data/viewport pair and animate via canvas clipping/reveal.
 - Invalidate cached area points when the viewport rectangle or chart data object changes; never reuse geometry across a changed data snapshot.
 - Keep pointer/tooltip state updates separate from animation ticks.
+## Cartesian animation rendering
+- Drive Bar/Line animation ticks through CustomPainter(repaint: animation);
+  do not call State.setState on every animation frame.
+- Read the current animation value during paint rather than capturing a stale
+  progress value when the widget was last built.
+- Keep one animation controller per chart, never one per series.
+- Preserve an explicit ticker-free static path with
+  ChartAnimationPreset.none; do not allocate a ticker for zero-duration or
+  disabled animation.
+- Keep painter hit testing and geometry renderer-owned. Add benchmarks before
+  splitting static and animated paint layers or introducing additional caches.

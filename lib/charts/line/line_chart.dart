@@ -634,7 +634,8 @@ class LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant LineChartPainter oldDelegate) {
-    return oldDelegate._configSignature != _configSignature ||
+    return oldDelegate.animation != animation ||
+        oldDelegate._configSignature != _configSignature ||
         oldDelegate.maxY != maxY ||
         oldDelegate.startIndex != startIndex ||
         oldDelegate.endIndex != endIndex ||
