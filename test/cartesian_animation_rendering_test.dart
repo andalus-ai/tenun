@@ -48,7 +48,7 @@ void main() {
       startIndex: 0,
       endIndex: 0,
       progress: 0,
-      animation: controller,
+      repaintAnimation: controller,
     );
 
     await tester.pumpWidget(
@@ -198,7 +198,7 @@ class _CountingLinePainter extends LineChartPainter {
     required super.startIndex,
     required super.endIndex,
     required super.progress,
-    required super.animation,
+    required super.repaintAnimation,
   });
 
   int paintCount = 0;
