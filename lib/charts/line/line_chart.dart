@@ -12,6 +12,7 @@ import '../common/cartesian_grid_painter.dart';
 import '../common/cartesian_interaction_surface.dart';
 import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
+import '../common/cartesian_tooltip_overlay.dart';
 import 'line_config.dart';
 
 class LineChartWidget extends StatefulWidget {
@@ -28,6 +29,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
   late final ChartAnimationController _anim;
   late String _configSignature;
   final LayerLink _layerLink = LayerLink();
+  final GlobalKey _chartKey = GlobalKey();
   OverlayEntry? _tooltipOverlay;
   LineChartPainter? _activePainter;
 
@@ -100,6 +102,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
           ),
         Expanded(
           child: CompositedTransformTarget(
+            key: _chartKey,
             link: _layerLink,
             child: CartesianInteractionSurface(
               semanticsLabel: 'Line chart',
@@ -148,32 +151,39 @@ class _LineChartWidgetState extends State<LineChartWidget>
       return;
     }
     final data = rawData;
+    final chartObject = _chartKey.currentContext?.findRenderObject();
+    final overlay = Overlay.of(context);
+    final overlayObject = overlay.context.findRenderObject();
+    if (chartObject is! RenderBox ||
+        overlayObject is! RenderBox ||
+        !chartObject.hasSize ||
+        !overlayObject.hasSize) {
+      _hideTooltip();
+      return;
+    }
+    final globalAnchor = chartObject.localToGlobal(data.anchor);
+    final overlayAnchor = overlayObject.globalToLocal(globalAnchor);
     _tooltipOverlay?.remove();
     _tooltipOverlay = OverlayEntry(
-      builder: (context) => Positioned(
-        width: 176,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: const Offset(8, 8),
-          child: IgnorePointer(
-            child: CartesianTooltipCard(
-              config: widget.config.tooltip,
-              title: data.label,
-              width: 176,
-              items: data.points.map((point) => CartesianTooltipItem(
-                name: point.seriesName,
-                value: point.value.toStringAsFixed(
-                  widget.config.tooltip?.precision ?? 2,
-                ),
-                color: point.color,
-              )).toList(growable: false),
-            ),
-          )
+      builder: (context) => Positioned.fill(
+        child: CartesianTooltipOverlay(
+          anchor: overlayAnchor,
+          child: CartesianTooltipCard(
+            config: widget.config.tooltip,
+            title: data.label,
+            width: 176,
+            items: data.points.map((point) => CartesianTooltipItem(
+              name: point.seriesName,
+              value: point.value.toStringAsFixed(
+                widget.config.tooltip?.precision ?? 2,
+              ),
+              color: point.color,
+            )).toList(growable: false),
+          ),
         ),
       ),
     );
-    Overlay.of(context).insert(_tooltipOverlay!);
+    overlay.insert(_tooltipOverlay!);
   }
 
   void _hideTooltip() {
@@ -551,6 +561,7 @@ class LineChartPainter extends CustomPainter {
       onHover?.call(_LineTooltipData(
         label: axisHit.data.label,
         points: points,
+        anchor: position,
       ));
       return points.isNotEmpty;
     }
@@ -558,7 +569,7 @@ class LineChartPainter extends CustomPainter {
     final hit = _hitTests.firstAt(position);
     onHover?.call(hit == null
         ? null
-        : _LineTooltipData(label: hit.data.label, points: [hit.data]));
+        : _LineTooltipData(label: hit.data.label, points: [hit.data], anchor: position));
     return hit != null;
   }
 
@@ -600,6 +611,11 @@ class _LineAxisHitData {
 class _LineTooltipData {
   final String label;
   final List<_LinePointHitData> points;
+  final Offset anchor;
 
-  const _LineTooltipData({required this.label, required this.points});
+  const _LineTooltipData({
+    required this.label,
+    required this.points,
+    required this.anchor,
+  });
 }
