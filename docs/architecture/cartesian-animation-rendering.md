@@ -12,7 +12,7 @@ Bar and Line chart animations are driven by the animation listenable attached to
 
 ## Standard and Lite usage
 
-The Bar and Line widgets retain their existing animated defaults. Consumers that need a static/lite rendering path can pass ChartAnimationPreset.none:
+The Bar, Line, and Area widgets default to static rendering. This ticker-free path is the recommended Lite/default choice; consumers opt into motion only when it adds value by passing an explicit animation preset:
 
 ```dart
 BarChartWidget(
