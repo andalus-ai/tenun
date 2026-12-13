@@ -104,3 +104,16 @@
   placement without scheduling a measurement.
 - Keep measurement and overlay rebuild work out of chart painters and hit-test
   indexes.
+
+
+## Cartesian animation rendering
+- Drive Bar/Line animation ticks through CustomPainter(repaint: animation);
+  do not call State.setState on every animation frame.
+- Read the current animation value during paint rather than capturing a stale
+  progress value when the widget was last built.
+- Keep one animation controller per chart, never one per series.
+- Preserve an explicit ticker-free static path with
+  ChartAnimationPreset.none; do not allocate a ticker for zero-duration or
+  disabled animation.
+- Keep painter hit testing and geometry renderer-owned. Add benchmarks before
+  splitting static and animated paint layers or introducing additional caches.
