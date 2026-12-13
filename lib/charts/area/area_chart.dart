@@ -14,41 +14,57 @@ const int _yDivisions = 5;
 
 class AreaChartWidget extends StatefulWidget {
   final AreaChartConfig config;
+  final ChartAnimationPreset animationPreset;
 
-  const AreaChartWidget({super.key, required this.config});
+  const AreaChartWidget({
+    super.key,
+    required this.config,
+    this.animationPreset = ChartAnimationPreset.none,
+  });
 
   @override
   State<AreaChartWidget> createState() => _AreaChartWidgetState();
 }
 
 class _AreaChartWidgetState extends State<AreaChartWidget>
-    with SingleTickerProviderStateMixin {
-  late final ChartAnimationController _anim;
+    with TickerProviderStateMixin {
+  ChartAnimationController? _anim;
   int? _activeIndex;
   Offset? _pointerLocal;
 
   @override
   void initState() {
     super.initState();
-    _anim = ChartAnimationController(
-      vsync: this,
-      preset: ChartAnimationPreset.draw,
-    );
-    _anim.addListener(() => setState(() {}));
-    _anim.forward();
+    _configureAnimation(play: true);
   }
 
   @override
   void didUpdateWidget(covariant AreaChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.config.series != widget.config.series) {
-      _anim.replay();
+    if (oldWidget.animationPreset != widget.animationPreset) {
+      _anim?.dispose();
+      _anim = null;
+      _configureAnimation(play: true);
+    } else if (oldWidget.config.series != widget.config.series) {
+      _anim?.replay();
     }
+  }
+
+  void _configureAnimation({required bool play}) {
+    final preset = widget.animationPreset;
+    if (preset.type == ChartAnimationType.none ||
+        preset.duration <= Duration.zero) {
+      _anim = null;
+      return;
+    }
+    final controller = ChartAnimationController(vsync: this, preset: preset);
+    _anim = controller;
+    if (play) controller.forward();
   }
 
   @override
   void dispose() {
-    _anim.dispose();
+    _anim?.dispose();
     super.dispose();
   }
 
@@ -114,7 +130,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
                           config: config,
                           data: chartData,
                           activeIndex: _activeIndex,
-                          progress: _anim.progress,
+                          animation: _anim?.animation,
                         ),
                       ),
                     ),
@@ -440,21 +456,23 @@ class _AreaChartPainter extends CustomPainter {
   final AreaChartConfig config;
   final _AreaChartData data;
   final int? activeIndex;
-  final double progress;
+  final Animation<double>? animation;
 
   _AreaChartPainter({
     required this.config,
     required this.data,
     required this.activeIndex,
-    required this.progress,
-  });
+    required this.animation,
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
     final chartRect = _chartRectForSize(size);
 
     if (chartRect.width <= 0 || chartRect.height <= 0) return;
-    data.scaled(chartRect, progress);
+    // Point transforms are independent of animation progress. Cache them for
+    // this data/viewport pair so animation frames only clip and repaint paths.
+    data.scaled(chartRect, 1);
 
     _drawGrid(canvas, chartRect);
     _drawAxes(canvas, chartRect);
@@ -476,8 +494,21 @@ class _AreaChartPainter extends CustomPainter {
       );
     }
 
-    for (int i = 0; i < data.seriesData.length; i++) {
-      _drawSeries(canvas, chartRect, data.seriesData[i]);
+    final progress = (animation?.value ?? 1.0).clamp(0.0, 1.0);
+    if (progress > 0) {
+      canvas.save();
+      canvas.clipRect(
+        Rect.fromLTWH(
+          chartRect.left,
+          chartRect.top,
+          chartRect.width * progress,
+          chartRect.height,
+        ),
+      );
+      for (int i = 0; i < data.seriesData.length; i++) {
+        _drawSeries(canvas, chartRect, data.seriesData[i]);
+      }
+      canvas.restore();
     }
 
     _drawXAxisLabels(canvas, chartRect);
@@ -553,33 +584,40 @@ class _AreaChartPainter extends CustomPainter {
   void _drawSeries(Canvas canvas, Rect rect, _AreaSeriesData series) {
     if (series.points.isEmpty) return;
 
-    final linePath = Path();
-    final areaPath = Path();
+    var linePath = series.linePath;
+    var areaPath = series.areaPath;
+    if (linePath == null || areaPath == null) {
+      linePath = Path();
+      areaPath = Path();
 
-    final first = series.points.first;
-    linePath.moveTo(first.dx, first.dy);
-    areaPath.moveTo(first.dx, rect.bottom);
-    areaPath.lineTo(first.dx, first.dy);
+      final first = series.points.first;
+      linePath.moveTo(first.dx, first.dy);
+      areaPath.moveTo(first.dx, rect.bottom);
+      areaPath.lineTo(first.dx, first.dy);
 
-    for (int i = 1; i < series.points.length; i++) {
-      final current = series.points[i - 1];
-      final next = series.points[i];
+      for (int i = 1; i < series.points.length; i++) {
+        final current = series.points[i - 1];
+        final next = series.points[i];
 
-      if (config.curveSmoothness > 0) {
-        final distance =
-            (next.dx - current.dx) * config.curveSmoothness.clamp(0.0, 0.5);
-        final cp1 = Offset(current.dx + distance, current.dy);
-        final cp2 = Offset(next.dx - distance, next.dy);
-        linePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
-        areaPath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
-      } else {
-        linePath.lineTo(next.dx, next.dy);
-        areaPath.lineTo(next.dx, next.dy);
+        if (config.curveSmoothness > 0) {
+          final distance =
+              (next.dx - current.dx) * config.curveSmoothness.clamp(0.0, 0.5);
+          final cp1 = Offset(current.dx + distance, current.dy);
+          final cp2 = Offset(next.dx - distance, next.dy);
+          linePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
+          areaPath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
+        } else {
+          linePath.lineTo(next.dx, next.dy);
+          areaPath.lineTo(next.dx, next.dy);
+        }
       }
-    }
 
-    areaPath.lineTo(series.points.last.dx, rect.bottom);
-    areaPath.close();
+      areaPath.lineTo(series.points.last.dx, rect.bottom);
+      areaPath.close();
+      series
+        ..linePath = linePath
+        ..areaPath = areaPath;
+    }
 
     final resolvedAreaColor = _resolveAreaColor(series.color);
     final areaPaint = Paint()..style = PaintingStyle.fill;
@@ -699,7 +737,7 @@ class _AreaChartPainter extends CustomPainter {
     return oldDelegate.config != config ||
         oldDelegate.data != data ||
         oldDelegate.activeIndex != activeIndex ||
-        oldDelegate.progress != progress;
+        oldDelegate.animation != animation;
   }
 }
 
@@ -708,8 +746,9 @@ class _AreaChartData {
   final List<_AreaSeriesData> seriesData;
   final double minY;
   final double maxY;
+  Rect? _geometryRect;
 
-  const _AreaChartData({
+  _AreaChartData({
     required this.xLabels,
     required this.seriesData,
     required this.minY,
@@ -729,7 +768,7 @@ class _AreaChartData {
     final labelsLength = categoryLabels.length;
 
     if (labelsLength == 0) {
-      return const _AreaChartData(
+      return _AreaChartData(
         xLabels: [],
         seriesData: [],
         minY: 0,
@@ -829,6 +868,8 @@ class _AreaSeriesData {
   final Color color;
   final double width;
   final List<Offset> points;
+  Path? linePath;
+  Path? areaPath;
 
   _AreaSeriesData({
     required this.name,
@@ -873,6 +914,8 @@ extension on _AreaSeriesData {
     double progress,
   ) {
     points.clear();
+    linePath = null;
+    areaPath = null;
     if (values.isEmpty) return;
 
     for (int i = 0; i < values.length; i++) {
@@ -888,9 +931,11 @@ extension on _AreaSeriesData {
 
 extension on _AreaChartData {
   _AreaChartData scaled(Rect rect, double progress) {
+    if (_geometryRect == rect) return this;
     for (final series in seriesData) {
       series.addAllScaledPoints(rect, minY, maxY, xLabels.length, progress);
     }
+    _geometryRect = rect;
     return this;
   }
 }
