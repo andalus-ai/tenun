@@ -16,11 +16,15 @@ const int _yDivisions = 5;
 class AreaChartWidget extends StatefulWidget {
   final AreaChartConfig config;
   final ChartAnimationPreset animationPreset;
+  /// Optional host-provided visibility signal for pausing offscreen animation.
+  /// Static/reduced-motion charts do not subscribe to this listenable.
+  final ValueListenable<bool>? visibilityListenable;
 
   const AreaChartWidget({
     super.key,
     required this.config,
     this.animationPreset = ChartAnimationPreset.none,
+    this.visibilityListenable,
   });
 
   @override
@@ -32,6 +36,8 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
   ChartAnimationController? _anim;
   ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
   bool _tickerModeEnabled = true;
+  bool _visibilityEnabled = true;
+  ValueListenable<bool>? _subscribedVisibility;
   int? _activeIndex;
   Offset? _pointerLocal;
 
@@ -45,30 +51,55 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
     super.didChangeDependencies();
     _configureAnimation(play: true);
     _syncTickerMode();
+    _syncVisibilitySubscription();
   }
 
   @override
   void didUpdateWidget(covariant AreaChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.visibilityListenable != widget.visibilityListenable) {
+      _syncVisibilitySubscription();
+    }
     if (oldWidget.animationPreset != widget.animationPreset) {
       _anim?.dispose();
       _anim = null;
       _configureAnimation(play: true);
     } else if (oldWidget.config.series != widget.config.series) {
       _anim?.replay();
-      if (!_tickerModeEnabled) _anim?.pause();
+      _syncAnimationLifecycle();
     }
   }
 
-  void _syncTickerMode() {
-    final enabled = TickerMode.of(context);
-    if (enabled == _tickerModeEnabled) return;
-    _tickerModeEnabled = enabled;
-    if (enabled) {
+  void _syncVisibilitySubscription() {
+    final next = _anim == null ? null : widget.visibilityListenable;
+    if (identical(next, _subscribedVisibility)) {
+      _visibilityEnabled = next?.value ?? true;
+      _syncAnimationLifecycle();
+      return;
+    }
+    _subscribedVisibility?.removeListener(_handleVisibilityChanged);
+    _subscribedVisibility = next;
+    _visibilityEnabled = next?.value ?? true;
+    next?.addListener(_handleVisibilityChanged);
+    _syncAnimationLifecycle();
+  }
+
+  void _handleVisibilityChanged() {
+    _visibilityEnabled = _subscribedVisibility?.value ?? true;
+    _syncAnimationLifecycle();
+  }
+
+  void _syncAnimationLifecycle() {
+    if (_tickerModeEnabled && _visibilityEnabled) {
       _anim?.resume();
     } else {
       _anim?.pause();
     }
+  }
+
+  void _syncTickerMode() {
+    _tickerModeEnabled = TickerMode.of(context);
+    _syncAnimationLifecycle();
   }
 
   void _configureAnimation({required bool play}) {
@@ -92,11 +123,14 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
     final controller = ChartAnimationController(vsync: this, preset: preset);
     _anim = controller;
     if (play) controller.forward();
-    if (!_tickerModeEnabled) controller.pause();
+    _syncVisibilitySubscription();
+    _syncAnimationLifecycle();
   }
 
   @override
   void dispose() {
+    _subscribedVisibility?.removeListener(_handleVisibilityChanged);
+    _subscribedVisibility = null;
     _anim?.dispose();
     super.dispose();
   }
