@@ -138,3 +138,11 @@
   disabled animation.
 - Keep painter hit testing and geometry renderer-owned. Add benchmarks before
   splitting static and animated paint layers or introducing additional caches.
+
+
+## Host-controlled visibility lifecycle
+- Bar, Line, and Area chart widgets may accept an optional `ValueListenable<bool>` visibility signal supplied by a dashboard, tab, sliver, or viewport owner.
+- Subscribe only while an animation controller exists. Static and reduced-motion charts must not retain visibility listeners or allocate visibility-specific runtime state.
+- Combine visibility with `TickerMode`; animation may resume only when both are active. Visibility becoming true must not override a disabled `TickerMode`.
+- Pause without resetting progress. On notifier replacement, detach from the previous notifier before attaching to the new one; always detach during disposal and when the effective animation policy becomes static.
+- Do not add a mandatory visibility-detection dependency. The host owns visibility measurement and should update the signal only when the visible/hidden state changes.
