@@ -138,3 +138,18 @@
   disabled animation.
 - Keep painter hit testing and geometry renderer-owned. Add benchmarks before
   splitting static and animated paint layers or introducing additional caches.
+
+
+## Rendering performance benchmarks
+- Keep rendering benchmarks opt-in; routine unit/widget CI must not pay the
+  cost of 10k/50k point rendering scenarios.
+- Compare Bar, Line, and Area at matching data sizes in both static and
+  explicitly animated modes.
+- Static rendering remains the baseline and the default. Do not add animation,
+  controllers, or benchmark instrumentation to the lite/static path.
+- Treat widget-test wall-clock timings as diagnostic only. Do not claim device
+  frame pacing, raster performance, or allocation counts from them.
+- Establish regression budgets only from repeatable profile-mode device
+  baselines, with device/runtime/viewport metadata recorded.
+- Keep benchmark-only dependencies and instrumentation out of production
+  library code.
