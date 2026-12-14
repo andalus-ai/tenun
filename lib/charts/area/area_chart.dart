@@ -115,6 +115,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
 
     _anim?.dispose();
     _anim = null;
+    _syncVisibilitySubscription();
     _effectiveAnimationPreset = preset;
     if (preset.type == ChartAnimationType.none ||
         preset.duration <= Duration.zero) {
