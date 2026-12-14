@@ -88,6 +88,7 @@ class _BarChartWidgetState extends State<BarChartWidget>
 
     _anim?.dispose();
     _anim = null;
+    _syncVisibilitySubscription();
     _effectiveAnimationPreset = effective;
     if (effective.type != ChartAnimationType.none &&
         effective.duration > Duration.zero) {
