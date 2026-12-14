@@ -31,6 +31,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
     with TickerProviderStateMixin {
   ChartAnimationController? _anim;
   ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
+  bool _tickerModeEnabled = true;
   int? _activeIndex;
   Offset? _pointerLocal;
 
@@ -43,6 +44,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _configureAnimation(play: true);
+    _syncTickerMode();
   }
 
   @override
@@ -54,6 +56,18 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
       _configureAnimation(play: true);
     } else if (oldWidget.config.series != widget.config.series) {
       _anim?.replay();
+      if (!_tickerModeEnabled) _anim?.pause();
+    }
+  }
+
+  void _syncTickerMode() {
+    final enabled = TickerMode.of(context);
+    if (enabled == _tickerModeEnabled) return;
+    _tickerModeEnabled = enabled;
+    if (enabled) {
+      _anim?.resume();
+    } else {
+      _anim?.pause();
     }
   }
 
@@ -78,6 +92,7 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
     final controller = ChartAnimationController(vsync: this, preset: preset);
     _anim = controller;
     if (play) controller.forward();
+    if (!_tickerModeEnabled) controller.pause();
   }
 
   @override
