@@ -85,6 +85,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
 
     _anim?.dispose();
     _anim = null;
+    _syncVisibilitySubscription();
     _effectiveAnimationPreset = effective;
     if (effective.type != ChartAnimationType.none &&
         effective.duration > Duration.zero) {
