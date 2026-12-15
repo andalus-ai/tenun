@@ -169,3 +169,12 @@ Tenun package CI validates against the declared published `tenun_core` constrain
   baselines, with device/runtime/viewport metadata recorded.
 - Keep benchmark-only dependencies and instrumentation out of production
   library code.
+
+## Profile-mode device benchmark harness
+- Keep the profile benchmark app isolated under `benchmark/profile_app/`; it may depend on the local Tenun package but must not add benchmark-only dependencies or runtime instrumentation to `lib/`.
+- Use Flutter `FrameTiming` from a profile-mode app on physical devices for build/raster measurements. Widget-test stopwatch values are diagnostics only.
+- Compare Bar, Line, and Area at matching 1k, 10k, and 50k point sizes in static and explicitly animated modes; static remains the default.
+- Record device model, OS, Flutter/Dart versions, refresh rate, viewport, device pixel ratio, orientation, benchmark commit, warm-up, and repetition count with every baseline.
+- Report distributions (at least median and p95) and frame-budget misses; never infer device performance or allocations from a single sample.
+- Use DevTools Memory for heap/allocation profiling. FrameTiming does not provide allocation counts or complete GPU/process memory.
+- Do not add hard performance gates until repeatable low-, mid-, and high-tier device baselines have been collected.
