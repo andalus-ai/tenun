@@ -59,6 +59,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('area chart pauses and resumes with TickerMode', (tester) async {
+    final config = buildConfig();
+    Widget buildChart(bool tickerEnabled) => MaterialApp(
+      home: TickerMode(
+        enabled: tickerEnabled,
+        child: SizedBox(
+          width: 420,
+          height: 260,
+          child: AreaChartWidget(
+            config: config,
+            animationPreset: ChartAnimationPreset.draw,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(buildChart(false));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(buildChart(true));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.byType(CustomPaint), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('area chart supports switching animation off', (tester) async {
     final config = buildConfig();
     await tester.pumpWidget(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:tenun_core/core/chart_animation_system.dart';
+import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/series.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -15,11 +16,15 @@ const int _yDivisions = 5;
 class AreaChartWidget extends StatefulWidget {
   final AreaChartConfig config;
   final ChartAnimationPreset animationPreset;
+  /// Optional host-provided visibility signal for pausing offscreen animation.
+  /// Static/reduced-motion charts do not subscribe to this listenable.
+  final ValueListenable<bool>? visibilityListenable;
 
   const AreaChartWidget({
     super.key,
     required this.config,
     this.animationPreset = ChartAnimationPreset.none,
+    this.visibilityListenable,
   });
 
   @override
@@ -29,41 +34,104 @@ class AreaChartWidget extends StatefulWidget {
 class _AreaChartWidgetState extends State<AreaChartWidget>
     with TickerProviderStateMixin {
   ChartAnimationController? _anim;
+  ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
+  bool _tickerModeEnabled = true;
+  bool _visibilityEnabled = true;
+  ValueListenable<bool>? _subscribedVisibility;
   int? _activeIndex;
   Offset? _pointerLocal;
 
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _configureAnimation(play: true);
+    _syncTickerMode();
+    _syncVisibilitySubscription();
   }
 
   @override
   void didUpdateWidget(covariant AreaChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.visibilityListenable != widget.visibilityListenable) {
+      _syncVisibilitySubscription();
+    }
     if (oldWidget.animationPreset != widget.animationPreset) {
       _anim?.dispose();
       _anim = null;
       _configureAnimation(play: true);
     } else if (oldWidget.config.series != widget.config.series) {
       _anim?.replay();
+      _syncAnimationLifecycle();
     }
   }
 
+  void _syncVisibilitySubscription() {
+    final next = _anim == null ? null : widget.visibilityListenable;
+    if (identical(next, _subscribedVisibility)) {
+      _visibilityEnabled = next?.value ?? true;
+      _syncAnimationLifecycle();
+      return;
+    }
+    _subscribedVisibility?.removeListener(_handleVisibilityChanged);
+    _subscribedVisibility = next;
+    _visibilityEnabled = next?.value ?? true;
+    next?.addListener(_handleVisibilityChanged);
+    _syncAnimationLifecycle();
+  }
+
+  void _handleVisibilityChanged() {
+    _visibilityEnabled = _subscribedVisibility?.value ?? true;
+    _syncAnimationLifecycle();
+  }
+
+  void _syncAnimationLifecycle() {
+    if (_tickerModeEnabled && _visibilityEnabled) {
+      _anim?.resume();
+    } else {
+      _anim?.pause();
+    }
+  }
+
+  void _syncTickerMode() {
+    _tickerModeEnabled = TickerMode.of(context);
+    _syncAnimationLifecycle();
+  }
+
   void _configureAnimation({required bool play}) {
-    final preset = widget.animationPreset;
+    final preset = ChartAnimationPolicy.resolveForContext(
+      context,
+      requested: widget.animationPreset,
+    );
+    final unchanged =
+        preset.type == _effectiveAnimationPreset.type &&
+        preset.duration == _effectiveAnimationPreset.duration &&
+        identical(preset.curve, _effectiveAnimationPreset.curve);
+    if (unchanged) return;
+
+    _anim?.dispose();
+    _anim = null;
+    _syncVisibilitySubscription();
+    _effectiveAnimationPreset = preset;
     if (preset.type == ChartAnimationType.none ||
         preset.duration <= Duration.zero) {
-      _anim = null;
       return;
     }
     final controller = ChartAnimationController(vsync: this, preset: preset);
     _anim = controller;
     if (play) controller.forward();
+    _syncVisibilitySubscription();
+    _syncAnimationLifecycle();
   }
 
   @override
   void dispose() {
+    _subscribedVisibility?.removeListener(_handleVisibilityChanged);
+    _subscribedVisibility = null;
     _anim?.dispose();
     super.dispose();
   }
