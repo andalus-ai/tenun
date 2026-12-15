@@ -140,6 +140,13 @@
   splitting static and animated paint layers or introducing additional caches.
 
 
+## Visibility-aware animation lifecycle
+- Visibility detection is application-owned and optional; do not add a mandatory visibility package or poll scroll/layout state from Tenun.
+- An optional caller-supplied `ValueListenable<bool>` may indicate whether a chart is currently eligible to animate; a missing signal means visible.
+- Pause at current progress whenever either visibility is false or `TickerMode` is disabled; resume only when both permit motion.
+- Reduced-motion policy is authoritative and must preserve the ticker-free static path regardless of visibility.
+- Subscribe only for an enabled animated chart, detach listeners when the signal changes and on disposal, and never do visibility work in paint callbacks.
+- See `docs/architecture/chart-visibility-lifecycle.md` for the integration contract and verification matrix.
 ## Rendering performance benchmarks
 - Keep rendering benchmarks opt-in; routine unit/widget CI must not pay the
   cost of 10k/50k point rendering scenarios.
