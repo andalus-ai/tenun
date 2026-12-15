@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
