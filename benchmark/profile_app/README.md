@@ -5,11 +5,15 @@ physical devices. It is intentionally outside the published package's
 production library and has no additional package dependencies beyond Flutter
 and the local Tenun checkout.
 
-From this directory, generate platform runners once:
+Generate platform runners in a temporary Flutter project so the checked-in
+benchmark manifest and local path dependency are not overwritten:
 
 ```sh
 flutter create --project-name tenun_profile_benchmark \
-  --platforms=android,ios,macos .
+  --platforms=android,ios,macos /tmp/tenun_profile_runner
+cp -R /tmp/tenun_profile_runner/android .
+cp -R /tmp/tenun_profile_runner/ios .
+cp -R /tmp/tenun_profile_runner/macos .
 flutter pub get
 flutter run --profile -d <device-id>
 ```
