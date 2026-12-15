@@ -24,8 +24,8 @@ void main() {
             final config = _buildConfig(kind, pointCount);
             final preset = animated
                 ? (kind == _ChartKind.bar
-                      ? ChartAnimationPreset.grow
-                      : ChartAnimationPreset.draw)
+                    ? ChartAnimationPreset.grow
+                    : ChartAnimationPreset.draw)
                 : ChartAnimationPreset.none;
             final chart = _buildChart(kind, config, preset);
 
