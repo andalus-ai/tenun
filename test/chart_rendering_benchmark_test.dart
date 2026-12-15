@@ -22,11 +22,7 @@ void main() {
         for (final kind in _ChartKind.values) {
           for (final animated in [false, true]) {
             final config = _buildConfig(kind, pointCount);
-            final preset = animated
-                ? (kind == _ChartKind.bar
-                    ? ChartAnimationPreset.grow
-                    : ChartAnimationPreset.draw)
-                : ChartAnimationPreset.none;
+            final preset = _animationPreset(kind, animated);
             final chart = _buildChart(kind, config, preset);
 
             final buildWatch = Stopwatch()..start();
@@ -72,6 +68,14 @@ void main() {
 }
 
 enum _ChartKind { bar, line, area }
+
+ChartAnimationPreset _animationPreset(_ChartKind kind, bool animated) {
+  if (!animated) return ChartAnimationPreset.none;
+  return switch (kind) {
+    _ChartKind.bar => ChartAnimationPreset.grow,
+    _ => ChartAnimationPreset.draw,
+  };
+}
 
 dynamic _buildConfig(_ChartKind kind, int pointCount) {
   final values = List<double>.generate(
