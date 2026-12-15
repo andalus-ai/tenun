@@ -146,3 +146,23 @@
 - Combine visibility with `TickerMode`; animation may resume only when both are active. Visibility becoming true must not override a disabled `TickerMode`.
 - Pause without resetting progress. On notifier replacement, detach from the previous notifier before attaching to the new one; always detach during disposal and when the effective animation policy becomes static.
 - Do not add a mandatory visibility-detection dependency. The host owns visibility measurement and should update the signal only when the visible/hidden state changes.
+## Visibility-aware animation lifecycle
+- Visibility detection is application-owned and optional; do not add a mandatory visibility package or poll scroll/layout state from Tenun.
+- An optional caller-supplied `ValueListenable<bool>` may indicate whether a chart is currently eligible to animate; a missing signal means visible.
+- Pause at current progress whenever either visibility is false or `TickerMode` is disabled; resume only when both permit motion.
+- Reduced-motion policy is authoritative and must preserve the ticker-free static path regardless of visibility.
+- Subscribe only for an enabled animated chart, detach listeners when the signal changes and on disposal, and never do visibility work in paint callbacks.
+- See `docs/architecture/chart-visibility-lifecycle.md` for the integration contract and verification matrix.
+## Rendering performance benchmarks
+- Keep rendering benchmarks opt-in; routine unit/widget CI must not pay the
+  cost of 10k/50k point rendering scenarios.
+- Compare Bar, Line, and Area at matching data sizes in both static and
+  explicitly animated modes.
+- Static rendering remains the baseline and the default. Do not add animation,
+  controllers, or benchmark instrumentation to the lite/static path.
+- Treat widget-test wall-clock timings as diagnostic only. Do not claim device
+  frame pacing, raster performance, or allocation counts from them.
+- Establish regression budgets only from repeatable profile-mode device
+  baselines, with device/runtime/viewport metadata recorded.
+- Keep benchmark-only dependencies and instrumentation out of production
+  library code.
