@@ -1,0 +1,19 @@
+name: tenun_profile_benchmark
+description: Local profile-mode benchmark harness for Tenun chart rendering.
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tenun:
+    path: ../..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
