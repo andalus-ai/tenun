@@ -19,11 +19,15 @@ import 'line_config.dart';
 class LineChartWidget extends StatefulWidget {
   final LineChartConfig config;
   final ChartAnimationPreset animationPreset;
+  /// Optional host-provided visibility signal for pausing offscreen animation.
+  /// Static/reduced-motion charts do not subscribe to this listenable.
+  final ValueListenable<bool>? visibilityListenable;
 
   const LineChartWidget({
     super.key,
     required this.config,
     this.animationPreset = ChartAnimationPreset.none,
+    this.visibilityListenable,
   });
 
   @override
@@ -35,6 +39,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
   ChartAnimationController? _anim;
   ChartAnimationPreset _effectiveAnimationPreset = ChartAnimationPreset.none;
   bool _tickerModeEnabled = true;
+  bool _visibilityEnabled = true;
+  ValueListenable<bool>? _subscribedVisibility;
 
   Animation<double> get _animation =>
       _anim?.animation ?? const AlwaysStoppedAnimation<double>(1.0);
@@ -58,6 +64,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
     super.didChangeDependencies();
     _syncAnimationPolicy();
     _syncTickerMode();
+    _syncVisibilitySubscription();
     final nextPosition = Scrollable.maybeOf(context)?.position;
     if (nextPosition == _scrollPosition) return;
     _scrollPosition?.removeListener(_refreshTooltipPosition);
@@ -78,24 +85,47 @@ class _LineChartWidgetState extends State<LineChartWidget>
 
     _anim?.dispose();
     _anim = null;
+    _syncVisibilitySubscription();
     _effectiveAnimationPreset = effective;
     if (effective.type != ChartAnimationType.none &&
         effective.duration > Duration.zero) {
       _anim = ChartAnimationController(vsync: this, preset: effective);
       _anim!.forward();
-      if (!_tickerModeEnabled) _anim!.pause();
+      _syncVisibilitySubscription();
+      _syncAnimationLifecycle();
     }
   }
 
-  void _syncTickerMode() {
-    final enabled = TickerMode.of(context);
-    if (enabled == _tickerModeEnabled) return;
-    _tickerModeEnabled = enabled;
-    if (enabled) {
+  void _syncVisibilitySubscription() {
+    final next = _anim == null ? null : widget.visibilityListenable;
+    if (identical(next, _subscribedVisibility)) {
+      _visibilityEnabled = next?.value ?? true;
+      _syncAnimationLifecycle();
+      return;
+    }
+    _subscribedVisibility?.removeListener(_handleVisibilityChanged);
+    _subscribedVisibility = next;
+    _visibilityEnabled = next?.value ?? true;
+    next?.addListener(_handleVisibilityChanged);
+    _syncAnimationLifecycle();
+  }
+
+  void _handleVisibilityChanged() {
+    _visibilityEnabled = _subscribedVisibility?.value ?? true;
+    _syncAnimationLifecycle();
+  }
+
+  void _syncAnimationLifecycle() {
+    if (_tickerModeEnabled && _visibilityEnabled) {
       _anim?.resume();
     } else {
       _anim?.pause();
     }
+  }
+
+  void _syncTickerMode() {
+    _tickerModeEnabled = TickerMode.of(context);
+    _syncAnimationLifecycle();
   }
 
   @override
@@ -106,6 +136,9 @@ class _LineChartWidgetState extends State<LineChartWidget>
   @override
   void didUpdateWidget(covariant LineChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.visibilityListenable != widget.visibilityListenable) {
+      _syncVisibilitySubscription();
+    }
     final nextSignature = ChartDataSignature.fromConfig(widget.config).hash;
     final configChanged = nextSignature != _configSignature;
     _configSignature = nextSignature;
@@ -113,7 +146,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
       _syncAnimationPolicy();
     } else if (configChanged) {
       _anim?.replay();
-      if (!_tickerModeEnabled) _anim?.pause();
+      _syncAnimationLifecycle();
     }
   }
 
@@ -122,6 +155,8 @@ class _LineChartWidgetState extends State<LineChartWidget>
     _hideTooltip();
     WidgetsBinding.instance.removeObserver(this);
     _scrollPosition?.removeListener(_refreshTooltipPosition);
+    _subscribedVisibility?.removeListener(_handleVisibilityChanged);
+    _subscribedVisibility = null;
     _anim?.dispose();
     super.dispose();
   }
