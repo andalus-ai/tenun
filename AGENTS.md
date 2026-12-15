@@ -1,5 +1,8 @@
 # Repository guidance
 
+Tenun package CI validates against the declared published `tenun_core` constraint. A separate latest-Core integration job checks compatibility against `andalus-ai/tenun_core` main; failures there must not make published-dependency validation non-reproducible. Do not commit `pubspec_overrides.yaml` or local path overrides. Both CI jobs must retain formatting (package job), analysis, and full tests; never weaken gates to accommodate integration failures.
+
+
 ## Purpose and ownership
 - This repository owns the public Flutter charting package and Apache-tier chart implementations.
 - `tenun_core` owns shared contracts, models, configuration primitives, registry abstractions, and rendering foundations.
