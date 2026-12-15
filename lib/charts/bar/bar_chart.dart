@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
@@ -868,7 +869,7 @@ class BarChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant BarChartPainter oldDelegate) {
-    return oldDelegate.animation != animation ||
+    return oldDelegate.repaintAnimation != repaintAnimation ||
         oldDelegate._configSignature != _configSignature ||
         oldDelegate.maxY != maxY ||
         oldDelegate.startIndex != startIndex ||
