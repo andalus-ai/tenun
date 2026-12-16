@@ -178,3 +178,9 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Report distributions (at least median and p95) and frame-budget misses; never infer device performance or allocations from a single sample.
 - Use DevTools Memory for heap/allocation profiling. FrameTiming does not provide allocation counts or complete GPU/process memory.
 - Do not add hard performance gates until repeatable low-, mid-, and high-tier device baselines have been collected.
+
+
+## Benchmark and sampling test ownership
+- Keep correctness tests deterministic and fast; do not run timing benchmarks as ordinary unit tests.
+- Tenun package tests must not import `benchmark_harness` unless it is declared as a Tenun dev dependency. Shared sampling algorithms belong to `tenun_core`; test their deterministic output contract without adding a second benchmark implementation here.
+- Keep rendering/performance scenarios in the opt-in benchmark harnesses documented under `benchmark/` and `docs/`.
