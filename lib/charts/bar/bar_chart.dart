@@ -252,7 +252,6 @@ class _BarChartWidgetState extends State<BarChartWidget>
               child: _buildChart(context, maxY),
             ),
           ),
-        ),
         if (widget.config.legend != null && widget.config.legend!.show)
           Padding(padding: const EdgeInsets.all(8.0), child: _createLegend()),
       ],
