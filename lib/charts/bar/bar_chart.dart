@@ -232,26 +232,26 @@ class _BarChartWidgetState extends State<BarChartWidget>
           child: CartesianInteractionSurface(
             key: _chartKey,
             semanticsLabel: 'Bar chart',
-              onHover: widget.config.tooltip?.show == true &&
-                      widget.config.tooltip?.trigger != TooltipTrigger.none
-                  ? (position) => _activePainter?.hitTest(position)
-                  : null,
-              onTap: widget.config.tooltip?.show == true &&
-                      widget.config.tooltip?.trigger != TooltipTrigger.none
-                  ? (position) => _activePainter?.hitTest(position)
-                  : null,
-              onExit: _hideTooltip,
-              onDismiss: _hideTooltip,
-              keyboardItemCount: () =>
-                  widget.config.tooltip?.show == true &&
-                          widget.config.tooltip?.trigger != TooltipTrigger.none
-                      ? (_activePainter?.keyboardSelectionCount ?? 0)
-                      : 0,
-              onKeyboardSelect: (index) =>
-                  _activePainter?.hitTestKeyboardSelection(index),
-              child: _buildChart(context, maxY),
-            ),
+            onHover: widget.config.tooltip?.show == true &&
+                    widget.config.tooltip?.trigger != TooltipTrigger.none
+                ? (position) => _activePainter?.hitTest(position)
+                : null,
+            onTap: widget.config.tooltip?.show == true &&
+                    widget.config.tooltip?.trigger != TooltipTrigger.none
+                ? (position) => _activePainter?.hitTest(position)
+                : null,
+            onExit: _hideTooltip,
+            onDismiss: _hideTooltip,
+            keyboardItemCount: () =>
+                widget.config.tooltip?.show == true &&
+                        widget.config.tooltip?.trigger != TooltipTrigger.none
+                    ? (_activePainter?.keyboardSelectionCount ?? 0)
+                    : 0,
+            onKeyboardSelect: (index) =>
+                _activePainter?.hitTestKeyboardSelection(index),
+            child: _buildChart(context, maxY),
           ),
+        ),
         if (widget.config.legend != null && widget.config.legend!.show)
           Padding(padding: const EdgeInsets.all(8.0), child: _createLegend()),
       ],
