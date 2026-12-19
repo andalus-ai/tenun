@@ -139,7 +139,9 @@ void main() {
     test('returns false outside rendered point regions', () {
       final painter = LineChartPainter(
         config: LineChartConfig(
-          series: [Series(type: ChartType.line, data: [50.0, 60.0])],
+          series: [
+            Series(type: ChartType.line, data: [50.0, 60.0]),
+          ],
         ),
         yScale: _lineScale(100),
         startIndex: 0,
