@@ -127,7 +127,7 @@ class _CartesianInteractionSurfaceState
             onExit: widget.onExit == null ? null : (_) => widget.onExit!(),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: widget.onTap == null ? null : _handleTapDown,
+              onTapDown: _handleTapDown,
               child: widget.child,
             ),
           ),
