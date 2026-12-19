@@ -60,7 +60,7 @@ void main() {
       expect(scale.unit, 'k');
     });
 
-    test('ignores non-finite samples without materializing a filtered list', () {
+    test('ignores non-finite samples when computing the domain', () {
       final scale = ChartScale.fromValues([
         double.nan,
         0.18,
