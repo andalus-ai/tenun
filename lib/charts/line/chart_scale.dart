@@ -156,4 +156,3 @@ class ChartScale {
       unit == null || unit.isEmpty ? suffix : '$unit·$suffix';
 }
 
-// Formatter diagnostic trigger.
