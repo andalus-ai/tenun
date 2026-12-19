@@ -367,8 +367,7 @@ void main() {
     for (final file in _chartDartFiles()) {
       // Shared interaction surfaces and KPI cards own their own semantics;
       // this guard applies to chart-renderer widgets only.
-      if (file.path.endsWith('cartesian_interaction_surface.dart') ||
-          file.path.endsWith('monitoring_metric_card.dart')) {
+      if (file.path.endsWith('cartesian_interaction_surface.dart')) {
         continue;
       }
       final lines = file.readAsLinesSync();
