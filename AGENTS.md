@@ -194,3 +194,14 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Reuse existing chart families for sparklines, gauges, and progress; do not implement parallel chart renderers.
 - Expose monitoring functionality through a focused family barrel and the root compatibility entrypoint; add import-level/widget tests.
 - See `docs/monitoring/visualization-adapters.md` for the M2 adapter contract.
+
+
+## Monitoring time-series adapters
+- Build monitoring history views on MonitoringMetric.samples and the existing SimpleLineChart renderer; do not introduce a second line/area painter.
+- Keep chart animation opt-in and zero-duration/static by default. The host owns polling, streaming, retention, and snapshot replacement.
+- Render Core warning/critical thresholds as reference annotations using the same unit transform as plotted samples.
+- Use a data-driven Y range with includeZero false for latency and other non-zero-baseline metrics. Format scaled units (for example seconds to ms) without rounding fractional values to integer zero.
+- Treat P50/P95/P99 as caller-supplied, time-aligned overlays. Do not estimate percentiles from a sparse sample window or infer statistical series.
+- Keep moving-average calculation deterministic and bounded by the supplied sample list; do not add timers, stream subscriptions, or collection logic.
+- Add tests for unit scaling, non-zero ranges, threshold annotations, empty history, overlay alignment, and static rendering.
+- See docs/monitoring/visualization-adapters.md.
