@@ -66,9 +66,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     final orderedSamples = [
       for (var index = 0; index < metric.samples.length; index++)
         (index: index, sample: metric.samples[index]),
-    ]..sort(
-        (a, b) => a.sample.timestamp.compareTo(b.sample.timestamp),
-      );
+    ]..sort((a, b) => a.sample.timestamp.compareTo(b.sample.timestamp));
     final samples = orderedSamples
         .map((entry) => entry.sample)
         .toList(growable: false);
@@ -130,9 +128,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             for (var index = 0; index < samples.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(
-                overlay.values[orderedSamples[index].index],
-              ),
+                value: scale.scale(overlay.values[orderedSamples[index].index]),
               ),
           ],
           color: overlay.color,
@@ -295,10 +291,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
       if (index >= window) sum -= samples[index - window].value;
       final count = index + 1 < window ? index + 1 : window;
       result.add(
-        SimpleTrendPoint(
-          label: labels[index],
-          value: scale.scale(sum / count),
-        ),
+        SimpleTrendPoint(label: labels[index], value: scale.scale(sum / count)),
       );
     }
     return result;
@@ -312,4 +305,3 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   }
 }
 
-// Temporary formatter probe.
