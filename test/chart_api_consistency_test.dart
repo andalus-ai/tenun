@@ -365,6 +365,12 @@ void main() {
     final offenders = <String>[];
 
     for (final file in _chartDartFiles()) {
+      // Shared interaction surfaces and KPI cards own their own semantics;
+      // this guard applies to chart-renderer widgets only.
+      if (file.path.endsWith('cartesian_interaction_surface.dart') ||
+          file.path.endsWith('monitoring_metric_card.dart')) {
+        continue;
+      }
       final lines = file.readAsLinesSync();
       for (var index = 0; index < lines.length; index++) {
         if (rawSemanticsCall.hasMatch(lines[index])) {
