@@ -76,10 +76,10 @@ class MonitoringMetricCard extends StatelessWidget {
       _trendLabel(),
     ].join(' ');
 
-    return Semantics(
-      container: true,
-      label: semanticsLabel,
-      child: Container(
+    return ChartAccessibilityOptions(
+      semanticLabel: semanticsLabel,
+    ).wrap(
+      Container(
         padding: padding,
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
@@ -184,6 +184,8 @@ class MonitoringMetricCard extends StatelessWidget {
           ],
         ),
       ),
+      image: false,
+      container: true,
     );
   }
 }
