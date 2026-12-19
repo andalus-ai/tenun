@@ -42,7 +42,7 @@ void main() {
 
   test('uses a padded non-zero range for latency data', () {
     final scale = MonitoringChartScale.resolve(unit: 's', values: [0.18, 0.22]);
-    final range = scale.range([0.18, 0.22]);
+    final range = scale.range;
     expect(range.min, lessThan(180));
     expect(range.max, greaterThan(220));
     expect(range.min, greaterThan(0));
