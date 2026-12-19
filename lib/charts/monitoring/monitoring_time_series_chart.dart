@@ -49,7 +49,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     }
     for (final overlay in overlays) {
       if (overlay.values.length != samples.length) {
-        throw ArgumentError('Overlay "\${overlay.name}" must contain one value per metric sample.');
+        throw ArgumentError('Overlay "${overlay.name}" must contain one value per metric sample.');
       }
     }
     final rawValues = <double>[
@@ -75,7 +75,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             SimpleTrendPoint(label: labels[i], value: scale.scale(overlay.values[i])),
         ], color: overlay.color, lineStyle: overlay.lineStyle),
       if (showMovingAverage)
-        SimpleTrendSeries(name: 'Moving average (\${movingAverageWindow})',
+        SimpleTrendSeries(name: 'Moving average (${movingAverageWindow})',
           points: _movingAverage(samples, labels, scale, window: movingAverageWindow),
           color: theme.colorScheme.tertiary, lineStyle: SimpleTrendLineStyle.dashed),
     ];
@@ -110,7 +110,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         showArea: showArea, showLegend: showLegend, showTooltip: showTooltip,
         showDots: samples.length <= 24, showValues: false, referenceLines: referenceLines,
         animationDuration: animationDuration, valueFormatter: _formatScaled,
-        semanticLabel: '\${metric.name} historical time series',
+        semanticLabel: '${metric.name} historical time series',
       )),
     ]);
   }
@@ -145,6 +145,6 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
 
   static String _formatTimestamp(MetricSample sample) {
     final time = sample.timestamp.toLocal();
-    return '\${time.month}/\${time.day} \${time.hour.toString().padLeft(2, '0')}:\${time.minute.toString().padLeft(2, '0')}';
+    return '${time.month}/${time.day} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 }
