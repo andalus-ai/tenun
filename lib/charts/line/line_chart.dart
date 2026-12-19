@@ -8,7 +8,6 @@ import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/tooltip.dart';
-import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 import '../common/cartesian_grid_painter.dart';
@@ -175,12 +174,6 @@ class _LineChartWidgetState extends State<LineChartWidget>
         .visibleIndexRange(totalLength);
     final startIndex = visibleRange.start;
     final endIndex = visibleRange.end;
-    final processed = ChartDataProcessor.process(
-      config.series,
-      startIndex: startIndex,
-      endIndex: endIndex,
-      renderThreshold: 300,
-    );
     final visibleValues = <double>[
       for (final series in config.series)
         if (series.data != null)
