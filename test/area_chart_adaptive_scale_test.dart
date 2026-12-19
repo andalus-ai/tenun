@@ -98,5 +98,4 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }
