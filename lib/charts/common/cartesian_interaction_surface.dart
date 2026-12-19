@@ -64,8 +64,7 @@ class _CartesianInteractionSurfaceState
       return KeyEventResult.ignored;
     }
 
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.space) {
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
       final index = _selectedIndex < 0 ? 0 : _selectedIndex;
       _select(index);
       return KeyEventResult.handled;
