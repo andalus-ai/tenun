@@ -64,9 +64,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('95'), findsWidgets);
+    expect(find.text('%'), findsOneWidget);
+    expect(find.text('100'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
   testWidgets('area chart preserves explicitly configured Y-axis bounds', (
     tester,
   ) async {
