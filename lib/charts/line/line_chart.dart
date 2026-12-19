@@ -16,6 +16,7 @@ import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
 import '../common/cartesian_tooltip_overlay.dart';
 import 'line_config.dart';
+import 'chart_scale.dart';
 
 class LineChartWidget extends StatefulWidget {
   final LineChartConfig config;
@@ -179,11 +180,27 @@ class _LineChartWidgetState extends State<LineChartWidget>
       endIndex: endIndex,
       renderThreshold: 300,
     );
-    final double maxY = config.maxY > 0
-        ? config.maxY
-        : (processed.stats.globalMax <= 0
-              ? 100.0
-              : processed.stats.globalMax * 1.2);
+    final visibleValues = <double>[
+      for (final series in config.series)
+        if (series.data != null)
+          for (var i = startIndex; i <= endIndex && i < series.data!.length; i++)
+            ChartDataValueReader.yValue(series.data![i]),
+    ];
+    final axisConfig = config.yAxisConfig;
+    final scaleMode = config.maxY > 0 ||
+            axisConfig?.min != null ||
+            axisConfig?.max != null
+        ? ChartScaleMode.fixed
+        : ChartScaleMode.auto;
+    final yScale = ChartScale.fromValues(
+      visibleValues,
+      unit: axisConfig?.label,
+      mode: scaleMode,
+      fixedMin: axisConfig?.min ?? (config.maxY > 0 ? 0 : null),
+      fixedMax: axisConfig?.max ?? (config.maxY > 0 ? config.maxY : null),
+      tickCount: axisConfig?.tickCount ?? 5,
+      percent: axisConfig?.scaleType == AxisScaleType.percent,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +242,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
                 size: Size.infinite,
                 painter: _activePainter = LineChartPainter(
                   config: config,
-                  maxY: maxY,
+                  yScale: yScale,
                   startIndex: startIndex,
                   endIndex: endIndex,
                   progress: _animation.value,
@@ -341,7 +358,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
 
 class LineChartPainter extends CustomPainter {
   final LineChartConfig config;
-  final double maxY;
+  final ChartScale yScale;
   final int startIndex;
   final int endIndex;
   final double progress;
@@ -356,7 +373,7 @@ class LineChartPainter extends CustomPainter {
 
   LineChartPainter({
     required this.config,
-    required this.maxY,
+    required this.yScale,
     required this.startIndex,
     required this.endIndex,
     required this.progress,
@@ -379,8 +396,8 @@ class LineChartPainter extends CustomPainter {
       top: 0,
       right: size.width - 10,
       bottom: size.height - 20,
-      dataMinY: 0,
-      dataMaxY: maxY,
+      dataMinY: yScale.min,
+      dataMaxY: yScale.max,
       dataLength: visibleCount,
     );
 
@@ -404,7 +421,7 @@ class LineChartPainter extends CustomPainter {
       for (int j = startIndex; j <= endIndex && j < series.data!.length; j++) {
         final value = ChartDataValueReader.yValue(series.data![j]);
         final x = viewport.indexToCanvasX(j - startIndex);
-        final y = viewport.dataYToCanvasY(value * _currentProgress);
+        final y = viewport.dataYToCanvasY(yScale.scaleValue(value) * _currentProgress);
         points.add(Offset(x, y));
         if (onHover != null && x.isFinite) {
           final axisLabel = config.xAxis?.data != null &&
@@ -521,7 +538,7 @@ class LineChartPainter extends CustomPainter {
 
     // Draw axis labels
     _drawXAxisLabels(canvas, size, startIndex, endIndex, viewport);
-    _drawYAxisLabels(canvas, size, maxY);
+    _drawYAxisLabels(canvas, size, viewport);
   }
 
   void _drawGrid(Canvas canvas, Size size, ChartZoomViewport viewport) {
@@ -616,15 +633,13 @@ class LineChartPainter extends CustomPainter {
     }
   }
 
-  void _drawYAxisLabels(Canvas canvas, Size size, double maxY) {
-    const divisions = 5;
-    for (int i = 0; i <= divisions; i++) {
-      final value = (maxY * i / divisions).toStringAsFixed(0);
-      final y = (size.height - 20) - (i / divisions) * (size.height - 40);
+  void _drawYAxisLabels(Canvas canvas, Size size, ChartZoomViewport viewport) {
+    for (final value in yScale.ticks) {
+      final y = viewport.dataYToCanvasY(value);
 
       final textPainter = TextPainter(
         text: TextSpan(
-          text: value,
+          text: yScale.formatTick(value),
           style: const TextStyle(color: Colors.grey, fontSize: 10),
         ),
         textDirection: TextDirection.ltr,
@@ -632,6 +647,14 @@ class LineChartPainter extends CustomPainter {
 
       textPainter.layout();
       textPainter.paint(canvas, Offset(5 - textPainter.width, y - 6));
+    }
+    final unit = yScale.unit;
+    if (unit != null && unit.isNotEmpty) {
+      final caption = TextPainter(
+        text: TextSpan(text: unit, style: const TextStyle(color: Colors.grey, fontSize: 9)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      caption.paint(canvas, Offset(5, 2));
     }
   }
 
@@ -694,7 +717,9 @@ class LineChartPainter extends CustomPainter {
   bool shouldRepaint(covariant LineChartPainter oldDelegate) {
     return oldDelegate.repaintAnimation != repaintAnimation ||
         oldDelegate._configSignature != _configSignature ||
-        oldDelegate.maxY != maxY ||
+        oldDelegate.yScale.min != yScale.min ||
+        oldDelegate.yScale.max != yScale.max ||
+        oldDelegate.yScale.factor != yScale.factor ||
         oldDelegate.startIndex != startIndex ||
         oldDelegate.endIndex != endIndex ||
         oldDelegate.progress != progress;
