@@ -4,10 +4,7 @@ import 'package:tenun/charts/line/chart_scale.dart';
 void main() {
   group('ChartScale', () {
     test('fits small non-zero latency values without forcing zero', () {
-      final scale = ChartScale.fromValues(
-        [0.18, 0.19, 0.21],
-        unit: 's',
-      );
+      final scale = ChartScale.fromValues([0.18, 0.19, 0.21], unit: 's');
 
       expect(scale.scaleValue(0.18), 180);
       expect(scale.scaleValue(0.21), 210);
@@ -46,10 +43,11 @@ void main() {
     });
 
     test('zero-based mode includes zero for count metrics', () {
-      final scale = ChartScale.fromValues(
-        [12, 20, 30],
-        mode: ChartScaleMode.zeroBased,
-      );
+      final scale = ChartScale.fromValues([
+        12,
+        20,
+        30,
+      ], mode: ChartScaleMode.zeroBased);
       expect(scale.min, 0);
       expect(scale.max, 30);
     });
