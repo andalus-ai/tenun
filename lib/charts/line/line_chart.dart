@@ -415,7 +415,7 @@ class LineChartPainter extends CustomPainter {
       for (int j = startIndex; j <= endIndex && j < series.data!.length; j++) {
         final value = ChartDataValueReader.yValue(series.data![j]);
         final x = viewport.indexToCanvasX(j - startIndex);
-        final y = viewport.dataYToCanvasY(yScale.scaleValue(value) * _currentProgress);
+        final y = viewport.dataYToCanvasY((yScale.min + (yScale.scaleValue(value) - yScale.min) * _currentProgress));
         points.add(Offset(x, y));
         if (onHover != null && x.isFinite) {
           final axisLabel = config.xAxis?.data != null &&
