@@ -305,3 +305,4 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   }
 }
 
+// Temporary formatter probe.
