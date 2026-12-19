@@ -67,4 +67,36 @@ void main() {
     expect(find.textContaining('95'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('area chart preserves explicitly configured Y-axis bounds', (
+    tester,
+  ) async {
+    final config = AreaChartConfig(
+      series: [
+        Series(
+          type: ChartType.line,
+          name: 'Utilization',
+          data: [0.2, 0.5, 0.3, 0.4],
+        ),
+      ],
+      yAxisConfig: const ChartAxisConfig.linear(min: 0, max: 1),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 420,
+            height: 280,
+            child: AreaChartWidget(config: config),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
