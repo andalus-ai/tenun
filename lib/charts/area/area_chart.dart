@@ -796,6 +796,21 @@ class _AreaChartPainter extends CustomPainter {
         Offset(rect.left - painter.width - 8, y - (painter.height / 2)),
       );
     }
+
+    final unit = data.yScale.unit;
+    if (unit != null && unit.isNotEmpty) {
+      final unitPainter = TextPainter(
+        text: TextSpan(
+          text: unit,
+          style: textStyle.copyWith(fontWeight: FontWeight.w600),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 40);
+      unitPainter.paint(
+        canvas,
+        Offset(rect.left - unitPainter.width - 8, rect.top - unitPainter.height - 2),
+      );
+    }
   }
 
   double _xForIndex(int index, int count, Rect rect) {
