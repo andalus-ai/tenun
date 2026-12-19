@@ -808,7 +808,10 @@ class _AreaChartPainter extends CustomPainter {
       )..layout(maxWidth: 40);
       unitPainter.paint(
         canvas,
-        Offset(rect.left - unitPainter.width - 8, rect.top - unitPainter.height - 2),
+        Offset(
+          rect.left - unitPainter.width - 8,
+          rect.top - unitPainter.height - 2,
+        ),
       );
     }
   }
@@ -877,7 +880,7 @@ class _AreaChartData {
       ).sublist(startIndex, endIndex + 1);
       if (values.isEmpty) continue;
 
-undefined      final seriesColor =
+      final seriesColor =
           series.color ??
           _safeColor(series.itemStyle?.color, getDefaultSeriesColor(i));
 
