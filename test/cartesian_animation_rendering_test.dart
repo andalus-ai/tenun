@@ -176,7 +176,7 @@ void main() {
 class _CountingBarPainter extends BarChartPainter {
   _CountingBarPainter({
     required super.config,
-    required super.yScale,
+    required super.maxY,
     required super.startIndex,
     required super.endIndex,
     required super.progress,
@@ -195,7 +195,7 @@ class _CountingBarPainter extends BarChartPainter {
 class _CountingLinePainter extends LineChartPainter {
   _CountingLinePainter({
     required super.config,
-    required super.maxY,
+    required super.yScale,
     required super.startIndex,
     required super.endIndex,
     required super.progress,
