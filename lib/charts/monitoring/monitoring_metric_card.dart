@@ -186,3 +186,5 @@ class MonitoringMetricCard extends StatelessWidget {
     );
   }
 }
+
+// Temporary formatter probe.
