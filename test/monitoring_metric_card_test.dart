@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
-import 'package:tenun/charts/monitoring/monitoring_metric_card.dart';
 import 'package:tenun_core/core/monitoring_metric.dart';
 
 void main() {
