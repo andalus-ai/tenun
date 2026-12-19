@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:tenun_core/core/monitoring_metric.dart';
+import '../common/simple_chart_reference_line.dart';
+import '../line/simple_line_chart.dart';
+import 'monitoring_chart_scale.dart';
+
+/// A caller-supplied, time-aligned series such as server-computed P50/P95/P99.
+class MonitoringSeriesOverlay {
+  final String name;
+  final List<double> values;
+  final Color? color;
+  final SimpleTrendLineStyle lineStyle;
+  MonitoringSeriesOverlay({required this.name, required List<double> values, this.color, this.lineStyle = SimpleTrendLineStyle.dashed})
+      : values = List<double>.unmodifiable(values) {
+    if (name.trim().isEmpty) throw ArgumentError.value(name, 'name', 'Must not be empty.');
+    if (this.values.any((value) => !value.isFinite)) throw ArgumentError.value(values, 'values', 'Values must be finite.');
+  }
+}
+
+/// Historical monitoring chart backed by Tenun's existing Lite line renderer.
+/// The host owns collection, polling, retention, and immutable snapshot replacement.
+class MonitoringTimeSeriesChart extends StatelessWidget {
+  final MonitoringMetric metric;
+  final List<MonitoringSeriesOverlay> overlays;
+  final bool showArea;
+  final bool showThresholds;
+  final bool showMinMax;
+  final bool showMovingAverage;
+  final int movingAverageWindow;
+  final bool showLegend;
+  final bool showTooltip;
+  final double height;
+  final Duration animationDuration;
+
+  const MonitoringTimeSeriesChart({
+    super.key, required this.metric, this.overlays = const [], this.showArea = false,
+    this.showThresholds = true, this.showMinMax = false, this.showMovingAverage = false,
+    this.movingAverageWindow = 5, this.showLegend = true, this.showTooltip = true,
+    this.height = 240, this.animationDuration = Duration.zero,
+  }) : assert(movingAverageWindow >= 2), assert(height > 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final samples = [...metric.samples]..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    if (samples.isEmpty) {
+      return SizedBox(height: height, child: Center(child: Text('No historical samples',
+        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))));
+    }
+    for (final overlay in overlays) {
+      if (overlay.values.length != samples.length) {
+        throw ArgumentError('Overlay "\${overlay.name}" must contain one value per metric sample.');
+      }
+    }
+    final rawValues = <double>[
+      ...samples.map((sample) => sample.value),
+      ...overlays.expand((overlay) => overlay.values),
+      if (metric.thresholds?.warningLow case final value?) value,
+      if (metric.thresholds?.warningHigh case final value?) value,
+      if (metric.thresholds?.criticalLow case final value?) value,
+      if (metric.thresholds?.criticalHigh case final value?) value,
+    ];
+    final scale = MonitoringChartScale.resolve(unit: metric.unit, values: rawValues);
+    final range = scale.range(rawValues);
+    final labels = samples.map(_formatTimestamp).toList(growable: false);
+
+    final chartSeries = <SimpleTrendSeries>[
+      SimpleTrendSeries(name: metric.name, points: [
+        for (var i = 0; i < samples.length; i++)
+          SimpleTrendPoint(label: labels[i], value: scale.scale(samples[i].value)),
+      ], color: theme.colorScheme.primary, strokeWidth: 2.6),
+      for (final overlay in overlays)
+        SimpleTrendSeries(name: overlay.name, points: [
+          for (var i = 0; i < samples.length; i++)
+            SimpleTrendPoint(label: labels[i], value: scale.scale(overlay.values[i])),
+        ], color: overlay.color, lineStyle: overlay.lineStyle),
+      if (showMovingAverage)
+        SimpleTrendSeries(name: 'Moving average (\${movingAverageWindow})',
+          points: _movingAverage(samples, labels, scale, window: movingAverageWindow),
+          color: theme.colorScheme.tertiary, lineStyle: SimpleTrendLineStyle.dashed),
+    ];
+
+    final referenceLines = <SimpleChartReferenceLine>[];
+    if (showThresholds && metric.thresholds != null) {
+      final t = metric.thresholds!;
+      _addThreshold(referenceLines, t.warningLow, 'Warning low', Colors.orange, scale);
+      _addThreshold(referenceLines, t.warningHigh, 'Warning high', Colors.orange, scale);
+      _addThreshold(referenceLines, t.criticalLow, 'Critical low', theme.colorScheme.error, scale);
+      _addThreshold(referenceLines, t.criticalHigh, 'Critical high', theme.colorScheme.error, scale);
+    }
+    if (showMinMax) {
+      final values = samples.map((sample) => sample.value);
+      final minValue = values.reduce((a, b) => a < b ? a : b);
+      final maxValue = values.reduce((a, b) => a > b ? a : b);
+      referenceLines.add(SimpleChartReferenceLine(value: scale.scale(minValue), label: 'Min',
+        color: theme.colorScheme.outline, lineStyle: SimpleChartReferenceLineStyle.dotted));
+      if (maxValue != minValue) {
+        referenceLines.add(SimpleChartReferenceLine(value: scale.scale(maxValue), label: 'Max',
+          color: theme.colorScheme.outline, lineStyle: SimpleChartReferenceLineStyle.dotted));
+      }
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(metric.name, style: theme.textTheme.titleSmall)),
+      if (scale.displayUnit != null && scale.displayUnit!.isNotEmpty)
+        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(scale.displayUnit!,
+          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+      SizedBox(height: height, child: SimpleLineChart(
+        series: chartSeries, minValue: range.min, maxValue: range.max, includeZero: false,
+        showArea: showArea, showLegend: showLegend, showTooltip: showTooltip,
+        showDots: samples.length <= 24, showValues: false, referenceLines: referenceLines,
+        animationDuration: animationDuration, valueFormatter: _formatScaled,
+        semanticLabel: '\${metric.name} historical time series',
+      )),
+    ]);
+  }
+
+  static String _formatScaled(double value) {
+    final abs = value.abs();
+    final precision = abs == 0 || abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 1 ? 2 : 3;
+    var result = value.toStringAsFixed(precision);
+    if (result.contains('.')) result = result.replaceFirst(RegExp(r'\.?0+$'), '');
+    return result;
+  }
+
+  static void _addThreshold(List<SimpleChartReferenceLine> lines, double? value,
+      String label, Color color, MonitoringChartScale scale) {
+    if (value == null) return;
+    lines.add(SimpleChartReferenceLine(value: scale.scale(value), label: label,
+      color: color, lineStyle: SimpleChartReferenceLineStyle.dashed));
+  }
+
+  static List<SimpleTrendPoint> _movingAverage(List<MetricSample> samples,
+      List<String> labels, MonitoringChartScale scale, {required int window}) {
+    final result = <SimpleTrendPoint>[];
+    var sum = 0.0;
+    for (var i = 0; i < samples.length; i++) {
+      sum += samples[i].value;
+      if (i >= window) sum -= samples[i - window].value;
+      final count = i + 1 < window ? i + 1 : window;
+      result.add(SimpleTrendPoint(label: labels[i], value: scale.scale(sum / count)));
+    }
+    return result;
+  }
+
+  static String _formatTimestamp(MetricSample sample) {
+    final time = sample.timestamp.toLocal();
+    return '\${time.month}/\${time.day} \${time.hour.toString().padLeft(2, '0')}:\${time.minute.toString().padLeft(2, '0')}';
+  }
+}
