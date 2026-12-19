@@ -107,7 +107,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
       unit: metric.unit,
       values: rawValues,
     );
-    final range = scale.range(rawValues);
+    final range = scale.range;
     final labels = samples.map(_formatTimestamp).toList(growable: false);
 
     final chartSeries = <SimpleTrendSeries>[
