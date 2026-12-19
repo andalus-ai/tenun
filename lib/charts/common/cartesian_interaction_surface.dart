@@ -136,3 +136,5 @@ class _CartesianInteractionSurfaceState
     );
   }
 }
+
+// Temporary formatter probe.
