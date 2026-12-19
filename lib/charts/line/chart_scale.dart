@@ -45,17 +45,30 @@ class ChartScale {
     int tickCount = 5,
     bool percent = false,
   }) {
-    final finite = values.map((v) => v.toDouble()).where((v) => v.isFinite).toList();
     final safeCount = tickCount.clamp(2, 10).toInt();
-    if (finite.isEmpty) {
-      return ChartScale._(
-        min: 0, max: 1, factor: 1, offset: 0,
-        unit: unit, tickCount: safeCount,
-      );
+    var rawMin = double.infinity;
+    var rawMax = double.negativeInfinity;
+
+    // Aggregate in one pass instead of materializing a second list of every
+    // visible point. This keeps axis calculation allocation-light for large
+    // monitoring series while retaining support for lazy iterables.
+    for (final value in values) {
+      final candidate = value.toDouble();
+      if (!candidate.isFinite) continue;
+      if (candidate < rawMin) rawMin = candidate;
+      if (candidate > rawMax) rawMax = candidate;
     }
 
-    final rawMin = finite.reduce(math.min);
-    final rawMax = finite.reduce(math.max);
+    if (!rawMin.isFinite || !rawMax.isFinite) {
+      return ChartScale._(
+        min: 0,
+        max: 1,
+        factor: 1,
+        offset: 0,
+        unit: unit,
+        tickCount: safeCount,
+      );
+    }
     var factor = 1.0;
     var displayUnit = unit;
     final magnitude = math.max(rawMin.abs(), rawMax.abs());
