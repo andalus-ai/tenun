@@ -71,13 +71,14 @@ class _CartesianInteractionSurfaceState
       return KeyEventResult.handled;
     }
 
-    final delta = key == LogicalKeyboardKey.arrowRight ||
+    final delta =
+        key == LogicalKeyboardKey.arrowRight ||
             key == LogicalKeyboardKey.arrowDown
         ? 1
         : key == LogicalKeyboardKey.arrowLeft ||
-                key == LogicalKeyboardKey.arrowUp
-            ? -1
-            : 0;
+              key == LogicalKeyboardKey.arrowUp
+        ? -1
+        : 0;
     if (delta == 0) return KeyEventResult.ignored;
 
     final next = _selectedIndex < 0
@@ -136,5 +137,3 @@ class _CartesianInteractionSurfaceState
     );
   }
 }
-
-// Temporary formatter probe.
