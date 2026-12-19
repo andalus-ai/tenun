@@ -74,7 +74,8 @@ class MonitoringMetricCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: '${metric.name}, $_formattedValue, status $statusLabel. ${_trendLabel()}',
+      label:
+          '${metric.name}, $_formattedValue, status $statusLabel. ${_trendLabel()}',
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
