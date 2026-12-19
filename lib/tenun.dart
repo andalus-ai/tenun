@@ -20,7 +20,10 @@ export 'charts/scatter/simple_scatter_chart.dart';
 export 'charts/pie/pie_config.dart';
 export 'charts/pie/simple_donut_chart.dart';
 
-// Monitoring presentation adapters.\nexport 'charts/monitoring/monitoring.dart';\n\n// Shared chart primitives.
+// Monitoring presentation adapters.
+export 'charts/monitoring/monitoring.dart';
+
+// Shared chart primitives.
 export 'charts/common/simple_chart_reference_line.dart';
 
 export 'registry/chart_registration_bundle.dart';
