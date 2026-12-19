@@ -416,7 +416,9 @@ class LineChartPainter extends CustomPainter {
       for (int j = startIndex; j <= endIndex && j < series.data!.length; j++) {
         final value = ChartDataValueReader.yValue(series.data![j]);
         final x = viewport.indexToCanvasX(j - startIndex);
-        final y = viewport.dataYToCanvasY((yScale.min + (yScale.scaleValue(value) - yScale.min) * _currentProgress));
+        final scaledY =
+            yScale.min + (yScale.scaleValue(value) - yScale.min) * _currentProgress;
+        final y = viewport.dataYToCanvasY(scaledY);
         points.add(Offset(x, y));
         if (onHover != null && x.isFinite) {
           final axisLabel = config.xAxis?.data != null &&
@@ -643,7 +645,10 @@ class LineChartPainter extends CustomPainter {
     final unit = yScale.unit;
     if (unit != null && unit.isNotEmpty) {
       final caption = TextPainter(
-        text: TextSpan(text: unit, style: const TextStyle(color: Colors.grey, fontSize: 9)),
+        text: TextSpan(
+          text: unit,
+          style: const TextStyle(color: Colors.grey, fontSize: 9),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       caption.paint(canvas, Offset(5, 2));
@@ -654,7 +659,10 @@ class LineChartPainter extends CustomPainter {
   /// Number of renderer-owned hit regions available to keyboard navigation.
   int get keyboardSelectionCount {
     if (config.tooltip?.trigger == TooltipTrigger.axis) {
-      return _axisHitTests.entries.map((entry) => entry.data.index).toSet().length;
+      return _axisHitTests.entries
+          .map((entry) => entry.data.index)
+          .toSet()
+          .length;
     }
     return _hitTests.length;
   }
@@ -667,7 +675,9 @@ class LineChartPainter extends CustomPainter {
           .toSet()
           .toList()
         ..sort();
-      if (selectionIndex < 0 || selectionIndex >= categories.length) return false;
+      if (selectionIndex < 0 || selectionIndex >= categories.length) {
+        return false;
+      }
       final entry = _axisHitTests.entries.firstWhere(
         (candidate) => candidate.data.index == categories[selectionIndex],
       );
@@ -701,7 +711,12 @@ class LineChartPainter extends CustomPainter {
     final hit = _hitTests.firstAt(position);
     onHover?.call(hit == null
         ? null
-        : _LineTooltipData(label: hit.data.label, points: [hit.data], anchor: position));
+        : _LineTooltipData(
+            label: hit.data.label,
+            points: [hit.data],
+            anchor: position,
+          ),
+      );
     return hit != null;
   }
 
