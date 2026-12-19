@@ -52,8 +52,12 @@ class ChartScale {
     final safeCount = tickCount.clamp(2, 10).toInt();
     if (finite.isEmpty) {
       return ChartScale._(
-        min: 0, max: 1, factor: 1, offset: 0,
-        unit: unit, tickCount: safeCount,
+        min: 0,
+        max: 1,
+        factor: 1,
+        offset: 0,
+        unit: unit,
+        tickCount: safeCount,
       );
     }
 
@@ -67,7 +71,8 @@ class ChartScale {
       factor = 100;
       displayUnit = '%';
     } else if (unit?.trim().toLowerCase() == 's' &&
-        magnitude > 0 && magnitude < 1) {
+        magnitude > 0 &&
+        magnitude < 1) {
       factor = 1000;
       displayUnit = 'ms';
     } else if (magnitude >= 1e9) {
@@ -149,7 +154,13 @@ class ChartScale {
 
   String formatTick(double value) {
     if (!value.isFinite) return '';
-    final decimals = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
+    final decimals = step >= 1
+        ? 0
+        : step >= 0.1
+        ? 1
+        : step >= 0.01
+        ? 2
+        : 3;
     final fixed = value.toStringAsFixed(decimals);
     return fixed
         .replaceFirst(RegExp(r'\.0+$'), '')
