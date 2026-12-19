@@ -45,7 +45,10 @@ class ChartScale {
     int tickCount = 5,
     bool percent = false,
   }) {
-    final finite = values.map((v) => v.toDouble()).where((v) => v.isFinite).toList();
+    final finite = values
+        .map((v) => v.toDouble())
+        .where((v) => v.isFinite)
+        .toList();
     final safeCount = tickCount.clamp(2, 10).toInt();
     if (finite.isEmpty) {
       return ChartScale._(
@@ -80,8 +83,12 @@ class ChartScale {
 
     final scaledMin = rawMin * factor;
     final scaledMax = rawMax * factor;
-    var lo = fixedMin == null ? scaledMin : (percent ? fixedMin : fixedMin * factor);
-    var hi = fixedMax == null ? scaledMax : (percent ? fixedMax : fixedMax * factor);
+    var lo = fixedMin == null
+        ? scaledMin
+        : (percent ? fixedMin : fixedMin * factor);
+    var hi = fixedMax == null
+        ? scaledMax
+        : (percent ? fixedMax : fixedMax * factor);
 
     if (mode == ChartScaleMode.zeroBased) {
       lo = math.min(0, lo);
@@ -129,7 +136,11 @@ class ChartScale {
     if (!interval.isFinite || interval <= 0) return [min, max];
     final first = (min / interval).ceil() * interval;
     final result = <double>[];
-    for (var value = first; value <= max + interval * 1e-9 && result.length < 20; value += interval) {
+    for (
+      var value = first;
+      value <= max + interval * 1e-9 && result.length < 20;
+      value += interval
+    ) {
       result.add(value.abs() < interval * 1e-10 ? 0 : value);
     }
     if (result.isEmpty) return [min, max];
@@ -140,7 +151,9 @@ class ChartScale {
     if (!value.isFinite) return '';
     final decimals = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
     final fixed = value.toStringAsFixed(decimals);
-    return fixed.replaceFirst(RegExp(r'\.0+$'), '').replaceFirst(RegExp(r'(\.\d*?)0+$'), r'$1');
+    return fixed
+        .replaceFirst(RegExp(r'\.0+$'), '')
+        .replaceFirst(RegExp(r'(\.\d*?)0+$'), r'$1');
   }
 
   static double _niceStep(double rough) {
@@ -148,7 +161,13 @@ class ChartScale {
     final exponent = (math.log(rough) / math.ln10).floor();
     final magnitude = math.pow(10, exponent).toDouble();
     final normalized = rough / magnitude;
-    final nice = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+    final nice = normalized <= 1
+        ? 1
+        : normalized <= 2
+        ? 2
+        : normalized <= 5
+        ? 5
+        : 10;
     return nice * magnitude;
   }
 
