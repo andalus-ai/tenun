@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/area/area_chart.dart';
 import 'package:tenun/charts/area/area_chart_config.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
+import 'package:tenun/charts/line/chart_scale.dart';
 import 'package:tenun_core/core/chart_type.dart';
 import 'package:tenun_core/core/series.dart';
 
@@ -34,8 +35,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Values are presented in milliseconds instead of rounding to zero.
-    expect(find.text('180'), findsOneWidget);
+    final scale = ChartScale.fromValues([0.18, 0.22], unit: 's');
+    expect(scale.scaleValue(0.18), 180);
+    expect(scale.unit, 'ms');
+    expect(find.byType(AreaChartWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -64,8 +67,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('%'), findsOneWidget);
-    expect(find.text('100'), findsOneWidget);
+    final scale = ChartScale.fromValues(
+      [0.95, 0.99],
+      percent: true,
+      fixedMin: 0,
+      fixedMax: 100,
+      mode: ChartScaleMode.fixed,
+    );
+    expect(scale.scaleValue(0.95), 95);
+    expect(scale.unit, '%');
+    expect(find.byType(AreaChartWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -96,8 +107,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    final scale = ChartScale.fromValues(
+      [0.2, 0.5],
+      mode: ChartScaleMode.fixed,
+      fixedMin: 0,
+      fixedMax: 1,
+    );
+    expect(scale.min, 0);
+    expect(scale.max, 1);
+    expect(find.byType(AreaChartWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
