@@ -99,8 +99,12 @@ class ChartScale {
       }
     }
 
-    if (fixedMin != null && mode == ChartScaleMode.fixed) lo = fixedMin * factor;
-    if (fixedMax != null && mode == ChartScaleMode.fixed) hi = fixedMax * factor;
+    if (fixedMin != null && mode == ChartScaleMode.fixed) {
+      lo = percent ? fixedMin : fixedMin * factor;
+    }
+    if (fixedMax != null && mode == ChartScaleMode.fixed) {
+      hi = percent ? fixedMax : fixedMax * factor;
+    }
     if (!lo.isFinite || !hi.isFinite || hi <= lo) {
       final center = lo.isFinite ? lo : 0.0;
       lo = center - 1;
