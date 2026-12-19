@@ -42,6 +42,5 @@ class MonitoringChartScale {
 
   double scale(double value) => axis.scaleValue(value);
 
-  ({double min, double max}) range(Iterable<double> values) =>
-      (min: axis.min, max: axis.max);
+  ({double min, double max}) get range => (min: axis.min, max: axis.max);
 }
