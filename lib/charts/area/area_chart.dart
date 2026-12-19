@@ -892,11 +892,15 @@ undefined      final seriesColor =
     }
 
     final axis = config.yAxisConfig;
+    final scaleMode = config.maxY > 0 || axis?.min != null || axis?.max != null
+        ? ChartScaleMode.fixed
+        : ChartScaleMode.auto;
     final yScale = ChartScale.fromValues(
       computedSeries.expand((series) => series.values),
       unit: axis?.label,
+      mode: scaleMode,
       percent: axis?.scaleType == AxisScaleType.percent,
-      fixedMin: axis?.min,
+      fixedMin: axis?.min ?? (config.maxY > 0 ? 0 : null),
       fixedMax: axis?.max ?? (config.maxY > 0 ? config.maxY : null),
       tickCount: axis?.tickCount ?? _yDivisions + 1,
     );
