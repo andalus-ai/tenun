@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
+import 'package:tenun/charts/line/chart_scale.dart';
 
 void main() {
   group('legacy painter repaint signatures', () {
     test('line painter skips repaint for equivalent rebuilt config', () {
       final oldPainter = LineChartPainter(
         config: _lineConfig([1, 2, 3]),
-        maxY: 4,
+        yScale: _lineScale(4),
         startIndex: 0,
         endIndex: 2,
         progress: 1,
@@ -15,7 +16,7 @@ void main() {
       expect(
         LineChartPainter(
           config: _lineConfig([1, 2, 3]),
-          maxY: 4,
+          yScale: _lineScale(4),
           startIndex: 0,
           endIndex: 2,
           progress: 1,
@@ -26,7 +27,7 @@ void main() {
       expect(
         LineChartPainter(
           config: _lineConfig([1, 2, 4]),
-          maxY: 4,
+          yScale: _lineScale(4),
           startIndex: 0,
           endIndex: 2,
           progress: 1,
@@ -37,7 +38,7 @@ void main() {
       expect(
         LineChartPainter(
           config: _lineConfig([1, 2, 3]),
-          maxY: 4,
+          yScale: _lineScale(4),
           startIndex: 0,
           endIndex: 2,
           progress: 0.5,
@@ -139,3 +140,10 @@ BarChartConfig _multiBarConfig(List<List<num>> data) {
     series: [Series(type: ChartType.bar, name: 'Bars', data: data)],
   );
 }
+
+ChartScale _lineScale(double max) => ChartScale.fromValues(
+  [0, max],
+  mode: ChartScaleMode.fixed,
+  fixedMin: 0,
+  fixedMax: max,
+);
