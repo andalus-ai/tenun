@@ -135,6 +135,54 @@ void main() {
     },
   );
 
+  testWidgets('keeps overlays aligned after sorting timestamps', (
+    tester,
+  ) async {
+    final unsorted = MonitoringMetric(
+      id: 'latency',
+      name: 'Latency',
+      value: 30,
+      unit: 'ms',
+      updatedAt: base,
+      samples: [
+        MetricSample(
+          timestamp: base.add(const Duration(minutes: 2)),
+          value: 30,
+        ),
+        MetricSample(timestamp: base, value: 10),
+        MetricSample(
+          timestamp: base.add(const Duration(minutes: 1)),
+          value: 20,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: unsorted,
+            overlays: [
+              MonitoringSeriesOverlay(
+                name: 'P95',
+                values: [300, 100, 200],
+              ),
+            ],
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(
+      find.byType(SimpleLineChart),
+    );
+    expect(
+      chart.series[1].points.map((point) => point.value),
+      [100, 200, 300],
+    );
+  });
+
   test('rejects non-finite overlay values', () {
     expect(
       () => MonitoringSeriesOverlay(
