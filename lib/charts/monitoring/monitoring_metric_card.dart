@@ -71,11 +71,14 @@ class MonitoringMetricCard extends StatelessWidget {
     final theme = Theme.of(context);
     final statusColor = _statusColor(theme.colorScheme, metric.status);
     final statusLabel = _statusLabel(metric.status);
+    final semanticsLabel = [
+      '${metric.name}, $_formattedValue, status $statusLabel.',
+      _trendLabel(),
+    ].join(' ');
 
     return Semantics(
       container: true,
-      label: '${metric.name}, $_formattedValue, status $statusLabel. '
-          '${_trendLabel()}',
+      label: semanticsLabel,
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
