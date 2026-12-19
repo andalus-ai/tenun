@@ -44,7 +44,9 @@ void main() {
     expect(range.min, greaterThan(0));
   });
 
-  testWidgets('renders historical chart with scaled unit and existing line renderer', (tester) async {
+  testWidgets(
+    'renders historical chart with scaled unit and existing line renderer',
+    (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: MonitoringTimeSeriesChart(
         metric: metric(
@@ -63,7 +65,9 @@ void main() {
     expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
-  testWidgets('renders empty state when no history is supplied', (tester) async {
+  testWidgets(
+    'renders empty state when no history is supplied',
+    (tester) async {
     final empty = MonitoringMetric(
       id: 'empty', name: 'Empty metric', value: 0,
       updatedAt: base, samples: const [],
@@ -75,7 +79,9 @@ void main() {
     expect(find.byType(SimpleLineChart), findsNothing);
   });
 
-  testWidgets('accepts explicit percentile overlays and moving average', (tester) async {
+  testWidgets(
+    'accepts explicit percentile overlays and moving average',
+    (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: MonitoringTimeSeriesChart(
         metric: metric(values: [10, 20, 15], unit: 'ms'),
