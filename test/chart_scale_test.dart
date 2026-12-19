@@ -60,6 +60,20 @@ void main() {
       expect(scale.unit, 'k');
     });
 
+    test('ignores non-finite samples without materializing a filtered list', () {
+      final scale = ChartScale.fromValues([
+        double.nan,
+        0.18,
+        double.infinity,
+        0.21,
+      ], unit: 's');
+
+      expect(scale.scaleValue(0.18), 180);
+      expect(scale.scaleValue(0.21), 210);
+      expect(scale.min, lessThan(180));
+      expect(scale.max, greaterThan(210));
+    });
+
     test('handles empty and constant series safely', () {
       final empty = ChartScale.fromValues([]);
       final constant = ChartScale.fromValues([0.18, 0.18], unit: 's');
