@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:tenun_core/core/chart_animation_system.dart';
+import 'package:tenun_core/core/chart_axis_config.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
@@ -553,10 +554,7 @@ class LineChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final bounds = Rect.fromLTRB(50, 0, size.width - 10, size.height - 20);
     final horizontalLines = config.grid?.showHorizontalLines ?? true
-        ? List<double>.generate(
-            6,
-            (index) => (index / 5) * (size.height - 40),
-          )
+        ? yScale.ticks.map(viewport.dataYToCanvasY).toList(growable: false)
         : const <double>[];
     final verticalLines = config.grid?.showVerticalLines ?? false
         ? List<double>.generate(
