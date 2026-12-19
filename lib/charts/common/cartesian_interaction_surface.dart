@@ -103,7 +103,8 @@ class _CartesianInteractionSurfaceState
     return Semantics(
       container: true,
       label: widget.semanticsLabel,
-      hint: 'Tap a data point or use the arrow keys to explore values. '
+      hint:
+          'Tap a data point or use the arrow keys to explore values. '
           'Press Enter or Space to select, and Escape to dismiss.',
       focusable: true,
       child: Focus(
