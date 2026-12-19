@@ -657,6 +657,10 @@ class _AreaChartPainter extends CustomPainter {
   void _drawSeries(Canvas canvas, Rect rect, _AreaSeriesData series) {
     if (series.points.isEmpty) return;
 
+    final zeroT = ((0 - data.yScale.min) /
+            (data.yScale.max - data.yScale.min))
+        .clamp(0.0, 1.0);
+    final baselineY = rect.bottom - zeroT * rect.height;
     var linePath = series.linePath;
     var areaPath = series.areaPath;
     if (linePath == null || areaPath == null) {
@@ -692,10 +696,6 @@ class _AreaChartPainter extends CustomPainter {
         ..areaPath = areaPath;
     }
 
-    final zeroT = ((0 - data.yScale.min) /
-            (data.yScale.max - data.yScale.min))
-        .clamp(0.0, 1.0);
-    final baselineY = rect.bottom - zeroT * rect.height;
     final resolvedAreaColor = _resolveAreaColor(series.color);
     final areaPaint = Paint()..style = PaintingStyle.fill;
 
