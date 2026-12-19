@@ -70,6 +70,23 @@ void main() {
     expect(find.text('Warning'), findsOneWidget);
   });
 
+  testWidgets('exposes value, status and trend in semantics', (tester) async {
+    final metric = MonitoringMetric(
+      id: 'api.latency',
+      name: 'API latency',
+      value: 12.5,
+      previousValue: 10,
+      unit: 'ms',
+      updatedAt: updatedAt,
+    );
+
+    await tester.pumpWidget(harness(metric));
+
+    final semantics = tester.getSemantics(find.byType(MonitoringMetricCard));
+    expect(semantics.label, contains('API latency, 12.5 ms, status Unknown.'));
+    expect(semantics.label, contains('Increasing 25.0% vs previous'));
+  });
+
   testWidgets('uses neutral trend styling for domain-dependent direction', (
     tester,
   ) async {
