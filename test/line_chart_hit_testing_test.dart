@@ -2,6 +2,7 @@ import 'dart:ui' show PictureRecorder;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tenun/charts/line/chart_scale.dart';
 import 'package:tenun/charts/line/line_chart.dart';
 import 'package:tenun/charts/line/line_config.dart';
 import 'package:tenun_core/core/chart_type.dart';
@@ -30,7 +31,7 @@ void main() {
             ),
           ],
         ),
-        maxY: 100,
+        yScale: _lineScale(100),
         startIndex: 0,
         endIndex: 2,
         progress: 1,
@@ -157,3 +158,10 @@ void _paint(LineChartPainter painter) {
   painter.paint(Canvas(recorder), const Size(300, 200));
   recorder.endRecording().dispose();
 }
+
+ChartScale _lineScale(double max) => ChartScale.fromValues(
+  [0, max],
+  mode: ChartScaleMode.fixed,
+  fixedMin: 0,
+  fixedMax: max,
+);
