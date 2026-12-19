@@ -63,8 +63,15 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final samples = [...metric.samples]
-      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    final orderedSamples = [
+      for (var index = 0; index < metric.samples.length; index++)
+        (index: index, sample: metric.samples[index]),
+    ]..sort(
+        (a, b) => a.sample.timestamp.compareTo(b.sample.timestamp),
+      );
+    final samples = orderedSamples
+        .map((entry) => entry.sample)
+        .toList(growable: false);
 
     if (samples.isEmpty) {
       return SizedBox(
@@ -123,7 +130,9 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             for (var index = 0; index < samples.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(overlay.values[index]),
+                value: scale.scale(
+                overlay.values[orderedSamples[index].index],
+              ),
               ),
           ],
           color: overlay.color,
