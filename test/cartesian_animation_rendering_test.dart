@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/bar/bar_chart.dart';
 import 'package:tenun/charts/bar/bar_config.dart';
+import 'package:tenun/charts/line/chart_scale.dart';
 import 'package:tenun/charts/line/line_chart.dart';
 import 'package:tenun/charts/line/line_config.dart';
 import 'package:tenun_core/core/chart_animation_system.dart';
@@ -44,7 +45,7 @@ void main() {
     );
     final painter = _CountingLinePainter(
       config: LineChartConfig(series: const []),
-      maxY: 100,
+      yScale: _lineScale(100),
       startIndex: 0,
       endIndex: 0,
       progress: 0,
@@ -175,7 +176,7 @@ void main() {
 class _CountingBarPainter extends BarChartPainter {
   _CountingBarPainter({
     required super.config,
-    required super.maxY,
+    required super.yScale,
     required super.startIndex,
     required super.endIndex,
     required super.progress,
@@ -209,3 +210,10 @@ class _CountingLinePainter extends LineChartPainter {
     super.paint(canvas, size);
   }
 }
+
+ChartScale _lineScale(double max) => ChartScale.fromValues(
+  [0, max],
+  mode: ChartScaleMode.fixed,
+  fixedMin: 0,
+  fixedMax: max,
+);
