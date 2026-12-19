@@ -38,7 +38,9 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('Line painter repaints from animation listenable', (tester) async {
+  testWidgets('Line painter repaints from animation listenable', (
+    tester,
+  ) async {
     final controller = AnimationController(
       vsync: tester,
       duration: const Duration(milliseconds: 300),
