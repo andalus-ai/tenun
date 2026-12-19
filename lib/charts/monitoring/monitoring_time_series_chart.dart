@@ -311,3 +311,5 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         '${time.minute.toString().padLeft(2, '0')}';
   }
 }
+
+// Temporary formatter probe.
