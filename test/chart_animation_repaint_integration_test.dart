@@ -222,6 +222,7 @@ void main() {
     expect(linePainter().repaintAnimation!.value, lineProgress);
 
     visibility.value = true;
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(barPainter().repaintAnimation!.value, greaterThan(barProgress));
     expect(linePainter().repaintAnimation!.value, greaterThan(lineProgress));
