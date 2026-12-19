@@ -47,13 +47,20 @@ void main() {
   testWidgets('renders historical chart with scaled unit and existing line renderer', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: MonitoringTimeSeriesChart(
-        metric: metric(values: [0.18, 0.22, 0.19], unit: 's'),
+        metric: metric(
+          values: [0.18, 0.22, 0.19],
+          unit: 's',
+          thresholds: MetricThresholds(warningHigh: 0.2, criticalHigh: 0.3),
+        ),
         showTooltip: false,
       )),
     ));
     expect(find.text('API latency'), findsOneWidget);
     expect(find.text('ms'), findsOneWidget);
     expect(find.byType(SimpleLineChart), findsOneWidget);
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.referenceLines.length, 2);
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
   testWidgets('renders empty state when no history is supplied', (tester) async {
