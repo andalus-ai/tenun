@@ -290,6 +290,8 @@ void main() {
       ),
     );
     visibility.value = true;
+    // The first frame establishes the resumed ticker's start timestamp.
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
     visibility.dispose();
