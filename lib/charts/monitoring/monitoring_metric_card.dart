@@ -143,10 +143,11 @@ class MonitoringMetricCard extends StatelessWidget {
               _formattedValue,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: (compact
-                      ? theme.textTheme.headlineSmall
-                      : theme.textTheme.headlineMedium)
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style:
+                  (compact
+                          ? theme.textTheme.headlineSmall
+                          : theme.textTheme.headlineMedium)
+                      ?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (!compact && showDescription && metric.description != null) ...[
               const SizedBox(height: 4),
@@ -186,5 +187,3 @@ class MonitoringMetricCard extends StatelessWidget {
     );
   }
 }
-
-// Temporary formatter probe.
