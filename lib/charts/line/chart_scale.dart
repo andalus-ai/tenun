@@ -80,8 +80,8 @@ class ChartScale {
 
     final scaledMin = rawMin * factor;
     final scaledMax = rawMax * factor;
-    var lo = fixedMin == null ? scaledMin : fixedMin * factor;
-    var hi = fixedMax == null ? scaledMax : fixedMax * factor;
+    var lo = fixedMin == null ? scaledMin : (percent ? fixedMin : fixedMin * factor);
+    var hi = fixedMax == null ? scaledMax : (percent ? fixedMax : fixedMax * factor);
 
     if (mode == ChartScaleMode.zeroBased) {
       lo = math.min(0, lo);
@@ -134,7 +134,6 @@ class ChartScale {
 
   String formatTick(double value) {
     if (!value.isFinite) return '';
-    final abs = value.abs();
     final decimals = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
     final fixed = value.toStringAsFixed(decimals);
     return fixed.replaceFirst(RegExp(r'\.0+$'), '').replaceFirst(RegExp(r'(\.\d*?)0+$'), r'$1');
