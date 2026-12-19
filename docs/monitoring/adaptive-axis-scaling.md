@@ -1,6 +1,6 @@
 # Adaptive numeric chart scaling
 
-The line chart uses `ChartScale` to compute a readable Y domain and ticks from
+Line and Area charts use `ChartScale` to compute a readable Y domain and ticks from
 the visible raw data. Scaling is a presentation transform: source values,
 tooltips, hit-test payloads, and application callbacks remain in original units.
 
@@ -17,6 +17,8 @@ tooltips, hit-test payloads, and application callbacks remain in original units.
 - Large values are compacted to k, M, and B display units.
 - Negative and constant-valued series are supported.
 - Tick positions, grid lines, and labels share the same computed tick set.
+- Area fills use the zero-value baseline when zero is inside the domain; otherwise
+  the fill closes at the nearest visible boundary.
 
 ## Example
 
@@ -27,8 +29,9 @@ LineChartConfig(
 )
 ```
 
-A sample value of 0.18 is plotted as 180 and the axis caption is `ms`.
-The tooltip still reports 0.18 in the original data unit.
+A sample value of 0.18 is plotted as 180 and the axis unit resolves to `ms`.
+The tooltip still reports 0.18 in the original data unit. Area charts use the
+same scale for their line, fill geometry, grid, and labels.
 
 For fractions, configure `ChartAxisConfig.percent()`; a raw value of 0.75 is
 plotted and labeled as 75%.
