@@ -7,6 +7,7 @@ import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
+import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/tooltip.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -174,12 +175,12 @@ class _LineChartWidgetState extends State<LineChartWidget>
         .visibleIndexRange(totalLength);
     final startIndex = visibleRange.start;
     final endIndex = visibleRange.end;
-    final visibleValues = <double>[
-      for (final series in config.series)
-        if (series.data != null)
-          for (var i = startIndex; i <= endIndex && i < series.data!.length; i++)
-            ChartDataValueReader.yValue(series.data![i]),
-    ];
+    final processed = ChartDataProcessor.process(
+      config.series,
+      startIndex: startIndex,
+      endIndex: endIndex,
+      renderThreshold: 300,
+    );
     final axisConfig = config.yAxisConfig;
     final scaleMode = config.maxY > 0 ||
             axisConfig?.min != null ||
@@ -187,7 +188,7 @@ class _LineChartWidgetState extends State<LineChartWidget>
         ? ChartScaleMode.fixed
         : ChartScaleMode.auto;
     final yScale = ChartScale.fromValues(
-      visibleValues,
+      [processed.stats.globalMin, processed.stats.globalMax],
       unit: axisConfig?.label,
       mode: scaleMode,
       fixedMin: axisConfig?.min ?? (config.maxY > 0 ? 0 : null),
