@@ -19,6 +19,7 @@ const int _yDivisions = 5;
 class AreaChartWidget extends StatefulWidget {
   final AreaChartConfig config;
   final ChartAnimationPreset animationPreset;
+
   /// Optional host-provided visibility signal for pausing offscreen animation.
   /// Static/reduced-motion charts do not subscribe to this listenable.
   final ValueListenable<bool>? visibilityListenable;
@@ -599,9 +600,9 @@ class _AreaChartPainter extends CustomPainter {
 
     if (config.grid?.showHorizontalLines ?? true) {
       for (final tick in data.yScale.ticks) {
-        final t = ((tick - data.yScale.min) /
-                (data.yScale.max - data.yScale.min))
-            .clamp(0.0, 1.0);
+        final t =
+            ((tick - data.yScale.min) / (data.yScale.max - data.yScale.min))
+                .clamp(0.0, 1.0);
         final y = rect.bottom - (t * rect.height);
         canvas.drawLine(
           Offset(rect.left, y),
@@ -657,8 +658,7 @@ class _AreaChartPainter extends CustomPainter {
   void _drawSeries(Canvas canvas, Rect rect, _AreaSeriesData series) {
     if (series.points.isEmpty) return;
 
-    final zeroT = ((0 - data.yScale.min) /
-            (data.yScale.max - data.yScale.min))
+    final zeroT = ((0 - data.yScale.min) / (data.yScale.max - data.yScale.min))
         .clamp(0.0, 1.0);
     final baselineY = rect.bottom - zeroT * rect.height;
     var linePath = series.linePath;
@@ -776,18 +776,16 @@ class _AreaChartPainter extends CustomPainter {
     );
 
     for (final value in data.yScale.ticks) {
-      final t = ((value - data.yScale.min) /
-              (data.yScale.max - data.yScale.min))
-          .clamp(0.0, 1.0);
+      final t =
+          ((value - data.yScale.min) / (data.yScale.max - data.yScale.min))
+              .clamp(0.0, 1.0);
       final y = rect.bottom - (t * rect.height);
 
-      final label = config.yAxisConfig?.tickFormatter?.call(value) ??
+      final label =
+          config.yAxisConfig?.tickFormatter?.call(value) ??
           data.yScale.formatTick(value);
       final painter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: textStyle,
-        ),
+        text: TextSpan(text: label, style: textStyle),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 40);
 
@@ -870,7 +868,6 @@ class _AreaChartData {
     }
 
     final List<_AreaSeriesData> computedSeries = [];
-
 
     for (int i = 0; i < config.series.length; i++) {
       final series = config.series[i];
@@ -1015,8 +1012,7 @@ extension on _AreaSeriesData {
           ? rect.left
           : rect.left + (i / (total - 1)) * rect.width;
       final scaledValue = yScale.scaleValue(values[i]);
-      final normalized = (scaledValue - yScale.min) /
-          (yScale.max - yScale.min);
+      final normalized = (scaledValue - yScale.min) / (yScale.max - yScale.min);
       final y = rect.bottom - (normalized * rect.height * progress);
       points.add(Offset(x, y));
     }
