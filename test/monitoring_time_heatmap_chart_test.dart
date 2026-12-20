@@ -149,11 +149,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: MonitoringTimeHeatmapChart(
-            metric: metric([]),
-          ),
-        ),
+        home: Scaffold(body: MonitoringTimeHeatmapChart(metric: metric([]))),
       ),
     );
 
