@@ -373,43 +373,50 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final size = Size(constraints.maxWidth, constraints.maxHeight);
-                final chart = TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: 1),
-                  duration: widget.animationDuration,
-                  curve: widget.animationCurve,
-                  builder: (context, progress, child) {
-                    return CustomPaint(
-                      painter: _SimpleTrendChartPainter(
-                        series: widget.series,
-                        minValue: widget.minValue,
-                        maxValue: widget.maxValue,
-                        padding: widget.padding,
-                        palette: widget.palette,
-                        fillColor: widget.fillColor,
-                        gridColor: widget.gridColor,
-                        axisColor: widget.axisColor,
-                        labelStyle: widget.labelStyle,
-                        valueStyle: widget.valueStyle,
-                        includeZero: widget.includeZero,
-                        showGrid: widget.showGrid,
-                        showDots: widget.showDots,
-                        showValues: widget.showValues,
-                        showArea: widget.showArea,
-                        referenceLines: widget.referenceLines,
-                        referenceBands: widget.referenceBands,
-                        smooth: widget.smooth,
-                        strokeWidth: widget.strokeWidth,
-                        dotRadius: widget.dotRadius,
-                        fillOpacity: widget.fillOpacity,
-                        useGradient: widget.useGradient,
-                        gridLineCount: widget.gridLineCount,
-                        valueFormatter: widget.valueFormatter,
-                        activeIndex: _activeIndex,
-                        progress: progress,
-                      ),
-                    );
-                  },
-                );
+                Widget buildChart(double progress) {
+                  return CustomPaint(
+                    painter: _SimpleTrendChartPainter(
+                      series: widget.series,
+                      minValue: widget.minValue,
+                      maxValue: widget.maxValue,
+                      padding: widget.padding,
+                      palette: widget.palette,
+                      fillColor: widget.fillColor,
+                      gridColor: widget.gridColor,
+                      axisColor: widget.axisColor,
+                      labelStyle: widget.labelStyle,
+                      valueStyle: widget.valueStyle,
+                      includeZero: widget.includeZero,
+                      showGrid: widget.showGrid,
+                      showDots: widget.showDots,
+                      showValues: widget.showValues,
+                      showArea: widget.showArea,
+                      referenceLines: widget.referenceLines,
+                      referenceBands: widget.referenceBands,
+                      smooth: widget.smooth,
+                      strokeWidth: widget.strokeWidth,
+                      dotRadius: widget.dotRadius,
+                      fillOpacity: widget.fillOpacity,
+                      useGradient: widget.useGradient,
+                      gridLineCount: widget.gridLineCount,
+                      valueFormatter: widget.valueFormatter,
+                      activeIndex: _activeIndex,
+                      progress: progress,
+                    ),
+                  );
+                }
+
+                // A zero duration is a true static path: no animation widget
+                // or ticker is allocated for Lite/monitoring dashboards.
+                final chart = widget.animationDuration == Duration.zero
+                    ? buildChart(1)
+                    : TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: 1),
+                        duration: widget.animationDuration,
+                        curve: widget.animationCurve,
+                        builder: (context, progress, child) =>
+                            buildChart(progress),
+                      );
 
                 if (!interactionEnabled) return chart;
 

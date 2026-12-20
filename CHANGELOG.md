@@ -1,6 +1,9 @@
 ## Unreleased
 
 - Add a static monitoring KPI card backed by tenun_core monitoring contracts.
+- Add a Lite monitoring time-series adapter with threshold, min/max, moving-average, and supplied percentile overlays.
+- Add shared unit-aware axis scaling for latency, percentages, and large values.
+- Add controlled monitoring time-range presets, bounded min/max history downsampling, and previous-period comparison.
 - Export monitoring adapters through focused and root entrypoints.
 
 ## 0.1.1
@@ -15,4 +18,4 @@
 
 ## 0.1.3
 
-- Change to FontWeight again
+- Change FontWeight again
