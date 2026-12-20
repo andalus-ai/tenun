@@ -46,10 +46,15 @@ class GridPainter extends CustomPainter {
     }
 
     // Draw horizontal grid lines (for y-axis)
-    final visibleTicks = yScale.ticks.where((tick) =>
-        tick >= displayMinY - 1e-9 && tick <= displayMaxY + 1e-9);
+    final visibleScale = ChartScale.fromValues(
+      [displayMinY, displayMaxY],
+      mode: ChartScaleMode.fixed,
+      fixedMin: displayMinY,
+      fixedMax: displayMaxY,
+      tickCount: yScale.tickCount,
+    );
 
-    for (final tick in visibleTicks) {
+    for (final tick in visibleScale.ticks) {
       final pixelY = size.height - (tick - displayMinY) / ySpan * size.height;
       canvas.drawLine(Offset(0, pixelY), Offset(size.width, pixelY), gridPaint);
     }
