@@ -92,7 +92,9 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
           range: timeRange,
           maxPoints: maxPoints,
         ).points;
-    final samples = history.map((point) => point.sample).toList(growable: false);
+    final samples = history
+        .map((point) => point.sample)
+        .toList(growable: false);
 
     if (samples.isEmpty) {
       return SizedBox(
@@ -113,7 +115,8 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     for (final overlay in overlays) {
       if (overlay.values.length != metric.samples.length) {
         throw ArgumentError(
-          'Overlay "${overlay.name}" must contain one value per original metric sample.',
+          'Overlay "${overlay.name}" must contain one value per '
+          'original metric sample.',
         );
       }
     }
