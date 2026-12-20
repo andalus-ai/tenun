@@ -345,7 +345,7 @@ void main() {
 
     final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
     expect(chart.series.last.name, 'Previous period');
-    expect(chart.series.last.points.map((point) => point.value), [0, 50, 100]);
+    expect(chart.series.last.points.map((point) => point.value), [0, 10, 20]);
   });
 
   testWidgets('time-range selector emits controlled preset changes', (tester) async {
@@ -363,6 +363,33 @@ void main() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, '24h'));
     expect(selected, MonitoringTimeRangePreset.last24Hours);
+  });
+
+
+  testWidgets('keeps supplied overlays aligned after range filtering', (tester) async {
+    final rangedMetric = metric(values: [10, 20, 30, 40]);
+    final range = MonitoringTimeRange(
+      start: base.add(const Duration(minutes: 1)),
+      end: base.add(const Duration(minutes: 2)),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: rangedMetric,
+            timeRange: range,
+            overlays: [
+              MonitoringSeriesOverlay(name: 'P95', values: [100, 200, 300, 400]),
+            ],
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series[1].points.map((point) => point.value), [200, 300]);
   });
 
 }
