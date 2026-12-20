@@ -203,6 +203,6 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Use MonitoringHistoryReducer for deterministic bounded min/max envelope downsampling. Preserve first/last points and local extrema; do not average away spikes.
 - Preserve source indices when reducing data so supplied percentile overlays remain aligned with the original sample snapshot.
 - Previous-period comparison must be explicitly supplied by the host, filtered to the immediately preceding equal-duration window, and aligned by elapsed-time interpolation.
-- Keep all history preparation synchronous, bounded by maxPoints, immutable, and free of timers, streams, background work, or hidden caches.
+- Keep history preparation synchronous and immutable. `maxPoints` bounds rendered output, not source-sample traversal. Hosts may retain `MonitoringHistorySnapshot` only for the exact same metric object, range, and point budget; create a new snapshot when any input changes. Do not add hidden caches, timers, streams, or background work.
 - Add tests for range boundaries, downsampling bounds/extrema, overlay index alignment, comparison interpolation, and empty windows.
 - See docs/monitoring/visualization-adapters.md.
