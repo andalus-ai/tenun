@@ -3,12 +3,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../line/chart_scale.dart';
 import 'scatter_config.dart';
 
 class GridPainter extends CustomPainter {
   final ScatterChartConfig config;
+  final ChartScale yScale;
 
-  GridPainter({required this.config});
+  GridPainter({required this.config, required this.yScale});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -23,7 +25,9 @@ class GridPainter extends CustomPainter {
       ..strokeWidth = 1.0;
 
     final xSpan = config.maxX - config.minX;
-    final ySpan = config.maxY - config.minY;
+    final displayMinY = yScale.scaleValue(config.minY);
+    final displayMaxY = yScale.scaleValue(config.maxY);
+    final ySpan = displayMaxY - displayMinY;
     if (!xSpan.isFinite || xSpan <= 0 || !ySpan.isFinite || ySpan <= 0) {
       _drawAxes(canvas, size, axisPaint);
       return;
@@ -42,10 +46,11 @@ class GridPainter extends CustomPainter {
     }
 
     // Draw horizontal grid lines (for y-axis)
-    final yInterval = _calculateAxisInterval(ySpan, 5);
+    final visibleTicks = yScale.ticks.where((tick) =>
+        tick >= displayMinY - 1e-9 && tick <= displayMaxY + 1e-9);
 
-    for (double y = config.minY; y <= config.maxY; y += yInterval) {
-      final pixelY = size.height - (y - config.minY) / ySpan * size.height;
+    for (final tick in visibleTicks) {
+      final pixelY = size.height - (tick - displayMinY) / ySpan * size.height;
       canvas.drawLine(Offset(0, pixelY), Offset(size.width, pixelY), gridPaint);
     }
 
@@ -89,6 +94,9 @@ class GridPainter extends CustomPainter {
         oldDelegate.config.maxX != config.maxX ||
         oldDelegate.config.minY != config.minY ||
         oldDelegate.config.maxY != config.maxY ||
-        oldDelegate.config.grid != config.grid;
+        oldDelegate.config.grid != config.grid ||
+        oldDelegate.yScale.min != yScale.min ||
+        oldDelegate.yScale.max != yScale.max ||
+        oldDelegate.yScale.factor != yScale.factor;
   }
 }
