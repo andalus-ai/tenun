@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
-import '../line/chart_scale.dart';
+import '../common/chart_scale.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/series.dart';
 import 'package:tenun_core/core/utils/helper.dart';
