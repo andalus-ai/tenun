@@ -123,7 +123,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
                       // Scatter plot
                       GestureDetector(
                         onTapUp: (details) {
-                          _handleTapUp(details, constraints, viewportConfig);
+                          _handleTapUp(details, constraints, viewportConfig, yScale);
                         },
                         onPanUpdate: (details) {
                           _handlePanUpdate(details, constraints);
@@ -377,6 +377,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
     TapUpDetails details,
     BoxConstraints constraints,
     ScatterChartConfig viewportConfig,
+    ChartScale yScale,
   ) {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final offset = renderBox.globalToLocal(details.globalPosition);
@@ -476,8 +477,8 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
     double y,
     double height,
     ScatterChartConfig viewportConfig,
+    ChartScale scale,
   ) {
-    final scale = _fullYScale;
     final min = scale.scaleValue(viewportConfig.minY);
     final max = scale.scaleValue(viewportConfig.maxY);
     final value = scale.scaleValue(y);
