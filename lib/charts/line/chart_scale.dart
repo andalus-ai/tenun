@@ -186,4 +186,3 @@ class ChartScale {
       unit == null || unit.isEmpty ? suffix : '$unit·$suffix';
 }
 
-// Temporary formatter probe.
