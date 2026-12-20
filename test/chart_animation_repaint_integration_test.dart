@@ -46,7 +46,8 @@ void main() {
         ),
       ),
     );
-    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
         .whereType<BarChartPainter>()
         .first;
@@ -72,7 +73,8 @@ void main() {
         ),
       ),
     );
-    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
         .whereType<LineChartPainter>()
         .first;
@@ -296,5 +298,4 @@ void main() {
     expect(tester.takeException(), isNull);
     visibility.dispose();
   });
-
 }
