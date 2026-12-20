@@ -39,7 +39,7 @@ class MonitoringTimeRange {
   MonitoringTimeRange({required DateTime start, required DateTime end})
     : start = start.toUtc(),
       end = end.toUtc() {
-    if (!end.isAfter(start)) {
+    if (!this.end.isAfter(this.start)) {
       throw ArgumentError('Monitoring time range end must be after start.');
     }
   }
@@ -80,9 +80,60 @@ class MonitoringHistoryPoint {
   });
 }
 
+/// Prepared immutable history tied to one exact metric snapshot and view range.
+///
+/// Hosts may retain this object while the metric snapshot, range, and point
+/// budget remain unchanged, avoiding repeated reduction during unrelated UI
+/// rebuilds. It never owns or updates the source metric.
+class MonitoringHistorySnapshot {
+  final MonitoringMetric metric;
+  final MonitoringTimeRange? range;
+  final int maxPoints;
+  final List<MonitoringHistoryPoint> points;
+
+  MonitoringHistorySnapshot._({
+    required this.metric,
+    required this.range,
+    required this.maxPoints,
+    required List<MonitoringHistoryPoint> points,
+  }) : points = List<MonitoringHistoryPoint>.unmodifiable(points);
+
+  bool matches({
+    required MonitoringMetric metric,
+    required MonitoringTimeRange? range,
+    required int maxPoints,
+  }) {
+    final sameRange = this.range == null
+        ? range == null
+        : range != null &&
+            this.range!.start == range.start &&
+            this.range!.end == range.end;
+    return identical(this.metric, metric) &&
+        sameRange &&
+        this.maxPoints == maxPoints;
+  }
+}
+
 /// Deterministic, bounded preparation of immutable metric history snapshots.
 class MonitoringHistoryReducer {
   const MonitoringHistoryReducer._();
+
+  static MonitoringHistorySnapshot prepare({
+    required MonitoringMetric metric,
+    MonitoringTimeRange? range,
+    int maxPoints = 240,
+  }) {
+    return MonitoringHistorySnapshot._(
+      metric: metric,
+      range: range,
+      maxPoints: maxPoints,
+      points: selectAndDownsample(
+        samples: metric.samples,
+        range: range,
+        maxPoints: maxPoints,
+      ),
+    );
+  }
 
   static List<MonitoringHistoryPoint> selectAndDownsample({
     required List<MetricSample> samples,
@@ -166,9 +217,8 @@ class MonitoringHistoryReducer {
     }
 
     result.add(points.last);
-    return result.length <= maxPoints
-        ? result
-        : result.take(maxPoints - 1).toList()..add(points.last);
+    if (result.length <= maxPoints) return result;
+    return [...result.take(maxPoints - 1), points.last];
   }
 }
 
