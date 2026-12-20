@@ -1,0 +1,42 @@
+name: Temporary monitoring format fix
+
+on:
+  push:
+    branches:
+      - feat/monitoring-time-heatmap-m6-v2
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/monitoring-time-heatmap-m6-v2
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Format changed monitoring files
+        run: |
+          dart format \
+            lib/charts/monitoring/monitoring_distribution_chart.dart \
+            lib/charts/monitoring/monitoring_history.dart \
+            lib/charts/monitoring/monitoring_time_heatmap_chart.dart \
+            lib/charts/monitoring/monitoring_time_series_chart.dart \
+            test/monitoring_distribution_chart_test.dart \
+            test/monitoring_time_heatmap_chart_test.dart \
+            test/monitoring_time_series_chart_test.dart \
+            test/scatter_chart_adaptive_scale_test.dart
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/charts/monitoring test
+          if git diff --cached --quiet; then
+            echo "No formatting changes."
+          else
+            git commit -m "style(monitoring): apply Dart formatter"
+            git push
+          fi
