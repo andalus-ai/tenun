@@ -28,6 +28,16 @@
 - Previous-period comparison maps current sample positions to the equivalent elapsed-time positions in the immediately preceding window and linearly interpolates between previous observations. It is shown only when a range and previous-period samples are supplied.
 - Existing caller-supplied overlays retain their original sample-index alignment through filtering and downsampling.
 
+## M5: value distribution histogram
+
+`MonitoringDistributionChart` adapts the metric's immutable sample snapshot to the existing lightweight `SimpleBarChart` renderer. It bins finite observations in linear time without sorting or retaining a second copy of the host snapshot.
+
+- The default is 20 bins, bounded to 1–100; the chart uses `Duration.zero` so it stays on the ticker-free static path.
+- The selected `MonitoringTimeRange` is applied inclusively before binning.
+- Values are normalized through the shared `ChartScale` adapter, so seconds display as milliseconds and fractional percentages display as percentages.
+- Constant-valued datasets receive a small padded domain; the maximum observation is included in the final bucket.
+- The host still owns collection, aggregation policy, retention, and refresh cadence. Tenun does not estimate a distribution from downsampled line-chart points.
+
 ## Ownership boundary
 
 The host application owns collection, polling, streaming, retention, alert delivery, aggregation, server-side percentile computation, and refresh cadence. Tenun performs deterministic presentation preparation on immutable snapshots. Static rendering remains the default; no background task, timer, stream subscription, or cache is created by these adapters.
