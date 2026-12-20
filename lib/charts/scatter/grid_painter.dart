@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../line/chart_scale.dart';
+import '../common/chart_scale.dart';
 import 'scatter_config.dart';
 
 class GridPainter extends CustomPainter {
