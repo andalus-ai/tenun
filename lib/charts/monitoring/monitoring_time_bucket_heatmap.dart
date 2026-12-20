@@ -110,7 +110,8 @@ class MonitoringHeatmapData {
         DateTime.utc(timestamp.year, timestamp.month, timestamp.day),
       ).inMicroseconds;
       final column = (elapsedMicros * bucketsPerDay ~/ dayMicros)
-          .clamp(0, bucketsPerDay - 1);
+          .clamp(0, bucketsPerDay - 1)
+          .toInt();
       final index = dayIndex * bucketsPerDay + column;
       final value = isCount ? 1.0 : scale!.scale(sample.value);
 
