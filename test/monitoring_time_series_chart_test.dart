@@ -434,4 +434,38 @@ void main() {
     );
   });
 
+
+  testWidgets('keeps percentile overlays aligned after downsampling', (tester) async {
+    final source = metric(
+      values: [for (var index = 0; index < 100; index++) index.toDouble()],
+      unit: 'ms',
+    );
+    final overlay = MonitoringSeriesOverlay(
+      name: 'P95',
+      values: [for (var index = 0; index < 100; index++) index * 10.0],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: source,
+            overlays: [overlay],
+            maxPoints: 20,
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.first.points.length, lessThanOrEqualTo(20));
+    for (var index = 0; index < chart.series.first.points.length; index++) {
+      expect(
+        chart.series[1].points[index].value,
+        closeTo(chart.series.first.points[index].value * 10, 1e-8),
+      );
+    }
+  });
+
 }
