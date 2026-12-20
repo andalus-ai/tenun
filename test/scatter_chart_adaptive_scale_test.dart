@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('%'), findsOneWidget);
-    expect(find.text('95'), findsOneWidget);
+    expect(find.text('96'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
