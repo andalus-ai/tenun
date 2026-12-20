@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
+
 - Add a static monitoring KPI card backed by tenun_core monitoring contracts.
 - Add a Lite monitoring time-series adapter with threshold, min/max, moving-average, and supplied percentile overlays.
 - Add shared unit-aware axis scaling for latency, percentages, and large values.
@@ -19,5 +21,3 @@
 ## 0.1.3
 
 - Change FontWeight again
-
-- Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
