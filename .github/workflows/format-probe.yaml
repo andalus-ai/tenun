@@ -1,0 +1,20 @@
+name: Temporary Dart format probe
+
+on:
+  push:
+    branches:
+      - feat/monitoring-time-bucket-heatmap-m6
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Check changed Dart files
+        run: dart format --output=none --set-exit-if-changed lib/charts/monitoring/monitoring_time_bucket_heatmap.dart lib/charts/heatmap/simple_heatmap_chart.dart test/monitoring_time_bucket_heatmap_test.dart
