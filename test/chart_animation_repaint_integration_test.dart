@@ -46,7 +46,8 @@ void main() {
         ),
       ),
     );
-    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
         .whereType<BarChartPainter>()
         .first;
@@ -72,7 +73,8 @@ void main() {
         ),
       ),
     );
-    final painter = tester.widgetList<CustomPaint>(find.byType(CustomPaint))
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
         .whereType<LineChartPainter>()
         .first;
@@ -222,6 +224,7 @@ void main() {
     expect(linePainter().repaintAnimation!.value, lineProgress);
 
     visibility.value = true;
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(barPainter().repaintAnimation!.value, greaterThan(barProgress));
     expect(linePainter().repaintAnimation!.value, greaterThan(lineProgress));
@@ -289,9 +292,10 @@ void main() {
       ),
     );
     visibility.value = true;
+    // The first frame establishes the resumed ticker's start timestamp.
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
     visibility.dispose();
   });
-
 }
