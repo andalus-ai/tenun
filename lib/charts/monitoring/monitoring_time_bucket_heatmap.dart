@@ -6,14 +6,7 @@ import 'monitoring_chart_scale.dart';
 import 'monitoring_history.dart';
 
 /// Aggregation applied to observations that fall in the same time bucket.
-enum MonitoringHeatmapAggregation {
-  mean,
-  min,
-  max,
-  sum,
-  count,
-  last,
-}
+enum MonitoringHeatmapAggregation { mean, min, max, sum, count, last }
 
 /// Immutable, bounded day-by-time matrix derived from a metric snapshot.
 class MonitoringHeatmapData {
@@ -106,9 +99,11 @@ class MonitoringHeatmapData {
         timestamp.month,
         timestamp.day,
       ).difference(startDay).inDays;
-      final elapsedMicros = timestamp.difference(
-        DateTime.utc(timestamp.year, timestamp.month, timestamp.day),
-      ).inMicroseconds;
+      final elapsedMicros = timestamp
+          .difference(
+            DateTime.utc(timestamp.year, timestamp.month, timestamp.day),
+          )
+          .inMicroseconds;
       final column = (elapsedMicros * bucketsPerDay ~/ dayMicros)
           .clamp(0, bucketsPerDay - 1)
           .toInt();
@@ -248,9 +243,8 @@ class MonitoringTimeBucketHeatmap extends StatelessWidget {
             animationDuration: Duration.zero,
             semanticLabel:
                 '${metric.name} time bucket heatmap, ${data.sampleCount} samples',
-            emptyBuilder: (_) => const Center(
-              child: Text('No samples in selected time range'),
-            ),
+            emptyBuilder: (_) =>
+                const Center(child: Text('No samples in selected time range')),
             valueFormatter: _formatValue,
           ),
         ),
@@ -262,7 +256,11 @@ class MonitoringTimeBucketHeatmap extends StatelessWidget {
     if (aggregation == MonitoringHeatmapAggregation.count) {
       return value.round().toString();
     }
-    final digits = value.abs() >= 100 ? 0 : value.abs() >= 10 ? 1 : 2;
+    final digits = value.abs() >= 100
+        ? 0
+        : value.abs() >= 10
+        ? 1
+        : 2;
     return value.toStringAsFixed(digits);
   }
 }
