@@ -71,30 +71,27 @@ void main() {
     'filters the selected UTC range inclusively and ignores non-finite values',
     () {
       final source = MonitoringMetric(
-      id: 'metric',
-      name: 'Metric',
-      value: 1,
-      updatedAt: start,
-      samples: [
-        MetricSample(
-          timestamp: start.subtract(const Duration(seconds: 1)),
-          value: 99,
-        ),
-        MetricSample(timestamp: start, value: 1),
-        MetricSample(
-          timestamp: start.add(const Duration(days: 2)),
-          value: 2,
-        ),
-        MetricSample(
-          timestamp: start.add(const Duration(days: 2, seconds: 1)),
-          value: 88,
-        ),
-        MetricSample(
-          timestamp: start.add(const Duration(hours: 1)),
-          value: double.nan,
-        ),
-      ],
-    );
+        id: 'metric',
+        name: 'Metric',
+        value: 1,
+        updatedAt: start,
+        samples: [
+          MetricSample(
+            timestamp: start.subtract(const Duration(seconds: 1)),
+            value: 99,
+          ),
+          MetricSample(timestamp: start, value: 1),
+          MetricSample(timestamp: start.add(const Duration(days: 2)), value: 2),
+          MetricSample(
+            timestamp: start.add(const Duration(days: 2, seconds: 1)),
+            value: 88,
+          ),
+          MetricSample(
+            timestamp: start.add(const Duration(hours: 1)),
+            value: double.nan,
+          ),
+        ],
+      );
       final data = MonitoringHeatmapData.prepare(
         metric: source,
         timeRange: range,
