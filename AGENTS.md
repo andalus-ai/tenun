@@ -194,3 +194,15 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Reuse existing chart families for sparklines, gauges, and progress; do not implement parallel chart renderers.
 - Expose monitoring functionality through a focused family barrel and the root compatibility entrypoint; add import-level/widget tests.
 - See `docs/monitoring/visualization-adapters.md` for the M2 adapter contract.
+
+ 
+## Monitoring history and comparison adapters
+- Keep MonitoringMetric as the source contract; do not introduce a second metric/sample model.
+- Use MonitoringTimeRange for explicit UTC filtering and MonitoringTimeRangePreset for common dashboard windows. The host owns the clock and selected range.
+- Keep range selectors controlled and emit changes only; do not fetch, poll, or mutate the source snapshot.
+- Use MonitoringHistoryReducer for deterministic bounded min/max envelope downsampling. Preserve first/last points and local extrema; do not average away spikes.
+- Preserve source indices when reducing data so supplied percentile overlays remain aligned with the original sample snapshot.
+- Previous-period comparison must be explicitly supplied by the host, filtered to the immediately preceding equal-duration window, and aligned by elapsed-time interpolation.
+- Keep all history preparation synchronous, bounded by maxPoints, immutable, and free of timers, streams, background work, or hidden caches.
+- Add tests for range boundaries, downsampling bounds/extrema, overlay index alignment, comparison interpolation, and empty windows.
+- See docs/monitoring/visualization-adapters.md.
