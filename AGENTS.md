@@ -206,3 +206,11 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Keep history preparation synchronous and immutable. `maxPoints` bounds rendered output, not source-sample traversal. Hosts may retain `MonitoringHistorySnapshot` only for the exact same metric object, range, and point budget; create a new snapshot when any input changes. Do not add hidden caches, timers, streams, or background work.
 - Add tests for range boundaries, downsampling bounds/extrema, overlay index alignment, comparison interpolation, and empty windows.
 - See docs/monitoring/visualization-adapters.md.
+
+
+## Monitoring distribution adapter
+- Use `MonitoringDistributionChart` for a frequency view of the exact finite samples supplied by `MonitoringMetric`; do not histogram a line-chart downsample or create a second metric model.
+- Reuse `MonitoringChartScale` for unit normalization and `SimpleBarChart` for rendering. Do not add a monitoring-only histogram painter.
+- Keep bin count bounded (1–100), computation linear in source samples, and rendering static/ticker-free by default.
+- Apply `MonitoringTimeRange` inclusively and include the maximum observation in the final bucket. Constant-valued inputs must use a non-zero domain.
+- Hosts own collection, retention, aggregation, and refresh cadence; the adapter must not poll, subscribe, or mutate metric snapshots.
