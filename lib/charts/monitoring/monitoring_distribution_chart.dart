@@ -98,7 +98,8 @@ class MonitoringDistributionData {
       final scaled = scale.scale(value);
       final index = ((scaled - lower) / width)
           .floor()
-          .clamp(0, binCount - 1);
+          .clamp(0, binCount - 1)
+          .toInt();
       counts[index]++;
     }
 
