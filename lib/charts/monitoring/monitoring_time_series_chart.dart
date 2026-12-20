@@ -49,6 +49,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   final bool showTooltip;
   final double height;
   final Duration animationDuration;
+  /// Active index in the prepared (filtered/downsampled) history.
+  final int? activePointIndex;
+  /// Reports the corresponding original history point, not a reduced index.
+  final ValueChanged<MonitoringHistoryPoint?>? onActivePointChanged;
 
   const MonitoringTimeSeriesChart({
     super.key,
@@ -68,6 +72,8 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     this.showTooltip = true,
     this.height = 240,
     this.animationDuration = Duration.zero,
+    this.activePointIndex,
+    this.onActivePointChanged,
   }) : assert(maxPoints >= 3),
        assert(movingAverageWindow >= 2),
        assert(height > 0);
@@ -292,6 +298,14 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             showValues: false,
             referenceLines: referenceLines,
             animationDuration: animationDuration,
+            activePointIndex: activePointIndex,
+            onActivePointIndexChanged: onActivePointChanged == null
+                ? null
+                : (index) => onActivePointChanged!(
+                    index == null || index < 0 || index >= history.length
+                        ? null
+                        : history[index],
+                  ),
             valueFormatter: _formatScaled,
             semanticLabel: '${metric.name} historical time series',
           ),
