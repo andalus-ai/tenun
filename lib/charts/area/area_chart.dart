@@ -845,8 +845,9 @@ class _AreaValueExtrema {
     if (value > _max) _max = value;
   }
 
-  Iterable<double> get values =>
-      _min.isFinite && _max.isFinite ? <double>[_min, _max] : const <double>[];
+  Iterable<double> get values => _min.isFinite && _max.isFinite
+      ? <double>[_min, _max]
+      : const <double>[];
 }
 
 class _AreaChartData {
@@ -984,7 +985,11 @@ class _AreaChartData {
     // Match the previous extraction semantics: missing numeric samples are
     // padded with zero up to the chart's category count.
     final paddedStart = numericIndex < startIndex ? startIndex : numericIndex;
-    for (var index = paddedStart; index <= endIndex && index < targetLength; index++) {
+    for (
+      var index = paddedStart;
+      index <= endIndex && index < targetLength;
+      index++
+    ) {
       values.add(0);
       extrema.add(0);
     }
