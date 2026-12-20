@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
-import '../line/chart_scale.dart';
+import '../common/chart_scale.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/series.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -845,8 +845,10 @@ class _AreaValueExtrema {
     if (value > _max) _max = value;
   }
 
-  Iterable<double> get values =>
-      _min.isFinite && _max.isFinite ? <double>[_min, _max] : const <double>[];
+  Iterable<double> get values {
+    if (!_min.isFinite || !_max.isFinite) return const <double>[];
+    return <double>[_min, _max];
+  }
 }
 
 class _AreaChartData {
@@ -984,9 +986,11 @@ class _AreaChartData {
     // Match the previous extraction semantics: missing numeric samples are
     // padded with zero up to the chart's category count.
     final paddedStart = numericIndex < startIndex ? startIndex : numericIndex;
-    for (var index = paddedStart; index <= endIndex && index < targetLength; index++) {
+    var index = paddedStart;
+    while (index <= endIndex && index < targetLength) {
       values.add(0);
       extrema.add(0);
+      index++;
     }
 
     return values;

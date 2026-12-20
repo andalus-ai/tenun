@@ -116,6 +116,9 @@ String _capitalizeManifestWord(String word) {
   return lower.substring(0, 1).toUpperCase() + lower.substring(1);
 }
 
-final List<RegistrationBundle> _manifestBundles = [coreChartsBundle];
+final List<RegistrationBundle> _manifestBundles = [
+  coreChartsBundle,
+  allChartsBundle,
+];
 
 const Set<String> _upperCaseManifestWords = {'roc', 'kpi', 'ai', 'ml', 'ohlc'};

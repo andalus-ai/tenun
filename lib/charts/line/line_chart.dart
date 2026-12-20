@@ -17,7 +17,7 @@ import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
 import '../common/cartesian_tooltip_overlay.dart';
 import 'line_config.dart';
-import 'chart_scale.dart';
+import '../common/chart_scale.dart';
 
 class LineChartWidget extends StatefulWidget {
   final LineChartConfig config;

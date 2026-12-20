@@ -153,5 +153,4 @@ void main() {
     expect(find.byType(AreaChartWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }

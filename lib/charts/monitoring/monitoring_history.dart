@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:tenun_core/core/monitoring_metric.dart';
 
 /// Common monitoring dashboard windows. Custom windows use
@@ -58,10 +58,8 @@ class MonitoringTimeRange {
 
   Duration get duration => end.difference(start);
 
-  MonitoringTimeRange get previousPeriod => MonitoringTimeRange(
-    start: start.subtract(duration),
-    end: start,
-  );
+  MonitoringTimeRange get previousPeriod =>
+      MonitoringTimeRange(start: start.subtract(duration), end: start);
 
   bool contains(DateTime timestamp) {
     final value = timestamp.toUtc();
@@ -107,8 +105,8 @@ class MonitoringHistorySnapshot {
     final sameRange = this.range == null
         ? range == null
         : range != null &&
-            this.range!.start == range.start &&
-            this.range!.end == range.end;
+              this.range!.start == range.start &&
+              this.range!.end == range.end;
     return identical(this.metric, metric) &&
         sameRange &&
         this.maxPoints == maxPoints;
@@ -198,11 +196,7 @@ class MonitoringHistoryReducer {
           extremeIndex = index;
         }
       }
-      return [
-        points.first,
-        points[extremeIndex],
-        points.last,
-      ];
+      return [points.first, points[extremeIndex], points.last];
     }
 
     final bucketCount = (maxPoints - 2) ~/ 2;
@@ -211,8 +205,10 @@ class MonitoringHistoryReducer {
 
     for (var bucket = 0; bucket < bucketCount; bucket++) {
       final start = 1 + (bucket * bucketSize).floor();
-      final end = (1 + ((bucket + 1) * bucketSize).floor())
-          .clamp(start + 1, points.length - 1);
+      final end = (1 + ((bucket + 1) * bucketSize).floor()).clamp(
+        start + 1,
+        points.length - 1,
+      );
       var minIndex = start;
       var maxIndex = start;
       for (var index = start + 1; index < end; index++) {
@@ -261,12 +257,14 @@ class MonitoringHistoryComparison {
           previous,
           previousRange.start.add(
             Duration(
-              microseconds: (((current.timestamp
-                              .difference(currentRange.start)
-                              .inMicroseconds /
-                          durationMicros)
-                      .clamp(0.0, 1.0)) *
-                  previousRange.duration.inMicroseconds).round(),
+              microseconds:
+                  (((current.timestamp
+                                      .difference(currentRange.start)
+                                      .inMicroseconds /
+                                  durationMicros)
+                              .clamp(0.0, 1.0)) *
+                          previousRange.duration.inMicroseconds)
+                      .round(),
             ),
           ),
         ),

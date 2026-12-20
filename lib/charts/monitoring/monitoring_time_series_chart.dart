@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:tenun_core/core/monitoring_metric.dart';
 
 import '../common/simple_chart_reference_line.dart';
@@ -93,7 +93,8 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         'and maxPoints.',
       );
     }
-    final history = preparedHistory?.points ??
+    final history =
+        preparedHistory?.points ??
         MonitoringHistoryReducer.prepare(
           metric: metric,
           range: timeRange,
@@ -132,7 +133,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ? MonitoringHistoryComparison.align(
             currentSamples: samples,
             previousSamples: previousPeriodSamples
-                .where((sample) => timeRange!.previousPeriod.contains(sample.timestamp))
+                .where(
+                  (sample) =>
+                      timeRange!.previousPeriod.contains(sample.timestamp),
+                )
                 .toList(growable: false),
             currentRange: timeRange!,
           )
@@ -141,9 +145,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     final rawValues = <double>[
       ...samples.map((sample) => sample.value),
       ...overlays.expand(
-        (overlay) => history.map(
-          (point) => overlay.values[point.sourceIndex],
-        ),
+        (overlay) => history.map((point) => overlay.values[point.sourceIndex]),
       ),
       ...comparisonValues,
       ..._thresholdValues(showThresholds ? metric.thresholds : null),
@@ -175,9 +177,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             for (var index = 0; index < history.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(
-                  overlay.values[history[index].sourceIndex],
-                ),
+                value: scale.scale(overlay.values[history[index].sourceIndex]),
               ),
           ],
           color: overlay.color,
@@ -371,10 +371,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
       if (index >= window) sum -= samples[index - window].value;
       final count = index + 1 < window ? index + 1 : window;
       result.add(
-        SimpleTrendPoint(
-          label: labels[index],
-          value: scale.scale(sum / count),
-        ),
+        SimpleTrendPoint(label: labels[index], value: scale.scale(sum / count)),
       );
     }
     return result;
