@@ -145,6 +145,7 @@ void main() {
       find.byType(SimpleHeatmapChart),
     );
     expect(chart.animationDuration, Duration.zero);
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
   testWidgets('renders an empty state without creating a heatmap', (
