@@ -1,27 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:tenun/tenun.dart';
 
 void main() {
   final base = DateTime.utc(2026, 12, 20, 10);
 
-  MonitoringMetric metric({
-    required List<double> values,
-    String? unit,
-  }) => MonitoringMetric(
-    id: 'api.latency',
-    name: 'API latency',
-    value: values.isEmpty ? 0 : values.last,
-    unit: unit,
-    updatedAt: base,
-    samples: [
-      for (var index = 0; index < values.length; index++)
-        MetricSample(
-          timestamp: base.add(Duration(minutes: index)),
-          value: values[index],
-        ),
-    ],
-  );
+  MonitoringMetric metric({required List<double> values, String? unit}) =>
+      MonitoringMetric(
+        id: 'api.latency',
+        name: 'API latency',
+        value: values.isEmpty ? 0 : values.last,
+        unit: unit,
+        updatedAt: base,
+        samples: [
+          for (var index = 0; index < values.length; index++)
+            MetricSample(
+              timestamp: base.add(Duration(minutes: index)),
+              value: values[index],
+            ),
+        ],
+      );
 
   test('bins all finite samples and preserves the sample count', () {
     final result = MonitoringDistributionData.prepare(
@@ -32,8 +30,8 @@ void main() {
     expect(result.sampleCount, 5);
     expect(result.bins, hasLength(4));
     expect(result.bins.fold<int>(0, (sum, bin) => sum + bin.count), 5);
-    expect(result.min, lessThan(1));
-    expect(result.max, greaterThan(5));
+    expect(result.min, 1);
+    expect(result.max, 5);
   });
 
   test('scales latency seconds to milliseconds before binning', () {
@@ -43,8 +41,8 @@ void main() {
     );
 
     expect(result.displayUnit, 'ms');
-    expect(result.min, lessThan(180));
-    expect(result.max, greaterThan(220));
+    expect(result.min, 180);
+    expect(result.max, 220);
     expect(result.sampleCount, 3);
   });
 

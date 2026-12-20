@@ -38,6 +38,16 @@
 - Constant-valued datasets receive a small padded domain; the maximum observation is included in the final bucket.
 - The host still owns collection, aggregation policy, retention, and refresh cadence. Tenun does not estimate a distribution from downsampled line-chart points.
 
+## M6: time-bucket heatmap
+
+`MonitoringTimeHeatmapChart` groups finite metric observations into a UTC day-by-hour matrix and delegates rendering to the existing Lite `SimpleHeatmapChart`.
+
+- Supports average (default), minimum, maximum, and last-chronological-value aggregation per hour.
+- Applies the optional `MonitoringTimeRange` inclusively and uses the same shared monitoring unit scale as the time-series adapter.
+- Limits the rendered window to 90 days by default (configurable up to 366) to bound the matrix to at most 8,784 cells.
+- Missing hours remain empty cells; non-finite samples are ignored. `last` means latest timestamp, not last item in input order.
+- Rendering is static (`Duration.zero`). The host owns collection, retention, refresh cadence, and any conversion from its preferred timezone to UTC.
+
 ## Ownership boundary
 
 The host application owns collection, polling, streaming, retention, alert delivery, aggregation, server-side percentile computation, and refresh cadence. Tenun performs deterministic presentation preparation on immutable snapshots. Static rendering remains the default; no background task, timer, stream subscription, or cache is created by these adapters.

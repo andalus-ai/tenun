@@ -214,3 +214,11 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Keep bin count bounded (1–100), computation linear in source samples, and rendering static/ticker-free by default.
 - Apply `MonitoringTimeRange` inclusively and include the maximum observation in the final bucket. Constant-valued inputs must use a non-zero domain.
 - Hosts own collection, retention, aggregation, and refresh cadence; the adapter must not poll, subscribe, or mutate metric snapshots.
+
+
+## Monitoring time heatmap
+- Use `MonitoringTimeHeatmapChart` for recurring day/hour patterns; keep the aggregation reducer separate from rendering and reuse `SimpleHeatmapChart`.
+- Group observations in UTC. Do not silently use the device timezone or change the meaning of a host-provided `MonitoringTimeRange`.
+- Ignore non-finite observations, preserve inclusive range boundaries, and define `last` by timestamp rather than source-list order.
+- Keep the matrix bounded to 366 days maximum and render with `Duration.zero` by default. Do not add timers, streams, polling, or hidden retention.
+- Reuse `MonitoringChartScale`; never create a monitoring-only heatmap painter or duplicate unit conversion.
