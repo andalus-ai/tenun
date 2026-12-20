@@ -218,4 +218,151 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('builds a previous-period range with the same duration', () {
+    final range = MonitoringTimeRange.fromPreset(
+      MonitoringTimeRangePreset.lastHour,
+      end: base.add(const Duration(hours: 3)),
+    );
+
+    expect(range.duration, const Duration(hours: 1));
+    expect(range.previousPeriod.start, base.add(const Duration(hours: 1)));
+    expect(range.previousPeriod.end, base.add(const Duration(hours: 2)));
+  });
+
+  test('filters samples inclusively to the selected time range', () {
+    final values = samples([5, 10, 15, 20]);
+    final range = MonitoringTimeRange(
+      start: base.add(const Duration(minutes: 1)),
+      end: base.add(const Duration(minutes: 2)),
+    );
+
+    final selected = MonitoringHistoryReducer.selectAndDownsample(
+      samples: values,
+      range: range,
+    );
+
+    expect(selected.map((point) => point.sample.value), [10, 15]);
+  });
+
+  test('downsampling is bounded and retains endpoints and local extrema', () {
+    final values = [
+      for (var index = 0; index < 1000; index++)
+        MetricSample(
+          timestamp: base.add(Duration(seconds: index)),
+          value: index == 503 ? 10000 : (index % 17).toDouble(),
+        ),
+    ];
+
+    final reduced = MonitoringHistoryReducer.selectAndDownsample(
+      samples: values,
+      maxPoints: 40,
+    );
+
+    expect(reduced.length, lessThanOrEqualTo(40));
+    expect(reduced.first.sample.timestamp, values.first.timestamp);
+    expect(reduced.last.sample.timestamp, values.last.timestamp);
+    expect(reduced.any((point) => point.sample.value == 10000), isTrue);
+  });
+
+  test('aligns previous-period values by elapsed-time interpolation', () {
+    final currentRange = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 10)),
+    );
+    final current = [
+      MetricSample(timestamp: base.add(const Duration(minutes: 2)), value: 2),
+      MetricSample(timestamp: base.add(const Duration(minutes: 5)), value: 5),
+      MetricSample(timestamp: base.add(const Duration(minutes: 8)), value: 8),
+    ];
+    final previous = [
+      MetricSample(
+        timestamp: base.subtract(const Duration(minutes: 10)),
+        value: 0,
+      ),
+      MetricSample(timestamp: base, value: 100),
+    ];
+
+    final aligned = MonitoringHistoryComparison.align(
+      currentSamples: current,
+      previousSamples: previous,
+      currentRange: currentRange,
+    );
+
+    expect(aligned, [20, 50, 80]);
+  });
+
+  testWidgets('filters chart samples to the selected time range', (tester) async {
+    final rangedMetric = metric(values: [10, 20, 30, 40]);
+    final range = MonitoringTimeRange(
+      start: base.add(const Duration(minutes: 1)),
+      end: base.add(const Duration(minutes: 2)),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: rangedMetric,
+            timeRange: range,
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.first.points.map((point) => point.value), [20, 30]);
+  });
+
+  testWidgets('renders previous-period comparison when supplied', (tester) async {
+    final rangedMetric = metric(values: [2, 5, 8]);
+    final range = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 10)),
+    );
+    final previous = [
+      MetricSample(
+        timestamp: base.subtract(const Duration(minutes: 10)),
+        value: 0,
+      ),
+      MetricSample(timestamp: base, value: 100),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: rangedMetric,
+            timeRange: range,
+            previousPeriodSamples: previous,
+            showPreviousPeriod: true,
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.last.name, 'Previous period');
+    expect(chart.series.last.points.map((point) => point.value), [0, 50, 100]);
+  });
+
+  testWidgets('time-range selector emits controlled preset changes', (tester) async {
+    MonitoringTimeRangePreset? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeRangeSelector(
+            selected: MonitoringTimeRangePreset.lastHour,
+            onChanged: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '24h'));
+    expect(selected, MonitoringTimeRangePreset.last24Hours);
+  });
+
 }
