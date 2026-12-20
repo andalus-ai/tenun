@@ -195,14 +195,12 @@ class MonitoringHistoryComparison {
           previous,
           previousRange.start.add(
             Duration(
-              microseconds: (current.timestamp
-                          .difference(currentRange.start)
-                          .inMicroseconds /
-                      durationMicros)
-                  .clamp(0, 1)
-                  .roundToDouble()
-                  .toInt() *
-                  previousRange.duration.inMicroseconds,
+              microseconds: (((current.timestamp
+                              .difference(currentRange.start)
+                              .inMicroseconds /
+                          durationMicros)
+                      .clamp(0.0, 1.0)) *
+                  previousRange.duration.inMicroseconds).round(),
             ),
           ),
         ),
