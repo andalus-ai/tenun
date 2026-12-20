@@ -83,7 +83,8 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
           maxPoints: maxPoints,
         )) {
       throw ArgumentError(
-        'historySnapshot must match the exact metric snapshot, range, and maxPoints.',
+        'historySnapshot must match the exact metric snapshot, range, '
+        'and maxPoints.',
       );
     }
     final history = preparedHistory?.points ??
