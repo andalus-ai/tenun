@@ -5,23 +5,21 @@ import 'package:tenun/tenun.dart';
 void main() {
   final base = DateTime.utc(2026, 12, 20, 10);
 
-  MonitoringMetric metric({
-    required List<double> values,
-    String? unit,
-  }) => MonitoringMetric(
-    id: 'api.latency',
-    name: 'API latency',
-    value: values.isEmpty ? 0 : values.last,
-    unit: unit,
-    updatedAt: base,
-    samples: [
-      for (var index = 0; index < values.length; index++)
-        MetricSample(
-          timestamp: base.add(Duration(minutes: index)),
-          value: values[index],
-        ),
-    ],
-  );
+  MonitoringMetric metric({required List<double> values, String? unit}) =>
+      MonitoringMetric(
+        id: 'api.latency',
+        name: 'API latency',
+        value: values.isEmpty ? 0 : values.last,
+        unit: unit,
+        updatedAt: base,
+        samples: [
+          for (var index = 0; index < values.length; index++)
+            MetricSample(
+              timestamp: base.add(Duration(minutes: index)),
+              value: values[index],
+            ),
+        ],
+      );
 
   test('bins all finite samples and preserves the sample count', () {
     final result = MonitoringDistributionData.prepare(

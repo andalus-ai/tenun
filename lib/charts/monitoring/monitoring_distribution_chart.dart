@@ -17,12 +17,15 @@ class MonitoringDistributionBin {
     required this.count,
   });
 
-  String get label =>
-      '${_formatBound(lowerBound)}–${_formatBound(upperBound)}';
+  String get label => '${_formatBound(lowerBound)}–${_formatBound(upperBound)}';
 
   static String _formatBound(double value) {
     final abs = value.abs();
-    final digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+    final digits = abs >= 100
+        ? 0
+        : abs >= 10
+        ? 1
+        : 2;
     return value.toStringAsFixed(digits);
   }
 }
@@ -175,8 +178,7 @@ class MonitoringDistributionChart extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(metric.name, style: theme.textTheme.titleSmall),
-        if (distribution.displayUnit case final unit?
-            when unit.isNotEmpty)
+        if (distribution.displayUnit case final unit? when unit.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
@@ -222,7 +224,11 @@ class MonitoringDistributionChart extends StatelessWidget {
 
   static String _formatSummary(double value) {
     final abs = value.abs();
-    final digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+    final digits = abs >= 100
+        ? 0
+        : abs >= 10
+        ? 1
+        : 2;
     return value.toStringAsFixed(digits);
   }
 }

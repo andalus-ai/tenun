@@ -6,7 +6,8 @@ import 'package:tenun/tenun.dart';
 void main() {
   final start = DateTime.utc(2026, 12, 20);
 
-  MonitoringMetric metric(List<(DateTime, double)> observations, {
+  MonitoringMetric metric(
+    List<(DateTime, double)> observations, {
     String? unit,
   }) => MonitoringMetric(
     id: 'api.latency',
@@ -131,9 +132,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: MonitoringTimeHeatmapChart(metric: source),
-        ),
+        home: Scaffold(body: MonitoringTimeHeatmapChart(metric: source)),
       ),
     );
 

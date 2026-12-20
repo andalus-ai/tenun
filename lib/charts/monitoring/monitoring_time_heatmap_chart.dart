@@ -6,12 +6,7 @@ import 'monitoring_chart_scale.dart';
 import 'monitoring_history.dart';
 
 /// Aggregation applied to observations that fall within the same UTC hour.
-enum MonitoringHeatmapAggregation {
-  average,
-  minimum,
-  maximum,
-  last,
-}
+enum MonitoringHeatmapAggregation { average, minimum, maximum, last }
 
 /// Prepared day-by-hour matrix for one immutable monitoring metric snapshot.
 class MonitoringTimeHeatmapData {
@@ -105,10 +100,7 @@ class MonitoringTimeHeatmapData {
       final day = DateTime.utc(timestamp.year, timestamp.month, timestamp.day);
       final dayIndex = day.difference(start).inDays;
       if (dayIndex < 0 || dayIndex >= dayCount) continue;
-      buckets[dayIndex * 24 + timestamp.hour].add(
-        sample.value,
-        timestamp,
-      );
+      buckets[dayIndex * 24 + timestamp.hour].add(sample.value, timestamp);
     }
 
     final values = <double>[];
@@ -119,12 +111,7 @@ class MonitoringTimeHeatmapData {
         if (bucket.count == 0) continue;
         final value = bucket.value(aggregation);
         values.add(value);
-        rawCells.add((
-          day: day,
-          hour: hour,
-          value: value,
-          count: bucket.count,
-        ));
+        rawCells.add((day: day, hour: hour, value: value, count: bucket.count));
       }
     }
 
@@ -184,14 +171,13 @@ class _MonitoringHourBucket {
     }
   }
 
-  double value(MonitoringHeatmapAggregation aggregation) => switch (
-    aggregation
-  ) {
-    MonitoringHeatmapAggregation.average => sum / count,
-    MonitoringHeatmapAggregation.minimum => minimum,
-    MonitoringHeatmapAggregation.maximum => maximum,
-    MonitoringHeatmapAggregation.last => last,
-  };
+  double value(MonitoringHeatmapAggregation aggregation) =>
+      switch (aggregation) {
+        MonitoringHeatmapAggregation.average => sum / count,
+        MonitoringHeatmapAggregation.minimum => minimum,
+        MonitoringHeatmapAggregation.maximum => maximum,
+        MonitoringHeatmapAggregation.last => last,
+      };
 }
 
 /// Day-by-hour monitoring heatmap backed by Tenun's existing Lite heatmap.
@@ -295,7 +281,11 @@ class MonitoringTimeHeatmapChart extends StatelessWidget {
 
   static String _formatValue(double value) {
     final abs = value.abs();
-    final digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+    final digits = abs >= 100
+        ? 0
+        : abs >= 10
+        ? 1
+        : 2;
     return value.toStringAsFixed(digits);
   }
 }

@@ -166,9 +166,7 @@ void main() {
     expect(chart.series[1].points.map((point) => point.value), [100, 200, 300]);
   });
 
-  testWidgets('preserves overlay order for equal timestamps', (
-    tester,
-  ) async {
+  testWidgets('preserves overlay order for equal timestamps', (tester) async {
     final duplicateTimestamps = MonitoringMetric(
       id: 'latency',
       name: 'Latency',
@@ -202,13 +200,8 @@ void main() {
       ),
     );
 
-    final chart = tester.widget<SimpleLineChart>(
-      find.byType(SimpleLineChart),
-    );
-    expect(
-      chart.series[1].points.map((point) => point.value),
-      [100, 200, 300],
-    );
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series[1].points.map((point) => point.value), [100, 200, 300]);
   });
 
   test('rejects non-finite overlay values', () {
@@ -291,228 +284,209 @@ void main() {
     expect(aligned, [20, 50, 80]);
   });
 
-  testWidgets(
-    'filters chart samples to the selected time range',
-    (tester) async {
-      final rangedMetric = metric(values: [10, 20, 30, 40]);
-      final range = MonitoringTimeRange(
-        start: base.add(const Duration(minutes: 1)),
-        end: base.add(const Duration(minutes: 2)),
-      );
+  testWidgets('filters chart samples to the selected time range', (
+    tester,
+  ) async {
+    final rangedMetric = metric(values: [10, 20, 30, 40]);
+    final range = MonitoringTimeRange(
+      start: base.add(const Duration(minutes: 1)),
+      end: base.add(const Duration(minutes: 2)),
+    );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MonitoringTimeSeriesChart(
-              metric: rangedMetric,
-              timeRange: range,
-              showTooltip: false,
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: rangedMetric,
+            timeRange: range,
+            showTooltip: false,
           ),
         ),
-      );
+      ),
+    );
 
-      final chart = tester.widget<SimpleLineChart>(
-        find.byType(SimpleLineChart),
-      );
-      expect(chart.series.first.points.map((point) => point.value), [20, 30]);
-    },
-  );
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.first.points.map((point) => point.value), [20, 30]);
+  });
 
-  testWidgets(
-    'renders previous-period comparison when supplied',
-    (tester) async {
-      final rangedMetric = metric(values: [2, 5, 8]);
-      final range = MonitoringTimeRange(
-        start: base,
-        end: base.add(const Duration(minutes: 10)),
-      );
-      final previous = [
-        MetricSample(
-          timestamp: base.subtract(const Duration(minutes: 10)),
-          value: 0,
-        ),
-        MetricSample(timestamp: base, value: 100),
-      ];
+  testWidgets('renders previous-period comparison when supplied', (
+    tester,
+  ) async {
+    final rangedMetric = metric(values: [2, 5, 8]);
+    final range = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 10)),
+    );
+    final previous = [
+      MetricSample(
+        timestamp: base.subtract(const Duration(minutes: 10)),
+        value: 0,
+      ),
+      MetricSample(timestamp: base, value: 100),
+    ];
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MonitoringTimeSeriesChart(
-              metric: rangedMetric,
-              timeRange: range,
-              previousPeriodSamples: previous,
-              showPreviousPeriod: true,
-              showTooltip: false,
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: rangedMetric,
+            timeRange: range,
+            previousPeriodSamples: previous,
+            showPreviousPeriod: true,
+            showTooltip: false,
           ),
         ),
-      );
+      ),
+    );
 
-      final chart = tester.widget<SimpleLineChart>(
-        find.byType(SimpleLineChart),
-      );
-      expect(chart.series.last.name, 'Previous period');
-      expect(chart.series.last.points.map((point) => point.value), [0, 10, 20]);
-    },
-  );
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.last.name, 'Previous period');
+    expect(chart.series.last.points.map((point) => point.value), [0, 10, 20]);
+  });
 
-  testWidgets(
-    'time-range selector emits controlled preset changes',
-    (tester) async {
-      MonitoringTimeRangePreset? selected;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MonitoringTimeRangeSelector(
-              selected: MonitoringTimeRangePreset.lastHour,
-              onChanged: (value) => selected = value,
-            ),
+  testWidgets('time-range selector emits controlled preset changes', (
+    tester,
+  ) async {
+    MonitoringTimeRangePreset? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeRangeSelector(
+            selected: MonitoringTimeRangePreset.lastHour,
+            onChanged: (value) => selected = value,
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.tap(find.widgetWithText(ChoiceChip, '24h'));
-      expect(selected, MonitoringTimeRangePreset.last24Hours);
-    },
-  );
+    await tester.tap(find.widgetWithText(ChoiceChip, '24h'));
+    expect(selected, MonitoringTimeRangePreset.last24Hours);
+  });
 
-  testWidgets(
-    'keeps supplied overlays aligned after range filtering',
-    (tester) async {
-      final rangedMetric = metric(values: [10, 20, 30, 40]);
-      final range = MonitoringTimeRange(
-        start: base.add(const Duration(minutes: 1)),
-        end: base.add(const Duration(minutes: 2)),
-      );
+  testWidgets('keeps supplied overlays aligned after range filtering', (
+    tester,
+  ) async {
+    final rangedMetric = metric(values: [10, 20, 30, 40]);
+    final range = MonitoringTimeRange(
+      start: base.add(const Duration(minutes: 1)),
+      end: base.add(const Duration(minutes: 2)),
+    );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MonitoringTimeSeriesChart(
-              metric: rangedMetric,
-              timeRange: range,
-              overlays: [
-                MonitoringSeriesOverlay(
-                  name: 'P95',
-                  values: [100, 200, 300, 400],
-                ),
-              ],
-              showTooltip: false,
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: rangedMetric,
+            timeRange: range,
+            overlays: [
+              MonitoringSeriesOverlay(
+                name: 'P95',
+                values: [100, 200, 300, 400],
+              ),
+            ],
+            showTooltip: false,
           ),
         ),
-      );
+      ),
+    );
 
-      final chart = tester.widget<SimpleLineChart>(
-        find.byType(SimpleLineChart),
-      );
-      expect(chart.series[1].points.map((point) => point.value), [200, 300]);
-    },
-  );
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series[1].points.map((point) => point.value), [200, 300]);
+  });
 
-  test(
-    'prepared history is reusable only for its exact source snapshot',
-    () {
-      final source = metric(values: [1, 2, 3]);
-      final range = MonitoringTimeRange(
-        start: base,
-        end: base.add(const Duration(minutes: 2)),
-      );
-      final prepared = MonitoringHistoryReducer.prepare(
-        metric: source,
+  test('prepared history is reusable only for its exact source snapshot', () {
+    final source = metric(values: [1, 2, 3]);
+    final range = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 2)),
+    );
+    final prepared = MonitoringHistoryReducer.prepare(
+      metric: source,
+      range: range,
+      maxPoints: 20,
+    );
+
+    expect(
+      prepared.matches(metric: source, range: range, maxPoints: 20),
+      isTrue,
+    );
+    expect(
+      prepared.matches(
+        metric: metric(values: [1, 2, 3]),
         range: range,
         maxPoints: 20,
-      );
+      ),
+      isFalse,
+    );
+    expect(
+      prepared.matches(metric: source, range: range, maxPoints: 40),
+      isFalse,
+    );
+  });
 
-      expect(
-        prepared.matches(metric: source, range: range, maxPoints: 20),
-        isTrue,
-      );
-      expect(
-        prepared.matches(
-          metric: metric(values: [1, 2, 3]),
-          range: range,
-          maxPoints: 20,
-        ),
-        isFalse,
-      );
-      expect(
-        prepared.matches(metric: source, range: range, maxPoints: 40),
-        isFalse,
-      );
-    },
-  );
+  testWidgets('keeps percentile overlays aligned after downsampling', (
+    tester,
+  ) async {
+    final source = metric(
+      values: [for (var index = 0; index < 100; index++) index.toDouble()],
+      unit: 'ms',
+    );
+    final overlay = MonitoringSeriesOverlay(
+      name: 'P95',
+      values: [for (var index = 0; index < 100; index++) index * 10.0],
+    );
 
-  testWidgets(
-    'keeps percentile overlays aligned after downsampling',
-    (tester) async {
-      final source = metric(
-        values: [for (var index = 0; index < 100; index++) index.toDouble()],
-        unit: 'ms',
-      );
-      final overlay = MonitoringSeriesOverlay(
-        name: 'P95',
-        values: [for (var index = 0; index < 100; index++) index * 10.0],
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MonitoringTimeSeriesChart(
-              metric: source,
-              overlays: [overlay],
-              maxPoints: 20,
-              showTooltip: false,
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: source,
+            overlays: [overlay],
+            maxPoints: 20,
+            showTooltip: false,
           ),
         ),
-      );
+      ),
+    );
 
-      final chart = tester.widget<SimpleLineChart>(
-        find.byType(SimpleLineChart),
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.first.points.length, lessThanOrEqualTo(20));
+    for (var index = 0; index < chart.series.first.points.length; index++) {
+      expect(
+        chart.series[1].points[index].value,
+        closeTo(chart.series.first.points[index].value * 10, 1e-8),
       );
-      expect(chart.series.first.points.length, lessThanOrEqualTo(20));
-      for (var index = 0; index < chart.series.first.points.length; index++) {
-        expect(
-          chart.series[1].points[index].value,
-          closeTo(chart.series.first.points[index].value * 10, 1e-8),
-        );
-      }
-    },
-  );
+    }
+  });
 
-  testWidgets(
-    'renders from a matching prepared history snapshot',
-    (tester) async {
-      final source = metric(values: [1, 2, 3]);
-      final range = MonitoringTimeRange(
-        start: base,
-        end: base.add(const Duration(minutes: 2)),
-      );
-      final prepared = MonitoringHistoryReducer.prepare(
-        metric: source,
-        range: range,
-        maxPoints: 240,
-      );
+  testWidgets('renders from a matching prepared history snapshot', (
+    tester,
+  ) async {
+    final source = metric(values: [1, 2, 3]);
+    final range = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 2)),
+    );
+    final prepared = MonitoringHistoryReducer.prepare(
+      metric: source,
+      range: range,
+      maxPoints: 240,
+    );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MonitoringTimeSeriesChart(
-              metric: source,
-              timeRange: range,
-              historySnapshot: prepared,
-              showTooltip: false,
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: source,
+            timeRange: range,
+            historySnapshot: prepared,
+            showTooltip: false,
           ),
         ),
-      );
+      ),
+    );
 
-      final chart = tester.widget<SimpleLineChart>(
-        find.byType(SimpleLineChart),
-      );
-      expect(chart.series.first.points, hasLength(3));
-    },
-  );
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.first.points, hasLength(3));
+  });
 }
