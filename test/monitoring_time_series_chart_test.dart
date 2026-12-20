@@ -40,6 +40,17 @@ void main() {
     expect(scale.displayUnit, '%');
   });
 
+  test('scales signed fractional percentages consistently', () {
+    final scale = MonitoringChartScale.resolve(
+      unit: '%',
+      values: [-0.2, 0.4],
+    );
+
+    expect(scale.scale(-0.2), -20);
+    expect(scale.scale(0.4), 40);
+    expect(scale.displayUnit, '%');
+  });
+
   test('uses a padded non-zero range for latency data', () {
     final scale = MonitoringChartScale.resolve(unit: 's', values: [0.18, 0.22]);
     final range = scale.range;
