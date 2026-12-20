@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
+import 'package:tenun_core/core/chart_axis_config.dart';
+import '../line/chart_scale.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/series.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -17,6 +19,7 @@ const int _yDivisions = 5;
 class AreaChartWidget extends StatefulWidget {
   final AreaChartConfig config;
   final ChartAnimationPreset animationPreset;
+
   /// Optional host-provided visibility signal for pausing offscreen animation.
   /// Static/reduced-motion charts do not subscribe to this listenable.
   final ValueListenable<bool>? visibilityListenable;
@@ -596,8 +599,10 @@ class _AreaChartPainter extends CustomPainter {
       ..strokeWidth = config.grid?.verticalWidth ?? 0.8;
 
     if (config.grid?.showHorizontalLines ?? true) {
-      for (int i = 0; i <= _yDivisions; i++) {
-        final t = i / _yDivisions;
+      for (final tick in data.yScale.ticks) {
+        final t =
+            ((tick - data.yScale.min) / (data.yScale.max - data.yScale.min))
+                .clamp(0.0, 1.0);
         final y = rect.bottom - (t * rect.height);
         canvas.drawLine(
           Offset(rect.left, y),
@@ -653,6 +658,9 @@ class _AreaChartPainter extends CustomPainter {
   void _drawSeries(Canvas canvas, Rect rect, _AreaSeriesData series) {
     if (series.points.isEmpty) return;
 
+    final zeroT = ((0 - data.yScale.min) / (data.yScale.max - data.yScale.min))
+        .clamp(0.0, 1.0);
+    final baselineY = rect.bottom - zeroT * rect.height;
     var linePath = series.linePath;
     var areaPath = series.areaPath;
     if (linePath == null || areaPath == null) {
@@ -661,7 +669,7 @@ class _AreaChartPainter extends CustomPainter {
 
       final first = series.points.first;
       linePath.moveTo(first.dx, first.dy);
-      areaPath.moveTo(first.dx, rect.bottom);
+      areaPath.moveTo(first.dx, baselineY);
       areaPath.lineTo(first.dx, first.dy);
 
       for (int i = 1; i < series.points.length; i++) {
@@ -681,7 +689,7 @@ class _AreaChartPainter extends CustomPainter {
         }
       }
 
-      areaPath.lineTo(series.points.last.dx, rect.bottom);
+      areaPath.lineTo(series.points.last.dx, baselineY);
       areaPath.close();
       series
         ..linePath = linePath
@@ -767,24 +775,41 @@ class _AreaChartPainter extends CustomPainter {
       fontSize: config.yAxis?.fontSize ?? 10,
     );
 
-    final precision = config.yAxis?.precision ?? 0;
-
-    for (int i = 0; i <= _yDivisions; i++) {
-      final t = i / _yDivisions;
-      final value = data.minY + ((data.maxY - data.minY) * t);
+    for (final value in data.yScale.ticks) {
+      final t =
+          ((value - data.yScale.min) / (data.yScale.max - data.yScale.min))
+              .clamp(0.0, 1.0);
       final y = rect.bottom - (t * rect.height);
 
+      final label =
+          config.yAxisConfig?.tickFormatter?.call(value) ??
+          data.yScale.formatTick(value);
       final painter = TextPainter(
-        text: TextSpan(
-          text: value.toStringAsFixed(precision),
-          style: textStyle,
-        ),
+        text: TextSpan(text: label, style: textStyle),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 40);
 
       painter.paint(
         canvas,
         Offset(rect.left - painter.width - 8, y - (painter.height / 2)),
+      );
+    }
+
+    final unit = data.yScale.unit;
+    if (unit != null && unit.isNotEmpty) {
+      final unitPainter = TextPainter(
+        text: TextSpan(
+          text: unit,
+          style: textStyle.copyWith(fontWeight: FontWeight.w600),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 40);
+      unitPainter.paint(
+        canvas,
+        Offset(
+          rect.left - unitPainter.width - 8,
+          rect.top - unitPainter.height - 2,
+        ),
       );
     }
   }
@@ -813,15 +838,13 @@ class _AreaChartPainter extends CustomPainter {
 class _AreaChartData {
   final List<String> xLabels;
   final List<_AreaSeriesData> seriesData;
-  final double minY;
-  final double maxY;
+  final ChartScale yScale;
   Rect? _geometryRect;
 
   _AreaChartData({
     required this.xLabels,
     required this.seriesData,
-    required this.minY,
-    required this.maxY,
+    required this.yScale,
   });
 
   factory _AreaChartData.fromConfig(AreaChartConfig config) {
@@ -840,14 +863,11 @@ class _AreaChartData {
       return _AreaChartData(
         xLabels: [],
         seriesData: [],
-        minY: 0,
-        maxY: 1,
+        yScale: ChartScale.fromValues(const <double>[0, 1]),
       );
     }
 
     final List<_AreaSeriesData> computedSeries = [];
-    double minValue = 0;
-    double maxValue = config.maxY > 0 ? config.maxY : 0;
 
     for (int i = 0; i < config.series.length; i++) {
       final series = config.series[i];
@@ -856,12 +876,6 @@ class _AreaChartData {
         labelsLengthAll,
       ).sublist(startIndex, endIndex + 1);
       if (values.isEmpty) continue;
-
-      final minSeriesValue = values.reduce((a, b) => a < b ? a : b);
-      final maxSeriesValue = values.reduce((a, b) => a > b ? a : b);
-
-      if (minSeriesValue < minValue) minValue = minSeriesValue;
-      if (maxSeriesValue > maxValue) maxValue = maxSeriesValue;
 
       final seriesColor =
           series.color ??
@@ -877,17 +891,24 @@ class _AreaChartData {
       );
     }
 
-    if (maxValue <= minValue) {
-      maxValue = minValue + 1;
-    }
-
-    final paddedMax = maxValue * 1.1;
+    final axis = config.yAxisConfig;
+    final scaleMode = config.maxY > 0 || axis?.min != null || axis?.max != null
+        ? ChartScaleMode.fixed
+        : ChartScaleMode.auto;
+    final yScale = ChartScale.fromValues(
+      computedSeries.expand((series) => series.values),
+      unit: axis?.label,
+      mode: scaleMode,
+      percent: axis?.scaleType == AxisScaleType.percent,
+      fixedMin: axis?.min ?? (config.maxY > 0 ? 0 : null),
+      fixedMax: axis?.max ?? (config.maxY > 0 ? config.maxY : null),
+      tickCount: axis?.tickCount ?? _yDivisions + 1,
+    );
 
     return _AreaChartData(
       xLabels: categoryLabels,
       seriesData: computedSeries,
-      minY: minValue < 0 ? minValue : 0,
-      maxY: paddedMax,
+      yScale: yScale,
     );
   }
 
@@ -977,8 +998,7 @@ Rect _chartRectForSize(Size size) {
 extension on _AreaSeriesData {
   void addAllScaledPoints(
     Rect rect,
-    double minY,
-    double maxY,
+    ChartScale yScale,
     int total,
     double progress,
   ) {
@@ -991,7 +1011,8 @@ extension on _AreaSeriesData {
       final x = total <= 1
           ? rect.left
           : rect.left + (i / (total - 1)) * rect.width;
-      final normalized = (values[i] - minY) / (maxY - minY);
+      final scaledValue = yScale.scaleValue(values[i]);
+      final normalized = (scaledValue - yScale.min) / (yScale.max - yScale.min);
       final y = rect.bottom - (normalized * rect.height * progress);
       points.add(Offset(x, y));
     }
@@ -1002,7 +1023,7 @@ extension on _AreaChartData {
   _AreaChartData scaled(Rect rect, double progress) {
     if (_geometryRect == rect) return this;
     for (final series in seriesData) {
-      series.addAllScaledPoints(rect, minY, maxY, xLabels.length, progress);
+      series.addAllScaledPoints(rect, yScale, xLabels.length, progress);
     }
     _geometryRect = rect;
     return this;
