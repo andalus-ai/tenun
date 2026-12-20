@@ -37,6 +37,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   final List<MonitoringSeriesOverlay> overlays;
   final MonitoringTimeRange? timeRange;
   final int maxPoints;
+  final MonitoringHistorySnapshot? historySnapshot;
   final List<MetricSample> previousPeriodSamples;
   final bool showPreviousPeriod;
   final bool showArea;
@@ -55,6 +56,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     this.overlays = const [],
     this.timeRange,
     this.maxPoints = 240,
+    this.historySnapshot,
     this.previousPeriodSamples = const [],
     this.showPreviousPeriod = false,
     this.showArea = false,
@@ -73,11 +75,23 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final history = MonitoringHistoryReducer.selectAndDownsample(
-      samples: metric.samples,
-      range: timeRange,
-      maxPoints: maxPoints,
-    );
+    final preparedHistory = historySnapshot;
+    if (preparedHistory != null &&
+        !preparedHistory.matches(
+          metric: metric,
+          range: timeRange,
+          maxPoints: maxPoints,
+        )) {
+      throw ArgumentError(
+        'historySnapshot must match the exact metric snapshot, range, and maxPoints.',
+      );
+    }
+    final history = preparedHistory?.points ??
+        MonitoringHistoryReducer.prepare(
+          metric: metric,
+          range: timeRange,
+          maxPoints: maxPoints,
+        ).points;
     final samples = history.map((point) => point.sample).toList(growable: false);
 
     if (samples.isEmpty) {
