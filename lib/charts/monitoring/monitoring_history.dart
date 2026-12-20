@@ -170,13 +170,13 @@ class MonitoringHistoryReducer {
     }
 
     return List<MonitoringHistoryPoint>.unmodifiable(
-      downsample(selected, maxPoints: maxPoints),
+      _downsample(selected, maxPoints: maxPoints),
     );
   }
 
   /// Min/max envelope reduction. It retains the first/last observations and
   /// local extrema, rather than averaging away short-lived spikes.
-  static List<MonitoringHistoryPoint> downsample(
+  static List<MonitoringHistoryPoint> _downsample(
     List<MonitoringHistoryPoint> points, {
     int maxPoints = 240,
   }) {
