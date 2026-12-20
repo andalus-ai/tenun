@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:tenun_core/core/monitoring_metric.dart';
 
 import '../common/simple_chart_reference_line.dart';
