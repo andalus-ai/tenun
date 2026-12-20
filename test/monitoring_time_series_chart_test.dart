@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
 
 void main() {
   final base = DateTime.utc(2026, 12, 20, 10);
