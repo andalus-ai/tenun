@@ -6,23 +6,20 @@ import 'package:tenun/charts/heatmap/simple_heatmap_chart.dart';
 void main() {
   final start = DateTime.utc(2026, 12, 14);
 
-  MonitoringMetric metric(List<(int, int, double)> values) =>
-      MonitoringMetric(
-        id: 'api.latency',
-        name: 'API latency',
-        value: values.isEmpty ? 0 : values.last.$3,
-        unit: 's',
-        updatedAt: start,
-        samples: [
-          for (final item in values)
-            MetricSample(
-              timestamp: start.add(
-                Duration(days: item.$1, hours: item.$2),
-              ),
-              value: item.$3,
-            ),
-        ],
-      );
+  MonitoringMetric metric(List<(int, int, double)> values) => MonitoringMetric(
+    id: 'api.latency',
+    name: 'API latency',
+    value: values.isEmpty ? 0 : values.last.$3,
+    unit: 's',
+    updatedAt: start,
+    samples: [
+      for (final item in values)
+        MetricSample(
+          timestamp: start.add(Duration(days: item.$1, hours: item.$2)),
+          value: item.$3,
+        ),
+    ],
+  );
 
   final range = MonitoringTimeRange(
     start: start,
@@ -73,7 +70,7 @@ void main() {
   test(
     'filters the selected UTC range inclusively and ignores non-finite values',
     () {
-    final source = MonitoringMetric(
+      final source = MonitoringMetric(
       id: 'metric',
       name: 'Metric',
       value: 1,
@@ -98,14 +95,15 @@ void main() {
         ),
       ],
     );
-    final data = MonitoringHeatmapData.prepare(
-      metric: source,
-      timeRange: range,
-    );
+      final data = MonitoringHeatmapData.prepare(
+        metric: source,
+        timeRange: range,
+      );
 
-    expect(data.sampleCount, 2);
-    expect(data.cells.map((cell) => cell.value), [1000, 2000]);
-  });
+      expect(data.sampleCount, 2);
+      expect(data.cells.map((cell) => cell.value), [1000, 2000]);
+    },
+  );
 
   test('bounds bucket resolution and range length', () {
     expect(
@@ -128,17 +126,14 @@ void main() {
     );
   });
 
-  testWidgets(
-    'renders through the existing static heatmap renderer',
-    (tester) async {
+  testWidgets('renders through the existing static heatmap renderer', (
+    tester,
+  ) async {
     final source = metric([(0, 1, 0.1), (1, 2, 0.2)]);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: MonitoringTimeBucketHeatmap(
-            metric: source,
-            timeRange: range,
-          ),
+          body: MonitoringTimeBucketHeatmap(metric: source, timeRange: range),
         ),
       ),
     );
@@ -152,9 +147,9 @@ void main() {
     expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
-  testWidgets(
-    'renders the existing empty heatmap state for empty windows',
-    (tester) async {
+  testWidgets('renders the existing empty heatmap state for empty windows', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
