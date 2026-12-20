@@ -1,0 +1,31 @@
+name: Temporary M6 formatter
+
+on:
+  push:
+    branches:
+      - feat/monitoring-time-bucket-heatmap-m6
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/monitoring-time-bucket-heatmap-m6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Format and commit changed files
+        run: |
+          dart format lib/charts/monitoring/monitoring_time_bucket_heatmap.dart lib/charts/heatmap/simple_heatmap_chart.dart test/monitoring_time_bucket_heatmap_test.dart
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib/charts/monitoring/monitoring_time_bucket_heatmap.dart lib/charts/heatmap/simple_heatmap_chart.dart test/monitoring_time_bucket_heatmap_test.dart
+            git commit -m "style(monitoring): apply Dart formatting"
+            git push origin HEAD:feat/monitoring-time-bucket-heatmap-m6
+          fi
