@@ -373,6 +373,7 @@ class _SimpleTrendChartView extends StatefulWidget {
 
 class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
   int? _activeIndex;
+  int? _lastReportedActiveIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -486,16 +487,16 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
   }
 
   void _setActive(int? index) {
-    final current = widget.onActivePointIndexChanged == null
-        ? _activeIndex
-        : widget.activePointIndex;
-    if (current == index) return;
     final onChanged = widget.onActivePointIndexChanged;
     if (onChanged != null) {
+      // Deduplicate pointer events independently of the host's rebuild timing.
+      if (_lastReportedActiveIndex == index) return;
+      _lastReportedActiveIndex = index;
       onChanged(index);
-    } else {
-      setState(() => _activeIndex = index);
+      return;
     }
+    if (_activeIndex == index) return;
+    setState(() => _activeIndex = index);
   }
 
   int? _hitTest(Offset position, Size size) {
