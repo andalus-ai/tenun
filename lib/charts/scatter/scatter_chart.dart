@@ -234,28 +234,33 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
     );
     final values = visibleScale.ticks;
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final displayRange = displayMax - displayMin;
+    return Stack(
+      fit: StackFit.expand,
       children: [
         if (yScale.unit != null)
-          Padding(
-            padding: const EdgeInsets.only(right: 5),
+          Positioned(
+            right: 5,
+            top: 0,
             child: Text(
               yScale.unit!,
               style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w600),
             ),
           ),
-        ...values.reversed.map(
-          (value) => Padding(
-            padding: const EdgeInsets.only(right: 5),
+        ...values.map((value) {
+          final fraction = displayRange <= 0
+              ? 0.5
+              : ((value - displayMin) / displayRange).clamp(0.0, 1.0);
+          return Positioned(
+            right: 5,
+            top: (1 - fraction) * constraints.maxHeight - 7,
             child: Text(
               widget.config.yAxisConfig?.tickFormatter?.call(value) ??
-                  yScale.formatTick(value),
+                  visibleScale.formatTick(value),
               style: const TextStyle(fontSize: 10),
             ),
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
