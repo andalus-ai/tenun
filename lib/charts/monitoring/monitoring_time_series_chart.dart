@@ -140,14 +140,12 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ),
       ),
       ...comparisonValues,
-      if (showThresholds && metric.thresholds?.warningLow case final value?)
-        value,
-      if (showThresholds && metric.thresholds?.warningHigh case final value?)
-        value,
-      if (showThresholds && metric.thresholds?.criticalLow case final value?)
-        value,
-      if (showThresholds && metric.thresholds?.criticalHigh case final value?)
-        value,
+      if (showThresholds && metric.thresholds != null) ...[
+        if (metric.thresholds!.warningLow case final value?) value,
+        if (metric.thresholds!.warningHigh case final value?) value,
+        if (metric.thresholds!.criticalLow case final value?) value,
+        if (metric.thresholds!.criticalHigh case final value?) value,
+      ],
     ];
     final scale = MonitoringChartScale.resolve(
       unit: metric.unit,
