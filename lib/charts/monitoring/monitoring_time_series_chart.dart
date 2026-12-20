@@ -4,6 +4,7 @@ import 'package:tenun_core/core/monitoring_metric.dart';
 import '../common/simple_chart_reference_line.dart';
 import '../line/simple_line_chart.dart';
 import 'monitoring_chart_scale.dart';
+import 'monitoring_history.dart';
 
 /// A caller-supplied, time-aligned series such as server-computed P50/P95/P99.
 class MonitoringSeriesOverlay {
@@ -29,11 +30,15 @@ class MonitoringSeriesOverlay {
 
 /// Historical monitoring chart backed by Tenun's existing Lite line renderer.
 ///
-/// The host owns collection, polling, retention, and immutable snapshot
-/// replacement. Animation is opt-in; zero duration is the static default.
+/// Hosts own collection, polling, streaming, retention, and snapshot updates.
+/// Tenun filters and reduces the supplied immutable history for presentation.
 class MonitoringTimeSeriesChart extends StatelessWidget {
   final MonitoringMetric metric;
   final List<MonitoringSeriesOverlay> overlays;
+  final MonitoringTimeRange? timeRange;
+  final int maxPoints;
+  final List<MetricSample> previousPeriodSamples;
+  final bool showPreviousPeriod;
   final bool showArea;
   final bool showThresholds;
   final bool showMinMax;
@@ -48,6 +53,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     super.key,
     required this.metric,
     this.overlays = const [],
+    this.timeRange,
+    this.maxPoints = 240,
+    this.previousPeriodSamples = const [],
+    this.showPreviousPeriod = false,
     this.showArea = false,
     this.showThresholds = true,
     this.showMinMax = false,
@@ -57,29 +66,28 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     this.showTooltip = true,
     this.height = 240,
     this.animationDuration = Duration.zero,
-  }) : assert(movingAverageWindow >= 2),
+  }) : assert(maxPoints >= 3),
+       assert(movingAverageWindow >= 2),
        assert(height > 0);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final orderedSamples = [
-      for (var index = 0; index < metric.samples.length; index++)
-        (index: index, sample: metric.samples[index]),
-    ]..sort((a, b) {
-        final byTimestamp = a.sample.timestamp.compareTo(b.sample.timestamp);
-        return byTimestamp != 0 ? byTimestamp : a.index.compareTo(b.index);
-      });
-    final samples = orderedSamples
-        .map((entry) => entry.sample)
-        .toList(growable: false);
+    final history = MonitoringHistoryReducer.selectAndDownsample(
+      samples: metric.samples,
+      range: timeRange,
+      maxPoints: maxPoints,
+    );
+    final samples = history.map((point) => point.sample).toList(growable: false);
 
     if (samples.isEmpty) {
       return SizedBox(
         height: height,
         child: Center(
           child: Text(
-            'No historical samples',
+            timeRange == null
+                ? 'No historical samples'
+                : 'No samples in selected time range',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -89,16 +97,31 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     }
 
     for (final overlay in overlays) {
-      if (overlay.values.length != samples.length) {
+      if (overlay.values.length != metric.samples.length) {
         throw ArgumentError(
-          'Overlay "${overlay.name}" must contain one value per metric sample.',
+          'Overlay "${overlay.name}" must contain one value per original metric sample.',
         );
       }
     }
 
+    final comparisonValues = showPreviousPeriod && timeRange != null
+        ? MonitoringHistoryComparison.align(
+            currentSamples: samples,
+            previousSamples: previousPeriodSamples
+                .where(timeRange!.previousPeriod.contains)
+                .toList(growable: false),
+            currentRange: timeRange!,
+          )
+        : const <double>[];
+
     final rawValues = <double>[
       ...samples.map((sample) => sample.value),
-      ...overlays.expand((overlay) => overlay.values),
+      ...overlays.expand(
+        (overlay) => history.map(
+          (point) => overlay.values[point.sourceIndex],
+        ),
+      ),
+      ...comparisonValues,
       if (metric.thresholds?.warningLow case final value?) value,
       if (metric.thresholds?.warningHigh case final value?) value,
       if (metric.thresholds?.criticalLow case final value?) value,
@@ -128,26 +151,41 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         SimpleTrendSeries(
           name: overlay.name,
           points: [
-            for (var index = 0; index < samples.length; index++)
+            for (var index = 0; index < history.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(overlay.values[orderedSamples[index].index]),
+                value: scale.scale(
+                  overlay.values[history[index].sourceIndex],
+                ),
               ),
           ],
           color: overlay.color,
           lineStyle: overlay.lineStyle,
         ),
+      if (comparisonValues.length == samples.length)
+        SimpleTrendSeries(
+          name: 'Previous period',
+          points: [
+            for (var index = 0; index < samples.length; index++)
+              SimpleTrendPoint(
+                label: labels[index],
+                value: scale.scale(comparisonValues[index]),
+              ),
+          ],
+          color: theme.colorScheme.tertiary,
+          lineStyle: SimpleTrendLineStyle.dashed,
+        ),
       if (showMovingAverage)
         SimpleTrendSeries(
-          name: 'Moving average ($movingAverageWindow)',
+          name: 'Moving average (${movingAverageWindow})',
           points: _movingAverage(
             samples,
             labels,
             scale,
             window: movingAverageWindow,
           ),
-          color: theme.colorScheme.tertiary,
-          lineStyle: SimpleTrendLineStyle.dashed,
+          color: theme.colorScheme.secondary,
+          lineStyle: SimpleTrendLineStyle.dotted,
         ),
     ];
 
@@ -294,7 +332,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
       if (index >= window) sum -= samples[index - window].value;
       final count = index + 1 < window ? index + 1 : window;
       result.add(
-        SimpleTrendPoint(label: labels[index], value: scale.scale(sum / count)),
+        SimpleTrendPoint(
+          label: labels[index],
+          value: scale.scale(sum / count),
+        ),
       );
     }
     return result;
