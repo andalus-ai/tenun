@@ -184,3 +184,13 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Keep correctness tests deterministic and fast; do not run timing benchmarks as ordinary unit tests.
 - Tenun package tests must not import `benchmark_harness` unless it is declared as a Tenun dev dependency. Shared sampling algorithms belong to `tenun_core`; test their deterministic output contract without adding a second benchmark implementation here.
 - Keep rendering/performance scenarios in the opt-in benchmark harnesses documented under `benchmark/` and `docs/`.
+
+
+## Monitoring visualization adapters
+- Adapt the renderer-neutral `tenun_core` MonitoringMetric contract; do not create duplicate metric, threshold, status, or trend models in Tenun.
+- Keep monitoring KPI/status cards static and ticker-free by default. Collection, polling, streaming, retention, and alert delivery belong to host applications.
+- A missing threshold policy must remain visually `unknown`; never infer healthy status.
+- Trend direction is domain-dependent. Do not color rising as positive or falling as negative without an explicit metric interpretation policy.
+- Reuse existing chart families for sparklines, gauges, and progress; do not implement parallel chart renderers.
+- Expose monitoring functionality through a focused family barrel and the root compatibility entrypoint; add import-level/widget tests.
+- See `docs/monitoring/visualization-adapters.md` for the M2 adapter contract.

@@ -1,3 +1,8 @@
+## Unreleased
+
+- Add a static monitoring KPI card backed by tenun_core monitoring contracts.
+- Export monitoring adapters through focused and root entrypoints.
+
 ## 0.1.1
 
 - Add documentation
