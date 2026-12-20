@@ -206,3 +206,12 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Keep history preparation synchronous and immutable. `maxPoints` bounds rendered output, not source-sample traversal. Hosts may retain `MonitoringHistorySnapshot` only for the exact same metric object, range, and point budget; create a new snapshot when any input changes. Do not add hidden caches, timers, streams, or background work.
 - Add tests for range boundaries, downsampling bounds/extrema, overlay index alignment, comparison interpolation, and empty windows.
 - See docs/monitoring/visualization-adapters.md.
+
+
+## Monitoring time-bucket heatmap
+- Build day/time monitoring matrices with `MonitoringTimeBucketHeatmap` and the existing `SimpleHeatmapChart`; do not add a monitoring-only painter or grid renderer.
+- Require an explicit `MonitoringTimeRange`, use UTC calendar-day boundaries, and bound output to at most 31 days × 96 buckets/day.
+- Keep aggregation explicit (mean/min/max/sum/count/last), ignore non-finite observations, and omit empty cells rather than filling them with zero.
+- Reuse `MonitoringChartScale` for value aggregations; count aggregation is a sample count and must not inherit the metric unit.
+- Keep the renderer static with `Duration.zero`; hosts own clocks, timezone presentation, collection, retention, and refresh cadence.
+- Test range boundaries, bucket placement, each aggregation mode, empty buckets, unit normalization, and static renderer reuse.
