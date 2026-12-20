@@ -24,6 +24,7 @@
 - `MonitoringTimeRangeSelector` is controlled: the host owns the selected preset and clock, then passes the resulting range to the chart.
 - `MonitoringHistoryReducer` filters samples to the selected range and applies deterministic min/max envelope downsampling. It preserves the first and last observations and local extrema to avoid averaging away spikes.
 - `maxPoints` bounds rendered observations (default 240); it does not mutate or truncate the host's source snapshot.
+- `MonitoringHistoryReducer.prepare` creates a reusable immutable `MonitoringHistorySnapshot` tied to the exact metric object, range, and point budget. Hosts can retain and pass it through unrelated widget rebuilds; a new metric snapshot requires new prepared history.
 - Previous-period comparison maps current sample positions to the equivalent elapsed-time positions in the immediately preceding window and linearly interpolates between previous observations. It is shown only when a range and previous-period samples are supplied.
 - Existing caller-supplied overlays retain their original sample-index alignment through filtering and downsampling.
 
