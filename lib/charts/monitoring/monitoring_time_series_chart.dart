@@ -66,7 +66,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     final orderedSamples = [
       for (var index = 0; index < metric.samples.length; index++)
         (index: index, sample: metric.samples[index]),
-    ]..sort((a, b) => a.sample.timestamp.compareTo(b.sample.timestamp));
+    ]..sort((a, b) {
+        final byTimestamp = a.sample.timestamp.compareTo(b.sample.timestamp);
+        return byTimestamp != 0 ? byTimestamp : a.index.compareTo(b.index);
+      });
     final samples = orderedSamples
         .map((entry) => entry.sample)
         .toList(growable: false);
