@@ -208,6 +208,11 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - See docs/monitoring/visualization-adapters.md.
 
 
+## Controlled line-chart selection
+- Reuse `SimpleLineChart`'s existing hit testing and active-point painter state; do not add a second crosshair painter or point index.
+- When exposing selection through an adapter, keep the host in control via a value plus change callback. Translate reduced/filtered indexes back to original source indexes in the adapter.
+- Hover exit must emit a null selection. Interaction callbacks must remain optional so static/Lite charts allocate no extra work when unused.
+- Keep point selection independent from tooltip visibility; hosts may observe selection with tooltips disabled.
 ## Monitoring distribution adapter
 - Use `MonitoringDistributionChart` for a frequency view of the exact finite samples supplied by `MonitoringMetric`; do not histogram a line-chart downsample or create a second metric model.
 - Reuse `MonitoringChartScale` for unit normalization and `SimpleBarChart` for rendering. Do not add a monitoring-only histogram painter.

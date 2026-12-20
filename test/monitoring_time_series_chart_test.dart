@@ -105,6 +105,30 @@ void main() {
     expect(find.byType(SimpleLineChart), findsNothing);
   });
 
+  testWidgets('reports active points using original history samples', (
+    tester,
+  ) async {
+    MonitoringHistoryPoint? active;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: metric(values: [10, 20, 30], unit: 'ms'),
+            showTooltip: false,
+            onActivePointChanged: (point) => active = point,
+          ),
+        ),
+      ),
+    );
+
+    await tester.sendMouseMoveTo(tester.getCenter(find.byType(SimpleLineChart)));
+    expect(active?.sample.value, 20);
+    expect(active?.sourceIndex, 1);
+
+    await tester.sendMouseMoveTo(const Offset(-20, -20));
+    expect(active, isNull);
+  });
+
   testWidgets('accepts explicit percentile overlays and moving average', (
     tester,
   ) async {

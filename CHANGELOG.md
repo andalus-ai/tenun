@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add host-controlled monitoring point selection with original-sample mapping and hover-exit clearing.
+
 - Add a static monitoring KPI card backed by tenun_core monitoring contracts.
 - Add a Lite monitoring time-series adapter with threshold, min/max, moving-average, and supplied percentile overlays.
 - Add shared unit-aware axis scaling for latency, percentages, and large values.

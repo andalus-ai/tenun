@@ -51,3 +51,21 @@
 ## Ownership boundary
 
 The host application owns collection, polling, streaming, retention, alert delivery, aggregation, server-side percentile computation, and refresh cadence. Tenun performs deterministic presentation preparation on immutable snapshots. Static rendering remains the default; no background task, timer, stream subscription, or cache is created by these adapters.
+
+
+## Controlled point interaction (M5)
+
+`MonitoringTimeSeriesChart` exposes `activePointIndex` and
+`onActivePointChanged` for host-controlled crosshair/point selection. The index
+is relative to the prepared (filtered/downsampled) history shown by the chart;
+the callback returns a `MonitoringHistoryPoint`, including its original
+`sourceIndex`, so hosts can map a selected or hovered point back to their
+unfiltered metric snapshot.
+
+When `onActivePointChanged` is supplied, the host owns the active selection and
+feeds the updated `activePointIndex` back into the widget. Without the callback,
+`SimpleLineChart` retains its existing local interaction behavior. Hovering
+updates the selection and leaving the chart clears it. Point taps continue to
+use the existing `onPointTap` API. This adds no polling, timers, streams, or
+additional renderer; setting `showTooltip: false` still permits a host to
+observe selection without rendering a tooltip.
