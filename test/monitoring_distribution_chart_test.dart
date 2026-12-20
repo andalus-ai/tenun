@@ -30,8 +30,8 @@ void main() {
     expect(result.sampleCount, 5);
     expect(result.bins, hasLength(4));
     expect(result.bins.fold<int>(0, (sum, bin) => sum + bin.count), 5);
-    expect(result.min, lessThan(1));
-    expect(result.max, greaterThan(5));
+    expect(result.min, 1);
+    expect(result.max, 5);
   });
 
   test('scales latency seconds to milliseconds before binning', () {
@@ -41,8 +41,8 @@ void main() {
     );
 
     expect(result.displayUnit, 'ms');
-    expect(result.min, lessThan(180));
-    expect(result.max, greaterThan(220));
+    expect(result.min, 180);
+    expect(result.max, 220);
     expect(result.sampleCount, 3);
   });
 
