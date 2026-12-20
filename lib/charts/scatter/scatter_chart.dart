@@ -412,7 +412,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
           point.y,
           constraints.maxHeight,
           viewportConfig,
-        );
+          yScale,
         );
 
         final dx = offset.dx - pixelX;
