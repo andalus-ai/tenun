@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
+import 'package:tenun_core/core/chart_axis_config.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/utils/helper.dart';
+
+import '../line/chart_scale.dart';
 import 'grid_painter.dart';
 import 'scatter_chart_painter.dart';
 import 'scatter_config.dart';
@@ -112,15 +114,16 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final viewportConfig = _viewportConfig();
+                  final yScale = _fullYScale;
                   return Stack(
                     children: [
                       // Grid background
-                      _buildGridLines(constraints, viewportConfig),
+                      _buildGridLines(constraints, viewportConfig, yScale),
 
                       // Scatter plot
                       GestureDetector(
                         onTapUp: (details) {
-                          _handleTapUp(details, constraints, viewportConfig);
+                          _handleTapUp(details, constraints, viewportConfig, yScale);
                         },
                         onPanUpdate: (details) {
                           _handlePanUpdate(details, constraints);
@@ -133,6 +136,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
                           painter: ScatterChartPainter(
                             config: viewportConfig,
                             selectedPointIndex: selectedPointIndex,
+                            yScale: yScale,
                           ),
                         ),
                       ),
@@ -143,7 +147,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
                         top: 0,
                         bottom: 0,
                         width: 40,
-                        child: _buildYAxis(constraints, viewportConfig),
+                        child: _buildYAxis(constraints, viewportConfig, yScale),
                       ),
 
                       // X Axis
@@ -206,41 +210,58 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
   Widget _buildGridLines(
     BoxConstraints constraints,
     ScatterChartConfig viewportConfig,
+    ChartScale yScale,
   ) {
     return CustomPaint(
       size: Size(constraints.maxWidth, constraints.maxHeight),
-      painter: GridPainter(config: viewportConfig),
+      painter: GridPainter(config: viewportConfig, yScale: yScale),
     );
   }
 
   Widget _buildYAxis(
     BoxConstraints constraints,
     ScatterChartConfig viewportConfig,
+    ChartScale yScale,
   ) {
-    final yRange = viewportConfig.maxY - viewportConfig.minY;
-    final interval = _calculateAxisInterval(yRange, 5);
-    final values = <double>[];
+    final displayMin = yScale.scaleValue(viewportConfig.minY);
+    final displayMax = yScale.scaleValue(viewportConfig.maxY);
+    final visibleScale = ChartScale.fromValues(
+      [displayMin, displayMax],
+      mode: ChartScaleMode.fixed,
+      fixedMin: displayMin,
+      fixedMax: displayMax,
+      tickCount: yScale.tickCount,
+    );
+    final values = visibleScale.ticks;
 
-    for (
-      double y = viewportConfig.minY;
-      y <= viewportConfig.maxY;
-      y += interval
-    ) {
-      values.add(y);
-    }
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: values.reversed.map((value) {
-        return Padding(
-          padding: const EdgeInsets.only(right: 5),
-          child: Text(
-            value.toStringAsFixed(1),
-            style: const TextStyle(fontSize: 10),
+    final displayRange = displayMax - displayMin;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (yScale.unit != null)
+          Positioned(
+            right: 5,
+            top: 0,
+            child: Text(
+              yScale.unit!,
+              style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w600),
+            ),
           ),
-        );
-      }).toList(),
+        ...values.map((value) {
+          final fraction = displayRange <= 0
+              ? 0.5
+              : ((value - displayMin) / displayRange).clamp(0.0, 1.0);
+          return Positioned(
+            right: 5,
+            top: (1 - fraction) * constraints.maxHeight - 7,
+            child: Text(
+              widget.config.yAxisConfig?.tickFormatter?.call(value) ??
+                  visibleScale.formatTick(value),
+              style: const TextStyle(fontSize: 10),
+            ),
+          );
+        }),
+      ],
     );
   }
 
@@ -364,6 +385,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
     TapUpDetails details,
     BoxConstraints constraints,
     ScatterChartConfig viewportConfig,
+    ChartScale yScale,
   ) {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final offset = renderBox.globalToLocal(details.globalPosition);
@@ -398,6 +420,7 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
           point.y,
           constraints.maxHeight,
           viewportConfig,
+          yScale,
         );
 
         final dx = offset.dx - pixelX;
@@ -462,11 +485,14 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
     double y,
     double height,
     ScatterChartConfig viewportConfig,
+    ChartScale scale,
   ) {
-    final span = viewportConfig.maxY - viewportConfig.minY;
+    final min = scale.scaleValue(viewportConfig.minY);
+    final max = scale.scaleValue(viewportConfig.maxY);
+    final value = scale.scaleValue(y);
+    final span = max - min;
     if (!span.isFinite || span <= 0) return height / 2;
-    return height -
-        (((y - viewportConfig.minY) / span).clamp(0.0, 1.0)) * height;
+    return height - (((value - min) / span).clamp(0.0, 1.0)) * height;
   }
 
   int _getSeriesIndexFromPointIndex(int pointIndex) {
@@ -649,13 +675,33 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
     return max.isFinite && max > _fullMinX ? max : _fullMinX + 1;
   }
 
-  double get _fullMinY =>
-      widget.config.minY.isFinite ? widget.config.minY : 0.0;
-
-  double get _fullMaxY {
-    final max = widget.config.maxY;
-    return max.isFinite && max > _fullMinY ? max : _fullMinY + 1;
+  ChartScale get _fullYScale {
+    final values = widget.config.series.expand((series) sync* {
+      for (var index = 0; index < (series.data?.length ?? 0); index++) {
+        final point = ChartDataValueReader.cartesian(series.data![index], index);
+        if (point != null) yield point.y;
+      }
+    });
+    final axis = widget.config.yAxisConfig;
+    final hasLegacyBounds = widget.config.maxY > widget.config.minY;
+    final fixedMin = axis?.min ?? (hasLegacyBounds ? widget.config.minY : null);
+    final fixedMax = axis?.max ?? (hasLegacyBounds ? widget.config.maxY : null);
+    return ChartScale.fromValues(
+      values,
+      unit: axis?.label,
+      percent: axis?.scaleType == AxisScaleType.percent,
+      mode: fixedMin != null || fixedMax != null
+          ? ChartScaleMode.fixed
+          : ChartScaleMode.auto,
+      fixedMin: fixedMin,
+      fixedMax: fixedMax,
+      tickCount: axis?.tickCount ?? 5,
+    );
   }
+
+  double get _fullMinY => _fullYScale.min / _fullYScale.factor;
+
+  double get _fullMaxY => _fullYScale.max / _fullYScale.factor;
 
   double get _fullXSpan =>
       (_fullMaxX - _fullMinX).abs().clamp(1e-9, 1e18).toDouble();
