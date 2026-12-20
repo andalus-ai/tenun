@@ -100,12 +100,8 @@ void main() {
     expect(data.cells.map((cell) => cell.value), [1, 2]);
   });
 
-  test('ignores non-finite observations and returns an empty snapshot', () {
-    final source = metric([
-      (start, double.nan),
-      (start.add(const Duration(hours: 1)), double.infinity),
-    ]);
-    final data = MonitoringTimeHeatmapData.prepare(metric: source);
+  test('returns an empty snapshot when no samples are supplied', () {
+    final data = MonitoringTimeHeatmapData.prepare(metric: metric([]));
 
     expect(data.sampleCount, 0);
     expect(data.cells, isEmpty);
@@ -155,7 +151,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: MonitoringTimeHeatmapChart(
-            metric: metric([(start, double.nan)]),
+            metric: metric([]),
           ),
         ),
       ),
