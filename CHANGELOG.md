@@ -19,3 +19,5 @@
 ## 0.1.3
 
 - Change FontWeight again
+
+- Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
