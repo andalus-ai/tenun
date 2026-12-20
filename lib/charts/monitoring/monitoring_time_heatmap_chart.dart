@@ -133,8 +133,6 @@ class MonitoringTimeHeatmapData {
       values: values,
     );
     final scaledValues = values.map(scale.scale).toList(growable: false);
-    final minimum = scaledValues.reduce((a, b) => a < b ? a : b);
-    final maximum = scaledValues.reduce((a, b) => a > b ? a : b);
     final axisRange = scale.range;
 
     return MonitoringTimeHeatmapData._(
