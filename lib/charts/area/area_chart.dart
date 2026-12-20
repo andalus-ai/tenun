@@ -845,9 +845,10 @@ class _AreaValueExtrema {
     if (value > _max) _max = value;
   }
 
-  Iterable<double> get values => _min.isFinite && _max.isFinite
-      ? <double>[_min, _max]
-      : const <double>[];
+  Iterable<double> get values =>
+      _min.isFinite && _max.isFinite
+          ? <double>[_min, _max]
+          : const <double>[];
 }
 
 class _AreaChartData {
