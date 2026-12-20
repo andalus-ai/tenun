@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/core/monitoring_metric.dart';
 
 import '../heatmap/simple_heatmap_chart.dart';
