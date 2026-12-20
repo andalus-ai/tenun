@@ -60,7 +60,10 @@ void main() {
         ),
       ],
       maxX: 4,
-      yAxisConfig: const ChartAxisConfig.percent(),
+      yAxisConfig: const ChartAxisConfig(
+        scaleType: AxisScaleType.percent,
+        tickCount: 5,
+      ),
     );
 
     await tester.pumpWidget(
