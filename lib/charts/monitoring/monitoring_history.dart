@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 /// Common monitoring dashboard windows. Custom windows use
 /// [MonitoringTimeRange].
