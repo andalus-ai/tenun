@@ -90,10 +90,10 @@ class ChartScale {
     final scaledMax = rawMax * factor;
     var lo = fixedMin == null
         ? scaledMin
-        : (fixedMin * factor);
+        : (percent ? fixedMin : fixedMin * factor);
     var hi = fixedMax == null
         ? scaledMax
-        : (fixedMax * factor);
+        : (percent ? fixedMax : fixedMax * factor);
 
     if (mode == ChartScaleMode.zeroBased) {
       lo = math.min(0, lo);
@@ -112,10 +112,10 @@ class ChartScale {
     }
 
     if (fixedMin != null && mode == ChartScaleMode.fixed) {
-      lo = fixedMin * factor;
+      lo = percent ? fixedMin : fixedMin * factor;
     }
     if (fixedMax != null && mode == ChartScaleMode.fixed) {
-      hi = fixedMax * factor;
+      hi = percent ? fixedMax : fixedMax * factor;
     }
     if (!lo.isFinite || !hi.isFinite || hi <= lo) {
       final center = lo.isFinite ? lo : 0.0;
