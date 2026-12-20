@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/core/monitoring_metric.dart';
 
 import '../common/simple_chart_reference_line.dart';
@@ -126,7 +126,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ? MonitoringHistoryComparison.align(
             currentSamples: samples,
             previousSamples: previousPeriodSamples
-                .where(timeRange!.previousPeriod.contains)
+                .where((sample) => timeRange!.previousPeriod.contains(sample.timestamp))
                 .toList(growable: false),
             currentRange: timeRange!,
           )
@@ -140,12 +140,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ),
       ),
       ...comparisonValues,
-      if (showThresholds && metric.thresholds != null) ...[
-        if (metric.thresholds!.warningLow case final value?) value,
-        if (metric.thresholds!.warningHigh case final value?) value,
-        if (metric.thresholds!.criticalLow case final value?) value,
-        if (metric.thresholds!.criticalHigh case final value?) value,
-      ],
+      ..._thresholdValues(showThresholds ? metric.thresholds : null),
     ];
     final scale = MonitoringChartScale.resolve(
       unit: metric.unit,
@@ -197,7 +192,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ),
       if (showMovingAverage)
         SimpleTrendSeries(
-          name: 'Moving average (${movingAverageWindow})',
+          name: 'Moving average ($movingAverageWindow)',
           points: _movingAverage(
             samples,
             labels,
@@ -303,6 +298,16 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  static List<double> _thresholdValues(MetricThresholds? thresholds) {
+    if (thresholds == null) return const [];
+    return [
+      if (thresholds.warningLow case final value?) value,
+      if (thresholds.warningHigh case final value?) value,
+      if (thresholds.criticalLow case final value?) value,
+      if (thresholds.criticalHigh case final value?) value,
+    ];
   }
 
   static String _formatScaled(double value) {
