@@ -28,7 +28,7 @@ class MonitoringChartScale {
             normalized == 'percent' ||
             normalized == 'percentage') &&
         finiteValues.isNotEmpty &&
-        finiteValues.every((value) => value >= 0 && value <= 1);
+        finiteValues.every((value) => value >= -1 && value <= 1);
 
     return MonitoringChartScale._(
       ChartScale.fromValues(
