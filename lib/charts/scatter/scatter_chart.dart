@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
 import 'package:tenun_core/core/chart_axis_config.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/utils/helper.dart';
+
 import '../line/chart_scale.dart';
 import 'grid_painter.dart';
 import 'scatter_chart_painter.dart';
