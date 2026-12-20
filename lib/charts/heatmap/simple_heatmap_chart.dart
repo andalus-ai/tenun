@@ -344,8 +344,7 @@ class _SimpleHeatmapChartViewState extends State<_SimpleHeatmapChartView> {
                   tween: Tween<double>(begin: 0, end: 1),
                   duration: widget.animationDuration,
                   curve: widget.animationCurve,
-                  builder: (context, progress, child) =>
-                      buildChart(progress),
+                  builder: (context, progress, child) => buildChart(progress),
                 );
 
           if (!interactionEnabled) return chart;
