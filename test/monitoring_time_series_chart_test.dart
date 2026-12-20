@@ -292,7 +292,9 @@ void main() {
     expect(aligned, [20, 50, 80]);
   });
 
-  testWidgets('filters chart samples to the selected time range', (tester) async {
+  testWidgets(
+    'filters chart samples to the selected time range',
+    (tester) async {
     final rangedMetric = metric(values: [10, 20, 30, 40]);
     final range = MonitoringTimeRange(
       start: base.add(const Duration(minutes: 1)),
@@ -315,7 +317,9 @@ void main() {
     expect(chart.series.first.points.map((point) => point.value), [20, 30]);
   });
 
-  testWidgets('renders previous-period comparison when supplied', (tester) async {
+  testWidgets(
+    'renders previous-period comparison when supplied',
+    (tester) async {
     final rangedMetric = metric(values: [2, 5, 8]);
     final range = MonitoringTimeRange(
       start: base,
@@ -348,7 +352,9 @@ void main() {
     expect(chart.series.last.points.map((point) => point.value), [0, 10, 20]);
   });
 
-  testWidgets('time-range selector emits controlled preset changes', (tester) async {
+  testWidgets(
+    'time-range selector emits controlled preset changes',
+    (tester) async {
     MonitoringTimeRangePreset? selected;
     await tester.pumpWidget(
       MaterialApp(
@@ -366,7 +372,9 @@ void main() {
   });
 
 
-  testWidgets('keeps supplied overlays aligned after range filtering', (tester) async {
+  testWidgets(
+    'keeps supplied overlays aligned after range filtering',
+    (tester) async {
     final rangedMetric = metric(values: [10, 20, 30, 40]);
     final range = MonitoringTimeRange(
       start: base.add(const Duration(minutes: 1)),
@@ -380,7 +388,10 @@ void main() {
             metric: rangedMetric,
             timeRange: range,
             overlays: [
-              MonitoringSeriesOverlay(name: 'P95', values: [100, 200, 300, 400]),
+              MonitoringSeriesOverlay(
+                name: 'P95',
+                values: [100, 200, 300, 400],
+              ),
             ],
             showTooltip: false,
           ),
@@ -390,6 +401,37 @@ void main() {
 
     final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
     expect(chart.series[1].points.map((point) => point.value), [200, 300]);
+  });
+
+
+  test('prepared history is reusable only for its exact source snapshot', () {
+    final source = metric(values: [1, 2, 3]);
+    final range = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 2)),
+    );
+    final prepared = MonitoringHistoryReducer.prepare(
+      metric: source,
+      range: range,
+      maxPoints: 20,
+    );
+
+    expect(
+      prepared.matches(metric: source, range: range, maxPoints: 20),
+      isTrue,
+    );
+    expect(
+      prepared.matches(
+        metric: metric(values: [1, 2, 3]),
+        range: range,
+        maxPoints: 20,
+      ),
+      isFalse,
+    );
+    expect(
+      prepared.matches(metric: source, range: range, maxPoints: 40),
+      isFalse,
+    );
   });
 
 }
