@@ -6,7 +6,7 @@ import 'package:tenun/charts/heatmap/simple_heatmap_chart.dart';
 void main() {
   final start = DateTime.utc(2026, 12, 14);
 
-  MonitoringMetric metric(List<(int day, int hour, double value)> values) =>
+  MonitoringMetric metric(List<(int, int, double)> values) =>
       MonitoringMetric(
         id: 'api.latency',
         name: 'API latency',
