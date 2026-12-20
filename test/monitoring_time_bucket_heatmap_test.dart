@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tenun/tenun.dart';
+import 'package:tenun/charts/heatmap/simple_heatmap_chart.dart';
 
 void main() {
   final start = DateTime.utc(2026, 12, 14);
@@ -69,18 +70,32 @@ void main() {
     expect(value(MonitoringHeatmapAggregation.last), 300);
   });
 
-  test('filters the selected UTC range inclusively and ignores non-finite values', () {
+  test(
+    'filters the selected UTC range inclusively and ignores non-finite values',
+    () {
     final source = MonitoringMetric(
       id: 'metric',
       name: 'Metric',
       value: 1,
       updatedAt: start,
       samples: [
-        MetricSample(timestamp: start.subtract(const Duration(seconds: 1)), value: 99),
+        MetricSample(
+          timestamp: start.subtract(const Duration(seconds: 1)),
+          value: 99,
+        ),
         MetricSample(timestamp: start, value: 1),
-        MetricSample(timestamp: start.add(const Duration(days: 2)), value: 2),
-        MetricSample(timestamp: start.add(const Duration(days: 2, seconds: 1)), value: 88),
-        MetricSample(timestamp: start.add(const Duration(hours: 1)), value: double.nan),
+        MetricSample(
+          timestamp: start.add(const Duration(days: 2)),
+          value: 2,
+        ),
+        MetricSample(
+          timestamp: start.add(const Duration(days: 2, seconds: 1)),
+          value: 88,
+        ),
+        MetricSample(
+          timestamp: start.add(const Duration(hours: 1)),
+          value: double.nan,
+        ),
       ],
     );
     final data = MonitoringHeatmapData.prepare(
@@ -113,7 +128,9 @@ void main() {
     );
   });
 
-  testWidgets('renders through the existing static heatmap renderer', (tester) async {
+  testWidgets(
+    'renders through the existing static heatmap renderer',
+    (tester) async {
     final source = metric([(0, 1, 0.1), (1, 2, 0.2)]);
     await tester.pumpWidget(
       MaterialApp(
@@ -132,9 +149,12 @@ void main() {
       find.byType(SimpleHeatmapChart),
     );
     expect(chart.animationDuration, Duration.zero);
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
-  testWidgets('renders the existing empty heatmap state for empty windows', (tester) async {
+  testWidgets(
+    'renders the existing empty heatmap state for empty windows',
+    (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
