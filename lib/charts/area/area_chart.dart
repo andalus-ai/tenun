@@ -835,6 +835,20 @@ class _AreaChartPainter extends CustomPainter {
   }
 }
 
+class _AreaValueExtrema {
+  double _min = double.infinity;
+  double _max = double.negativeInfinity;
+
+  void add(double value) {
+    if (!value.isFinite) return;
+    if (value < _min) _min = value;
+    if (value > _max) _max = value;
+  }
+
+  Iterable<double> get values =>
+      _min.isFinite && _max.isFinite ? <double>[_min, _max] : const <double>[];
+}
+
 class _AreaChartData {
   final List<String> xLabels;
   final List<_AreaSeriesData> seriesData;
@@ -868,13 +882,17 @@ class _AreaChartData {
     }
 
     final List<_AreaSeriesData> computedSeries = [];
+    final extrema = _AreaValueExtrema();
 
     for (int i = 0; i < config.series.length; i++) {
       final series = config.series[i];
-      final values = _extractValues(
+      final values = _extractVisibleValues(
         series,
         labelsLengthAll,
-      ).sublist(startIndex, endIndex + 1);
+        startIndex,
+        endIndex,
+        extrema,
+      );
       if (values.isEmpty) continue;
 
       final seriesColor =
@@ -895,8 +913,11 @@ class _AreaChartData {
     final scaleMode = config.maxY > 0 || axis?.min != null || axis?.max != null
         ? ChartScaleMode.fixed
         : ChartScaleMode.auto;
+    // The extrema were collected while extracting the visible values. Passing
+    // only these two bounds avoids traversing every series again to compute
+    // the scale, without changing the raw values retained for rendering.
     final yScale = ChartScale.fromValues(
-      computedSeries.expand((series) => series.values),
+      extrema.values,
       unit: axis?.label,
       mode: scaleMode,
       percent: axis?.scaleType == AxisScaleType.percent,
@@ -926,29 +947,49 @@ class _AreaChartData {
     return List.generate(maxLength, (index) => (index + 1).toString());
   }
 
-  static List<double> _extractValues(Series series, int targetLength) {
+  static List<double> _extractVisibleValues(
+    Series series,
+    int targetLength,
+    int startIndex,
+    int endIndex,
+    _AreaValueExtrema extrema,
+  ) {
     final raw = series.data;
     if (raw == null || raw.isEmpty) return [];
 
     final values = <double>[];
+    var numericIndex = 0;
 
-    for (final item in raw) {
-      if (item is num) {
-        values.add(item.toDouble());
-      } else if (item is Map<String, dynamic>) {
-        final value = item['y'] ?? item['value'];
-        if (value is num) values.add(value.toDouble());
-      } else if (item is List && item.isNotEmpty) {
-        final value = item.last;
-        if (value is num) values.add(value.toDouble());
+    void addVisible(num value) {
+      final index = numericIndex++;
+      if (index < targetLength && index >= startIndex && index <= endIndex) {
+        final numericValue = value.toDouble();
+        values.add(numericValue);
+        extrema.add(numericValue);
       }
     }
 
-    if (values.length < targetLength) {
-      values.addAll(List.filled(targetLength - values.length, 0));
+    for (final item in raw) {
+      if (item is num) {
+        addVisible(item);
+      } else if (item is Map<String, dynamic>) {
+        final value = item['y'] ?? item['value'];
+        if (value is num) addVisible(value);
+      } else if (item is List && item.isNotEmpty) {
+        final value = item.last;
+        if (value is num) addVisible(value);
+      }
     }
 
-    return values.take(targetLength).toList();
+    // Match the previous extraction semantics: missing numeric samples are
+    // padded with zero up to the chart's category count.
+    final paddedStart = numericIndex < startIndex ? startIndex : numericIndex;
+    for (var index = paddedStart; index <= endIndex && index < targetLength; index++) {
+      values.add(0);
+      extrema.add(0);
+    }
+
+    return values;
   }
 }
 

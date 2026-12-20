@@ -118,4 +118,40 @@ void main() {
     expect(find.byType(AreaChartWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('area chart aggregates visible values across multiple series', (
+    tester,
+  ) async {
+    final config = AreaChartConfig(
+      series: [
+        Series(
+          type: ChartType.line,
+          name: 'Latency p50',
+          data: [0.18, 0.20, 0.19, 0.22],
+        ),
+        Series(
+          type: ChartType.line,
+          name: 'Latency p99',
+          data: [0.24, 0.27, 0.25],
+        ),
+      ],
+      yAxisConfig: const ChartAxisConfig.linear(label: 's'),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 420,
+            height: 280,
+            child: AreaChartWidget(config: config),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AreaChartWidget), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
