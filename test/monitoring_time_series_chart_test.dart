@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
@@ -121,12 +122,15 @@ void main() {
       ),
     );
 
-    await tester.sendMouseMoveTo(tester.getCenter(find.byType(SimpleLineChart)));
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    await gesture.moveTo(tester.getCenter(find.byType(SimpleLineChart)));
     expect(active?.sample.value, 20);
     expect(active?.sourceIndex, 1);
 
-    await tester.sendMouseMoveTo(const Offset(-20, -20));
+    await gesture.moveTo(const Offset(-20, -20));
     expect(active, isNull);
+    await gesture.removePointer();
   });
 
   testWidgets('accepts explicit percentile overlays and moving average', (
