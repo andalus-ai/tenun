@@ -185,4 +185,3 @@ class ChartScale {
   static String? _appendUnit(String? unit, String suffix) =>
       unit == null || unit.isEmpty ? suffix : '$unit·$suffix';
 }
-
