@@ -225,11 +225,14 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
   ) {
     final displayMin = yScale.scaleValue(viewportConfig.minY);
     final displayMax = yScale.scaleValue(viewportConfig.maxY);
-    final values = yScale.ticks
-        .where((value) =>
-            value >= displayMin - 1e-9 && value <= displayMax + 1e-9)
-        .toList();
-    if (values.isEmpty) values.addAll([displayMin, displayMax]);
+    final visibleScale = ChartScale.fromValues(
+      [displayMin, displayMax],
+      mode: ChartScaleMode.fixed,
+      fixedMin: displayMin,
+      fixedMax: displayMax,
+      tickCount: yScale.tickCount,
+    );
+    final values = visibleScale.ticks;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
