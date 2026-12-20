@@ -1,26 +1,32 @@
-# Monitoring visualization adapters (M2)
+# Monitoring visualization adapters
 
-## KPI card
+## M2: KPI card
 
-`MonitoringMetricCard` adapts the Core `MonitoringMetric` snapshot to a
-compact KPI/status presentation. It displays the metric name, formatted value,
-status, optional description, and optional change versus the previous value.
+`MonitoringMetricCard` adapts the Core `MonitoringMetric` snapshot to a compact KPI/status presentation. It displays the metric name, formatted value, status, optional description, and optional change versus the previous value.
 
-## Semantics
+- Status comes from Core threshold evaluation. Missing thresholds remain `unknown`; the widget never infers health.
+- Trend direction is neutral because rising/falling meaning is domain-dependent.
+- The widget is static and ticker-free; hosts replace immutable snapshots.
 
-- Status is read from Core threshold evaluation. Missing thresholds remain
-  `unknown`; the widget never infers health.
-- Trend direction is neutral. Rising is not inherently good or bad (for
-  example, rising revenue may be good while rising latency may be bad).
-- Currency prefix support is deliberately simple: a unit beginning with
-  `$` is placed before the numeric value; other units are suffixes.
-- The widget is static and ticker-free. It has no timers, streams, controllers,
-  or data collection responsibilities.
-- Hosts replace the immutable metric snapshot when data changes.
+## M3: historical time series
 
-## Scope boundary
+`MonitoringTimeSeriesChart` adapts `MonitoringMetric.samples` to the existing `SimpleLineChart` renderer. It does not add a second painter or chart engine.
 
-M2 adds the first monitoring presentation adapter and public entrypoint.
-Existing chart families remain authoritative for sparklines, gauges, and
-progress charts. Those adapters will be added in follow-up slices after their
-existing renderer contracts and Lite/static lifecycle are verified.
+- Samples are ordered chronologically before presentation.
+- Animation defaults to zero duration. Hosts may opt into an entrance animation; Tenun does not poll or subscribe to metric streams.
+- Warning/critical thresholds render as labelled reference lines. Min/max and a configurable moving-average overlay are optional.
+- `MonitoringSeriesOverlay` accepts caller-computed, time-aligned series such as P50/P95/P99. Tenun does not estimate percentiles from sparse samples.
+- Unit-aware axes use the shared `ChartScale` implementation; latency values in seconds display as milliseconds, fractional percentages as percent, and large magnitudes use SI-style prefixes.
+
+## M4: range, bounded history, and comparison
+
+- `MonitoringTimeRangePreset` supplies common 15m, 1h, 6h, 24h, 7d, and 30d windows. `MonitoringTimeRange` also supports explicit custom UTC start/end values.
+- `MonitoringTimeRangeSelector` is controlled: the host owns the selected preset and clock, then passes the resulting range to the chart.
+- `MonitoringHistoryReducer` filters samples to the selected range and applies deterministic min/max envelope downsampling. It preserves the first and last observations and local extrema to avoid averaging away spikes.
+- `maxPoints` bounds rendered observations (default 240); it does not mutate or truncate the host's source snapshot.
+- Previous-period comparison maps current sample positions to the equivalent elapsed-time positions in the immediately preceding window and linearly interpolates between previous observations. It is shown only when a range and previous-period samples are supplied.
+- Existing caller-supplied overlays retain their original sample-index alignment through filtering and downsampling.
+
+## Ownership boundary
+
+The host application owns collection, polling, streaming, retention, alert delivery, aggregation, server-side percentile computation, and refresh cadence. Tenun performs deterministic presentation preparation on immutable snapshots. Static rendering remains the default; no background task, timer, stream subscription, or cache is created by these adapters.
