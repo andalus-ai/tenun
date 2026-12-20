@@ -69,3 +69,35 @@ updates the selection and leaving the chart clears it. Point taps continue to
 use the existing `onPointTap` API. This adds no polling, timers, streams, or
 additional renderer; setting `showTooltip: false` still permits a host to
 observe selection without rendering a tooltip.
+
+
+## M7: append-oriented live history
+
+Tenun consumes MonitoringMetricWindowSnapshot through the existing
+MonitoringTimeSeriesChart adapter; it does not own ingestion or a stream
+subscription.
+
+```dart
+final window = MonitoringMetricWindow(capacity: 240);
+window.appendAll(incomingSamples);
+
+// Reuse this object until the next successful window mutation.
+final snapshot = window.snapshot;
+final metricSnapshot = snapshot.toMetric(baseMetric: metricMetadata);
+
+MonitoringTimeSeriesChart(metric: metricSnapshot);
+```
+
+- snapshot.revision changes once per successful append, batch, replacement,
+  or clear operation. Hosts should coalesce incoming feed events and publish a
+  new metric/chart snapshot only when that revision changes.
+- Repeated window.snapshot reads within one revision return the same
+  immutable object; its sample list and extrema are stable.
+- toMetric preserves the base metric's identity, value, unit, description,
+  previous value, update time, and thresholds while replacing its sample list.
+- The chart still runs the existing bounded history reducer and Lite
+  SimpleLineChart. Snapshot reuse avoids repeated source-list materialization
+  between updates; it does not imply incremental chart preparation or
+  zero-copy rendering.
+- Historical corrections use replaceSamples; publish the resulting new
+  revision and rebuild prepared history. Static rendering remains the default.
