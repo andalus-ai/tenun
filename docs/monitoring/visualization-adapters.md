@@ -31,3 +31,15 @@
 ## Ownership boundary
 
 The host application owns collection, polling, streaming, retention, alert delivery, aggregation, server-side percentile computation, and refresh cadence. Tenun performs deterministic presentation preparation on immutable snapshots. Static rendering remains the default; no background task, timer, stream subscription, or cache is created by these adapters.
+
+
+## M6: time-bucket heatmap
+
+`MonitoringTimeBucketHeatmap` maps finite metric observations into UTC calendar-day rows and time-of-day columns, using the existing `SimpleHeatmapChart` renderer.
+
+- The host supplies an explicit `MonitoringTimeRange`; no wall clock, polling, or implicit rolling window is introduced.
+- The default is 24 hourly buckets per day. Resolution is configurable from 1 to 96 buckets/day and the matrix is bounded to 31 UTC days.
+- Aggregation is explicit: mean (default), min, max, sum, count, or chronologically last observation. Count reports samples and does not apply the metric's unit transform.
+- Other aggregations reuse `MonitoringChartScale`, preserving seconds-to-milliseconds and fractional-percent display.
+- Empty buckets are omitted so the renderer presents gaps rather than invented zero values. Non-finite samples are ignored.
+- Rendering uses `SimpleHeatmapChart` with zero animation duration. Hosts own collection, retention, timezone presentation policy, and refresh cadence.
