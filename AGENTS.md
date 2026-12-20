@@ -206,3 +206,10 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Keep history preparation synchronous and immutable. `maxPoints` bounds rendered output, not source-sample traversal. Hosts may retain `MonitoringHistorySnapshot` only for the exact same metric object, range, and point budget; create a new snapshot when any input changes. Do not add hidden caches, timers, streams, or background work.
 - Add tests for range boundaries, downsampling bounds/extrema, overlay index alignment, comparison interpolation, and empty windows.
 - See docs/monitoring/visualization-adapters.md.
+
+
+## Controlled line-chart selection
+- Reuse `SimpleLineChart`'s existing hit testing and active-point painter state; do not add a second crosshair painter or point index.
+- When exposing selection through an adapter, keep the host in control via a value plus change callback. Translate reduced/filtered indexes back to original source indexes in the adapter.
+- Hover exit must emit a null selection. Interaction callbacks must remain optional so static/Lite charts allocate no extra work when unused.
+- Keep point selection independent from tooltip visibility; hosts may observe selection with tooltips disabled.
