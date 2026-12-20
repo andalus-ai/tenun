@@ -468,4 +468,34 @@ void main() {
     }
   });
 
+
+  testWidgets('renders from a matching prepared history snapshot', (tester) async {
+    final source = metric(values: [1, 2, 3]);
+    final range = MonitoringTimeRange(
+      start: base,
+      end: base.add(const Duration(minutes: 2)),
+    );
+    final prepared = MonitoringHistoryReducer.prepare(
+      metric: source,
+      range: range,
+      maxPoints: 240,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: source,
+            timeRange: range,
+            historySnapshot: prepared,
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series.first.points, hasLength(3));
+  });
+
 }
