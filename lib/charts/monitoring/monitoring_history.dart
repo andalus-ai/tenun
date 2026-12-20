@@ -149,10 +149,25 @@ class MonitoringHistoryReducer {
       for (var index = 0; index < samples.length; index++)
         if (range == null || range.contains(samples[index].timestamp))
           MonitoringHistoryPoint(sourceIndex: index, sample: samples[index]),
-    ]..sort((a, b) {
+    ];
+
+    // Most host snapshots are already chronological. Keep that common path
+    // linear and pay the sort cost only for out-of-order input.
+    var chronological = true;
+    for (var index = 1; index < selected.length; index++) {
+      if (selected[index].sample.timestamp.isBefore(
+        selected[index - 1].sample.timestamp,
+      )) {
+        chronological = false;
+        break;
+      }
+    }
+    if (!chronological) {
+      selected.sort((a, b) {
         final byTime = a.sample.timestamp.compareTo(b.sample.timestamp);
         return byTime != 0 ? byTime : a.sourceIndex.compareTo(b.sourceIndex);
       });
+    }
 
     return List<MonitoringHistoryPoint>.unmodifiable(
       downsample(selected, maxPoints: maxPoints),
