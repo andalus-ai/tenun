@@ -1,3 +1,9 @@
+## 0.1.4
+
+- Integrate revisioned immutable monitoring window snapshots with the monitoring time-series adapter.
+- Use the public tenun_core.dart API barrel for monitoring contracts.
+- Require tenun_core 0.1.5 for the revisioned snapshot API.
+
 ## Unreleased
 
 - Add host-controlled monitoring point selection with original-sample mapping and hover-exit clearing.

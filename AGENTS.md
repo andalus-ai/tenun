@@ -227,3 +227,19 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - Ignore non-finite observations, preserve inclusive range boundaries, and define `last` by timestamp rather than source-list order.
 - Keep the matrix bounded to 366 days maximum and render with `Duration.zero` by default. Do not add timers, streams, polling, or hidden retention.
 - Reuse `MonitoringChartScale`; never create a monitoring-only heatmap painter or duplicate unit conversion.
+
+
+## Monitoring streaming adapter
+- Keep ingestion and scheduling host-owned. Tenun monitoring widgets consume
+  immutable Core metric snapshots; do not subscribe to streams or add timers.
+- Use MonitoringMetricWindow.snapshot as the immutable revision boundary.
+  Reuse the snapshot between revisions and publish a new chart metric only
+  when the revision changes.
+- Convert with snapshot.toMetric(baseMetric: ...) to retain metadata while
+  replacing the sample window. Rebuild MonitoringHistorySnapshot whenever
+  the metric snapshot identity changes.
+- Keep history reduction bounded by maxPoints and render through the existing
+  Lite chart family. Do not add a monitoring-specific painter.
+- The published dependency job must use a Core release that includes every
+  imported monitoring contract. Do not weaken CI or commit path overrides to
+  make latest-Core integration pass.

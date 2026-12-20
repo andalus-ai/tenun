@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 import '../common/simple_chart_reference_line.dart';
 import '../line/simple_line_chart.dart';

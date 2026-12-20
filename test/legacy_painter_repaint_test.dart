@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
-import 'package:tenun/charts/line/chart_scale.dart';
+import 'package:tenun/charts/common/chart_scale.dart';
 
 void main() {
   group('legacy painter repaint signatures', () {
