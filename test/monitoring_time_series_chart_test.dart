@@ -228,8 +228,13 @@ void main() {
       ),
     );
 
-    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
-    expect(chart.series[1].points.map((point) => point.value), [100, 200, 300]);
+    final chart = tester.widget<SimpleLineChart>(
+      find.byType(SimpleLineChart),
+    );
+    expect(
+      chart.series[1].points.map((point) => point.value),
+      [100, 200, 300],
+    );
   });
 
   test('rejects non-finite overlay values', () {

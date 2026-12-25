@@ -426,7 +426,7 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
                       useGradient: widget.useGradient,
                       gridLineCount: widget.gridLineCount,
                       valueFormatter: widget.valueFormatter,
-                      activeIndex: activeIndex,
+                      activeIndex: _activeIndex,
                       progress: progress,
                     ),
                   );
