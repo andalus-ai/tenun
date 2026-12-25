@@ -6,7 +6,7 @@
 
 ## Unreleased
 
-- Add host-controlled monitoring point selection with original-sample mapping and hover-exit clearing.
+- Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
 
 - Add a static monitoring KPI card backed by tenun_core monitoring contracts.
 - Add a Lite monitoring time-series adapter with threshold, min/max, moving-average, and supplied percentile overlays.
