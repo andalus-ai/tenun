@@ -1,15 +1,21 @@
 // Custom painter for the scatter chart
 import 'package:flutter/material.dart';
-
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/utils/helper.dart';
+
+import '../common/chart_scale.dart';
 import 'scatter_config.dart';
 
 class ScatterChartPainter extends CustomPainter {
   final ScatterChartConfig config;
   final int selectedPointIndex;
+  final ChartScale yScale;
 
-  ScatterChartPainter({required this.config, required this.selectedPointIndex});
+  ScatterChartPainter({
+    required this.config,
+    required this.selectedPointIndex,
+    required this.yScale,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -73,7 +79,10 @@ class ScatterChartPainter extends CustomPainter {
         oldDelegate.config.minY != config.minY ||
         oldDelegate.config.maxY != config.maxY ||
         oldDelegate.config.dotSize != config.dotSize ||
-        oldDelegate.config.series != config.series;
+        oldDelegate.config.series != config.series ||
+        oldDelegate.yScale.min != yScale.min ||
+        oldDelegate.yScale.max != yScale.max ||
+        oldDelegate.yScale.factor != yScale.factor;
   }
 
   double _mapX(double value, double width) {
@@ -83,9 +92,12 @@ class ScatterChartPainter extends CustomPainter {
   }
 
   double _mapY(double value, double height) {
-    final span = config.maxY - config.minY;
+    final min = yScale.scaleValue(config.minY);
+    final max = yScale.scaleValue(config.maxY);
+    final scaledValue = yScale.scaleValue(value);
+    final span = max - min;
     if (!span.isFinite || span <= 0) return height / 2;
-    return (height - (((value - config.minY) / span).clamp(0.0, 1.0) * height))
+    return (height - (((scaledValue - min) / span).clamp(0.0, 1.0) * height))
         .toDouble();
   }
 }

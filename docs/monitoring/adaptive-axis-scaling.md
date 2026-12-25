@@ -1,7 +1,7 @@
 # Adaptive numeric chart scaling
 
-The line chart uses `ChartScale` to compute a readable Y domain and ticks from
-the visible raw data. Scaling is a presentation transform: source values,
+Line, Area, and Scatter charts share the common `charts/common/chart_scale.dart` `ChartScale` utility to compute readable Y domains
+and ticks from their data. Scaling is a presentation transform: source values,
 tooltips, hit-test payloads, and application callbacks remain in original units.
 
 ## Behavior
@@ -17,6 +17,11 @@ tooltips, hit-test payloads, and application callbacks remain in original units.
 - Large values are compacted to k, M, and B display units.
 - Negative and constant-valued series are supported.
 - Tick positions, grid lines, and labels share the same computed tick set.
+- Area fills use the zero-value baseline when zero is inside the domain; otherwise
+  the fill closes at the nearest visible boundary.
+- Scatter point rendering, hit-testing, and horizontal grid positions share the
+  same transformed Y domain. Zoom and pan retain raw data coordinates, and
+  visible tick intervals are recalculated for the zoomed viewport.
 
 ## Example
 
@@ -27,8 +32,11 @@ LineChartConfig(
 )
 ```
 
-A sample value of 0.18 is plotted as 180 and the axis caption is `ms`.
-The tooltip still reports 0.18 in the original data unit.
+A sample value of 0.18 is plotted as 180 and the axis unit resolves to `ms`.
+The tooltip still reports 0.18 in the original data unit. Area charts use the
+same scale for their line, fill geometry, grid, and labels. Scatter charts
+apply the same presentation transform to point coordinates and grid placement;
+their zoom/pan state and tooltip payloads remain in raw data units.
 
 For fractions, configure `ChartAxisConfig.percent()`; a raw value of 0.75 is
 plotted and labeled as 75%.
@@ -41,6 +49,7 @@ plotted and labeled as 75%.
 
 ## Performance
 
-The scale is calculated once per widget build from the already visible index
-range. The painter receives an immutable scale object. No additional animation
+The scale is calculated once per widget build from chart data. Painters receive
+an immutable scale object; scatter reuses that object for point painting, hit
+testing, and grid placement. No additional animation
 controller, timer, stream, or per-frame data scan is introduced.

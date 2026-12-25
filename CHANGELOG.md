@@ -1,3 +1,19 @@
+## 0.1.4
+
+- Integrate revisioned immutable monitoring window snapshots with the monitoring time-series adapter.
+- Use the public tenun_core.dart API barrel for monitoring contracts.
+- Require tenun_core 0.1.5 for the revisioned snapshot API.
+
+## Unreleased
+
+- Add host-controlled monitoring point selection with original-sample mapping and hover-exit clearing.
+
+- Add a static monitoring KPI card backed by tenun_core monitoring contracts.
+- Add a Lite monitoring time-series adapter with threshold, min/max, moving-average, and supplied percentile overlays.
+- Add shared unit-aware axis scaling for latency, percentages, and large values.
+- Add controlled monitoring time-range presets, bounded min/max history downsampling, and previous-period comparison.
+- Export monitoring adapters through focused and root entrypoints.
+
 ## 0.1.1
 
 - Add documentation
@@ -10,4 +26,4 @@
 
 ## 0.1.3
 
-- Change to FontWeight again
+- Change FontWeight again

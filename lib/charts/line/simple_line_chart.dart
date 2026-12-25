@@ -16,6 +16,9 @@ typedef SimpleTrendTooltipBuilder =
 typedef SimpleTrendPointTapCallback =
     void Function(String label, List<SimpleTrendTooltipItem> items, int index);
 
+/// Reports the active point index as the pointer moves or leaves the plot.
+typedef SimpleTrendActivePointCallback = void Function(int? index);
+
 enum SimpleTrendChartStyle { elegant, modern, professional, education, trendy }
 
 enum SimpleTrendLineStyle { solid, dashed, dotted }
@@ -87,6 +90,10 @@ class SimpleLineChart extends StatelessWidget {
   final int gridLineCount;
   final SimpleTrendValueFormatter? valueFormatter;
   final SimpleTrendPointTapCallback? onPointTap;
+  /// Optional controlled active point. Supply [onActivePointIndexChanged] to
+  /// keep selection state in the host; otherwise the chart manages it locally.
+  final int? activePointIndex;
+  final SimpleTrendActivePointCallback? onActivePointIndexChanged;
   final SimpleTrendTooltipBuilder? tooltipBuilder;
   final WidgetBuilder? emptyBuilder;
   final String? semanticLabel;
@@ -124,6 +131,8 @@ class SimpleLineChart extends StatelessWidget {
     this.gridLineCount = 4,
     this.valueFormatter,
     this.onPointTap,
+    this.activePointIndex,
+    this.onActivePointIndexChanged,
     this.tooltipBuilder,
     this.emptyBuilder,
     this.semanticLabel,
@@ -227,6 +236,8 @@ class SimpleLineChart extends StatelessWidget {
             gridLineCount: gridLineCount,
             valueFormatter: resolvedValueFormatter,
             onPointTap: onPointTap,
+            activePointIndex: activePointIndex,
+            onActivePointIndexChanged: onActivePointIndexChanged,
             tooltipBuilder: tooltipBuilder,
             animationDuration: animationDuration,
             animationCurve: animationCurve,
@@ -313,6 +324,8 @@ class _SimpleTrendChartView extends StatefulWidget {
   final int gridLineCount;
   final SimpleTrendValueFormatter valueFormatter;
   final SimpleTrendPointTapCallback? onPointTap;
+  final int? activePointIndex;
+  final SimpleTrendActivePointCallback? onActivePointIndexChanged;
   final SimpleTrendTooltipBuilder? tooltipBuilder;
   final Duration animationDuration;
   final Curve animationCurve;
@@ -347,6 +360,8 @@ class _SimpleTrendChartView extends StatefulWidget {
     required this.gridLineCount,
     required this.valueFormatter,
     required this.onPointTap,
+    required this.activePointIndex,
+    required this.onActivePointIndexChanged,
     required this.tooltipBuilder,
     required this.animationDuration,
     required this.animationCurve,
@@ -358,11 +373,22 @@ class _SimpleTrendChartView extends StatefulWidget {
 
 class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
   int? _activeIndex;
+  int? _lastReportedActiveIndex;
 
   @override
   Widget build(BuildContext context) {
     final hasLegend = widget.showLegend && widget.series.length > 1;
-    final interactionEnabled = widget.showTooltip || widget.onPointTap != null;
+    final candidateIndex = widget.onActivePointIndexChanged == null
+        ? _activeIndex
+        : widget.activePointIndex;
+    final activeIndex = candidateIndex != null &&
+            candidateIndex >= 0 &&
+            candidateIndex < _maxPointCount()
+        ? candidateIndex
+        : null;
+    final interactionEnabled = widget.showTooltip ||
+        widget.onPointTap != null ||
+        widget.onActivePointIndexChanged != null;
 
     return SizedBox(
       width: widget.width,
@@ -373,43 +399,50 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final size = Size(constraints.maxWidth, constraints.maxHeight);
-                final chart = TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: 1),
-                  duration: widget.animationDuration,
-                  curve: widget.animationCurve,
-                  builder: (context, progress, child) {
-                    return CustomPaint(
-                      painter: _SimpleTrendChartPainter(
-                        series: widget.series,
-                        minValue: widget.minValue,
-                        maxValue: widget.maxValue,
-                        padding: widget.padding,
-                        palette: widget.palette,
-                        fillColor: widget.fillColor,
-                        gridColor: widget.gridColor,
-                        axisColor: widget.axisColor,
-                        labelStyle: widget.labelStyle,
-                        valueStyle: widget.valueStyle,
-                        includeZero: widget.includeZero,
-                        showGrid: widget.showGrid,
-                        showDots: widget.showDots,
-                        showValues: widget.showValues,
-                        showArea: widget.showArea,
-                        referenceLines: widget.referenceLines,
-                        referenceBands: widget.referenceBands,
-                        smooth: widget.smooth,
-                        strokeWidth: widget.strokeWidth,
-                        dotRadius: widget.dotRadius,
-                        fillOpacity: widget.fillOpacity,
-                        useGradient: widget.useGradient,
-                        gridLineCount: widget.gridLineCount,
-                        valueFormatter: widget.valueFormatter,
-                        activeIndex: _activeIndex,
-                        progress: progress,
-                      ),
-                    );
-                  },
-                );
+                Widget buildChart(double progress) {
+                  return CustomPaint(
+                    painter: _SimpleTrendChartPainter(
+                      series: widget.series,
+                      minValue: widget.minValue,
+                      maxValue: widget.maxValue,
+                      padding: widget.padding,
+                      palette: widget.palette,
+                      fillColor: widget.fillColor,
+                      gridColor: widget.gridColor,
+                      axisColor: widget.axisColor,
+                      labelStyle: widget.labelStyle,
+                      valueStyle: widget.valueStyle,
+                      includeZero: widget.includeZero,
+                      showGrid: widget.showGrid,
+                      showDots: widget.showDots,
+                      showValues: widget.showValues,
+                      showArea: widget.showArea,
+                      referenceLines: widget.referenceLines,
+                      referenceBands: widget.referenceBands,
+                      smooth: widget.smooth,
+                      strokeWidth: widget.strokeWidth,
+                      dotRadius: widget.dotRadius,
+                      fillOpacity: widget.fillOpacity,
+                      useGradient: widget.useGradient,
+                      gridLineCount: widget.gridLineCount,
+                      valueFormatter: widget.valueFormatter,
+                      activeIndex: activeIndex,
+                      progress: progress,
+                    ),
+                  );
+                }
+
+                // A zero duration is a true static path: no animation widget
+                // or ticker is allocated for Lite/monitoring dashboards.
+                final chart = widget.animationDuration == Duration.zero
+                    ? buildChart(1)
+                    : TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: 1),
+                        duration: widget.animationDuration,
+                        curve: widget.animationCurve,
+                        builder: (context, progress, child) =>
+                            buildChart(progress),
+                      );
 
                 if (!interactionEnabled) return chart;
 
@@ -440,8 +473,8 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
                         ),
                       ),
                     ),
-                    if (widget.showTooltip && _activeIndex != null)
-                      _buildTooltip(context, size, _activeIndex!),
+                    if (widget.showTooltip && activeIndex != null)
+                      _buildTooltip(context, size, activeIndex),
                   ],
                 );
               },
@@ -454,6 +487,14 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
   }
 
   void _setActive(int? index) {
+    final onChanged = widget.onActivePointIndexChanged;
+    if (onChanged != null) {
+      // Deduplicate pointer events independently of the host's rebuild timing.
+      if (_lastReportedActiveIndex == index) return;
+      _lastReportedActiveIndex = index;
+      onChanged(index);
+      return;
+    }
     if (_activeIndex == index) return;
     setState(() => _activeIndex = index);
   }

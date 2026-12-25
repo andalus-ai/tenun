@@ -7,6 +7,7 @@ import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
+import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/tooltip.dart';
 import 'package:tenun_core/core/zoom/chart_zoom_viewport.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -16,11 +17,12 @@ import '../common/cartesian_hit_test_index.dart';
 import '../common/cartesian_tooltip_card.dart';
 import '../common/cartesian_tooltip_overlay.dart';
 import 'line_config.dart';
-import 'chart_scale.dart';
+import '../common/chart_scale.dart';
 
 class LineChartWidget extends StatefulWidget {
   final LineChartConfig config;
   final ChartAnimationPreset animationPreset;
+
   /// Optional host-provided visibility signal for pausing offscreen animation.
   /// Static/reduced-motion charts do not subscribe to this listenable.
   final ValueListenable<bool>? visibilityListenable;
@@ -174,20 +176,19 @@ class _LineChartWidgetState extends State<LineChartWidget>
         .visibleIndexRange(totalLength);
     final startIndex = visibleRange.start;
     final endIndex = visibleRange.end;
-    final visibleValues = <double>[
-      for (final series in config.series)
-        if (series.data != null)
-          for (var i = startIndex; i <= endIndex && i < series.data!.length; i++)
-            ChartDataValueReader.yValue(series.data![i]),
-    ];
+    final processed = ChartDataProcessor.process(
+      config.series,
+      startIndex: startIndex,
+      endIndex: endIndex,
+      renderThreshold: 300,
+    );
     final axisConfig = config.yAxisConfig;
-    final scaleMode = config.maxY > 0 ||
-            axisConfig?.min != null ||
-            axisConfig?.max != null
+    final scaleMode =
+        config.maxY > 0 || axisConfig?.min != null || axisConfig?.max != null
         ? ChartScaleMode.fixed
         : ChartScaleMode.auto;
     final yScale = ChartScale.fromValues(
-      visibleValues,
+      [processed.stats.globalMin, processed.stats.globalMax],
       unit: axisConfig?.label,
       mode: scaleMode,
       fixedMin: axisConfig?.min ?? (config.maxY > 0 ? 0 : null),
@@ -215,35 +216,37 @@ class _LineChartWidgetState extends State<LineChartWidget>
           child: CartesianInteractionSurface(
             key: _chartKey,
             semanticsLabel: 'Line chart',
-              onHover: config.tooltip?.show == true &&
-                      config.tooltip?.trigger != TooltipTrigger.none
-                  ? (position) => _activePainter?.hitTest(position)
-                  : null,
-              onTap: config.tooltip?.show == true &&
-                      config.tooltip?.trigger != TooltipTrigger.none
-                  ? (position) => _activePainter?.hitTest(position)
-                  : null,
-              onExit: _hideTooltip,
-              onDismiss: _hideTooltip,
-              keyboardItemCount: () =>
-                  config.tooltip?.show == true &&
-                          config.tooltip?.trigger != TooltipTrigger.none
-                      ? (_activePainter?.keyboardSelectionCount ?? 0)
-                      : 0,
-              onKeyboardSelect: (index) =>
-                  _activePainter?.hitTestKeyboardSelection(index),
+            onHover:
+                config.tooltip?.show == true &&
+                    config.tooltip?.trigger != TooltipTrigger.none
+                ? (position) => _activePainter?.hitTest(position)
+                : null,
+            onTap:
+                config.tooltip?.show == true &&
+                    config.tooltip?.trigger != TooltipTrigger.none
+                ? (position) => _activePainter?.hitTest(position)
+                : null,
+            onExit: _hideTooltip,
+            onDismiss: _hideTooltip,
+            keyboardItemCount: () =>
+                config.tooltip?.show == true &&
+                    config.tooltip?.trigger != TooltipTrigger.none
+                ? (_activePainter?.keyboardSelectionCount ?? 0)
+                : 0,
+            onKeyboardSelect: (index) =>
+                _activePainter?.hitTestKeyboardSelection(index),
             child: CustomPaint(
-                size: Size.infinite,
-                painter: _activePainter = LineChartPainter(
-                  config: config,
-                  yScale: yScale,
-                  startIndex: startIndex,
-                  endIndex: endIndex,
-                  progress: _animation.value,
-                  repaintAnimation: _anim?.animation,
-                  configSignature: _configSignature,
-                  onHover: _showTooltip,
-                ),
+              size: Size.infinite,
+              painter: _activePainter = LineChartPainter(
+                config: config,
+                yScale: yScale,
+                startIndex: startIndex,
+                endIndex: endIndex,
+                progress: _animation.value,
+                repaintAnimation: _anim?.animation,
+                configSignature: _configSignature,
+                onHover: _showTooltip,
+              ),
             ),
           ),
         ),
@@ -252,7 +255,6 @@ class _LineChartWidgetState extends State<LineChartWidget>
       ],
     );
   }
-
 
   void _showTooltip(Object? rawData) {
     if (rawData is! _LineTooltipData) {
@@ -275,13 +277,17 @@ class _LineChartWidgetState extends State<LineChartWidget>
             config: widget.config.tooltip,
             title: data.label,
             width: 176,
-            items: data.points.map((point) => CartesianTooltipItem(
-              name: point.seriesName,
-              value: point.value.toStringAsFixed(
-                widget.config.tooltip?.precision ?? 2,
-              ),
-              color: point.color,
-            )).toList(growable: false),
+            items: data.points
+                .map(
+                  (point) => CartesianTooltipItem(
+                    name: point.seriesName,
+                    value: point.value.toStringAsFixed(
+                      widget.config.tooltip?.precision ?? 2,
+                    ),
+                    color: point.color,
+                  ),
+                )
+                .toList(growable: false),
           ),
         ),
       ),
@@ -415,47 +421,54 @@ class LineChartPainter extends CustomPainter {
       for (int j = startIndex; j <= endIndex && j < series.data!.length; j++) {
         final value = ChartDataValueReader.yValue(series.data![j]);
         final x = viewport.indexToCanvasX(j - startIndex);
-        final y = viewport.dataYToCanvasY((yScale.min + (yScale.scaleValue(value) - yScale.min) * _currentProgress));
+        final scaledY =
+            yScale.min +
+            (yScale.scaleValue(value) - yScale.min) * _currentProgress;
+        final y = viewport.dataYToCanvasY(scaledY);
         points.add(Offset(x, y));
         if (onHover != null && x.isFinite) {
-          final axisLabel = config.xAxis?.data != null &&
-                  j < config.xAxis!.data!.length
+          final axisLabel =
+              config.xAxis?.data != null && j < config.xAxis!.data!.length
               ? config.xAxis!.data![j].toString()
-              : series.dataLabels != null &&
-                    j < series.dataLabels!.length
-                  ? series.dataLabels![j]
-                  : j.toString();
-          _axisHitTests.add(CartesianHitTestEntry<_LineAxisHitData>(
-            bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
-            data: _LineAxisHitData(index: j, label: axisLabel),
-            priority: i,
-          ));
+              : series.dataLabels != null && j < series.dataLabels!.length
+              ? series.dataLabels![j]
+              : j.toString();
+          _axisHitTests.add(
+            CartesianHitTestEntry<_LineAxisHitData>(
+              bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
+              data: _LineAxisHitData(index: j, label: axisLabel),
+              priority: i,
+            ),
+          );
         }
         if (onHover != null && x.isFinite && y.isFinite) {
-          final label = config.xAxis?.data != null &&
-                  j < config.xAxis!.data!.length
+          final label =
+              config.xAxis?.data != null && j < config.xAxis!.data!.length
               ? config.xAxis!.data![j].toString()
-              : series.dataLabels != null &&
-                    j < series.dataLabels!.length
-                  ? series.dataLabels![j]
-                  : j.toString();
-          final dotRadius = (config.showDots ? config.dotSize / 2 : 0.0)
-              .clamp(0.0, 12.0);
-          _hitTests.add(CartesianHitTestEntry<_LinePointHitData>(
-            bounds: Rect.fromCircle(
-              center: Offset(x, y),
-              radius: dotRadius < 8 ? 8 : dotRadius + 6,
+              : series.dataLabels != null && j < series.dataLabels!.length
+              ? series.dataLabels![j]
+              : j.toString();
+          final dotRadius = (config.showDots ? config.dotSize / 2 : 0.0).clamp(
+            0.0,
+            12.0,
+          );
+          _hitTests.add(
+            CartesianHitTestEntry<_LinePointHitData>(
+              bounds: Rect.fromCircle(
+                center: Offset(x, y),
+                radius: dotRadius < 8 ? 8 : dotRadius + 6,
+              ),
+              data: _LinePointHitData(
+                index: j,
+                seriesIndex: i,
+                label: label,
+                seriesName: series.name ?? 'Series ${i + 1}',
+                value: value,
+                color: color,
+              ),
+              priority: i,
             ),
-            data: _LinePointHitData(
-              index: j,
-              seriesIndex: i,
-              label: label,
-              seriesName: series.name ?? 'Series ${i + 1}',
-              value: value,
-              color: color,
-            ),
-            priority: i,
-          ));
+          );
         }
       }
 
@@ -642,18 +655,23 @@ class LineChartPainter extends CustomPainter {
     final unit = yScale.unit;
     if (unit != null && unit.isNotEmpty) {
       final caption = TextPainter(
-        text: TextSpan(text: unit, style: const TextStyle(color: Colors.grey, fontSize: 9)),
+        text: TextSpan(
+          text: unit,
+          style: const TextStyle(color: Colors.grey, fontSize: 9),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       caption.paint(canvas, Offset(5, 2));
     }
   }
 
-
   /// Number of renderer-owned hit regions available to keyboard navigation.
   int get keyboardSelectionCount {
     if (config.tooltip?.trigger == TooltipTrigger.axis) {
-      return _axisHitTests.entries.map((entry) => entry.data.index).toSet().length;
+      return _axisHitTests.entries
+          .map((entry) => entry.data.index)
+          .toSet()
+          .length;
     }
     return _hitTests.length;
   }
@@ -661,12 +679,15 @@ class LineChartPainter extends CustomPainter {
   /// Selects a hit region by category/paint order for keyboard navigation.
   bool hitTestKeyboardSelection(int selectionIndex) {
     if (config.tooltip?.trigger == TooltipTrigger.axis) {
-      final categories = _axisHitTests.entries
-          .map((entry) => entry.data.index)
-          .toSet()
-          .toList()
-        ..sort();
-      if (selectionIndex < 0 || selectionIndex >= categories.length) return false;
+      final categories =
+          _axisHitTests.entries
+              .map((entry) => entry.data.index)
+              .toSet()
+              .toList()
+            ..sort();
+      if (selectionIndex < 0 || selectionIndex >= categories.length) {
+        return false;
+      }
       final entry = _axisHitTests.entries.firstWhere(
         (candidate) => candidate.data.index == categories[selectionIndex],
       );
@@ -689,18 +710,26 @@ class LineChartPainter extends CustomPainter {
           .where((entry) => entry.data.index == axisHit.data.index)
           .map((entry) => entry.data)
           .toList(growable: false);
-      onHover?.call(_LineTooltipData(
-        label: axisHit.data.label,
-        points: points,
-        anchor: position,
-      ));
+      onHover?.call(
+        _LineTooltipData(
+          label: axisHit.data.label,
+          points: points,
+          anchor: position,
+        ),
+      );
       return points.isNotEmpty;
     }
 
     final hit = _hitTests.firstAt(position);
-    onHover?.call(hit == null
-        ? null
-        : _LineTooltipData(label: hit.data.label, points: [hit.data], anchor: position));
+    onHover?.call(
+      hit == null
+          ? null
+          : _LineTooltipData(
+              label: hit.data.label,
+              points: [hit.data],
+              anchor: position,
+            ),
+    );
     return hit != null;
   }
 
