@@ -100,7 +100,10 @@ class MonitoringTimeHeatmapData {
       final day = DateTime.utc(timestamp.year, timestamp.month, timestamp.day);
       final dayIndex = day.difference(start).inDays;
       if (dayIndex < 0 || dayIndex >= dayCount) continue;
-      buckets[dayIndex * 24 + timestamp.hour].add(sample.value, timestamp);
+      buckets[dayIndex * 24 + timestamp.hour].add(
+        sample.value,
+        timestamp,
+      );
     }
 
     final values = <double>[];
@@ -111,7 +114,12 @@ class MonitoringTimeHeatmapData {
         if (bucket.count == 0) continue;
         final value = bucket.value(aggregation);
         values.add(value);
-        rawCells.add((day: day, hour: hour, value: value, count: bucket.count));
+        rawCells.add((
+          day: day,
+          hour: hour,
+          value: value,
+          count: bucket.count,
+        ));
       }
     }
 
@@ -120,6 +128,8 @@ class MonitoringTimeHeatmapData {
       values: values,
     );
     final scaledValues = values.map(scale.scale).toList(growable: false);
+    final minimum = scaledValues.reduce((a, b) => a < b ? a : b);
+    final maximum = scaledValues.reduce((a, b) => a > b ? a : b);
     final axisRange = scale.range;
 
     return MonitoringTimeHeatmapData._(
@@ -171,13 +181,14 @@ class _MonitoringHourBucket {
     }
   }
 
-  double value(MonitoringHeatmapAggregation aggregation) =>
-      switch (aggregation) {
-        MonitoringHeatmapAggregation.average => sum / count,
-        MonitoringHeatmapAggregation.minimum => minimum,
-        MonitoringHeatmapAggregation.maximum => maximum,
-        MonitoringHeatmapAggregation.last => last,
-      };
+  double value(MonitoringHeatmapAggregation aggregation) => switch (
+    aggregation
+  ) {
+    MonitoringHeatmapAggregation.average => sum / count,
+    MonitoringHeatmapAggregation.minimum => minimum,
+    MonitoringHeatmapAggregation.maximum => maximum,
+    MonitoringHeatmapAggregation.last => last,
+  };
 }
 
 /// Day-by-hour monitoring heatmap backed by Tenun's existing Lite heatmap.
@@ -281,11 +292,7 @@ class MonitoringTimeHeatmapChart extends StatelessWidget {
 
   static String _formatValue(double value) {
     final abs = value.abs();
-    final digits = abs >= 100
-        ? 0
-        : abs >= 10
-        ? 1
-        : 2;
+    final digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
     return value.toStringAsFixed(digits);
   }
 }

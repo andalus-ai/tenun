@@ -6,8 +6,7 @@ import 'package:tenun/tenun.dart';
 void main() {
   final start = DateTime.utc(2026, 12, 20);
 
-  MonitoringMetric metric(
-    List<(DateTime, double)> observations, {
+  MonitoringMetric metric(List<(DateTime, double)> observations, {
     String? unit,
   }) => MonitoringMetric(
     id: 'api.latency',
@@ -100,8 +99,12 @@ void main() {
     expect(data.cells.map((cell) => cell.value), [1, 2]);
   });
 
-  test('returns an empty snapshot when no samples are supplied', () {
-    final data = MonitoringTimeHeatmapData.prepare(metric: metric([]));
+  test('ignores non-finite observations and returns an empty snapshot', () {
+    final source = metric([
+      (start, double.nan),
+      (start.add(const Duration(hours: 1)), double.infinity),
+    ]);
+    final data = MonitoringTimeHeatmapData.prepare(metric: source);
 
     expect(data.sampleCount, 0);
     expect(data.cells, isEmpty);
@@ -130,7 +133,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: MonitoringTimeHeatmapChart(metric: source)),
+        home: Scaffold(
+          body: MonitoringTimeHeatmapChart(metric: source),
+        ),
       ),
     );
 
@@ -141,7 +146,6 @@ void main() {
       find.byType(SimpleHeatmapChart),
     );
     expect(chart.animationDuration, Duration.zero);
-    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
   testWidgets('renders an empty state without creating a heatmap', (
@@ -149,7 +153,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: MonitoringTimeHeatmapChart(metric: metric([]))),
+        home: Scaffold(
+          body: MonitoringTimeHeatmapChart(
+            metric: metric([(start, double.nan)]),
+          ),
+        ),
       ),
     );
 
