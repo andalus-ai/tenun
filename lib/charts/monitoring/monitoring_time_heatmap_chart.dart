@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 import '../heatmap/simple_heatmap_chart.dart';
 import 'monitoring_chart_scale.dart';
 import 'monitoring_history.dart';
 
 /// Aggregation applied to observations that fall within the same UTC hour.
-enum MonitoringHeatmapAggregation {
-  average,
-  minimum,
-  maximum,
-  last,
-}
+enum MonitoringHeatmapAggregation { average, minimum, maximum, last }
 
 /// Prepared day-by-hour matrix for one immutable monitoring metric snapshot.
 class MonitoringTimeHeatmapData {

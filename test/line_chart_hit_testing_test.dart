@@ -2,7 +2,7 @@ import 'dart:ui' show PictureRecorder;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tenun/charts/line/chart_scale.dart';
+import 'package:tenun/charts/common/chart_scale.dart';
 import 'package:tenun/charts/line/line_chart.dart';
 import 'package:tenun/charts/line/line_config.dart';
 import 'package:tenun_core/core/chart_type.dart';

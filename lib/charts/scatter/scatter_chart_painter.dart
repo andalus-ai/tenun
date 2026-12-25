@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 
-import '../line/chart_scale.dart';
+import '../common/chart_scale.dart';
 import 'scatter_config.dart';
 
 class ScatterChartPainter extends CustomPainter {

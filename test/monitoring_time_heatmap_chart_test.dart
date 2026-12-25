@@ -11,7 +11,9 @@ void main() {
   }) => MonitoringMetric(
     id: 'api.latency',
     name: 'API latency',
-    value: observations.isEmpty ? 0 : observations.last.$2,
+    value: observations.isEmpty || !observations.last.$2.isFinite
+        ? 0
+        : observations.last.$2,
     unit: unit,
     updatedAt: start,
     samples: [

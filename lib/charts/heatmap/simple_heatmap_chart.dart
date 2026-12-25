@@ -308,38 +308,44 @@ class _SimpleHeatmapChartViewState extends State<_SimpleHeatmapChartView> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final size = Size(constraints.maxWidth, constraints.maxHeight);
-          final chart = TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: 1),
-            duration: widget.animationDuration,
-            curve: widget.animationCurve,
-            builder: (context, progress, child) {
-              return CustomPaint(
-                painter: _SimpleHeatmapPainter(
-                  grid: widget.grid,
-                  padding: widget.padding,
-                  lowColor: widget.lowColor,
-                  highColor: widget.highColor,
-                  emptyColor: widget.emptyColor,
-                  gridColor: widget.gridColor,
-                  activeColor: widget.activeColor,
-                  labelStyle: widget.labelStyle,
-                  valueStyle: widget.valueStyle,
-                  showGrid: widget.showGrid,
-                  showXLabels: widget.showXLabels,
-                  showYLabels: widget.showYLabels,
-                  showValues: widget.showValues,
-                  showLegend: widget.showLegend,
-                  showActiveCell: widget.showActiveCell,
-                  cellGap: widget.cellGap,
-                  cellRadius: widget.cellRadius,
-                  valueFormatter: widget.valueFormatter,
-                  activeRow: _activeRow,
-                  activeColumn: _activeColumn,
-                  progress: progress,
-                ),
-              );
-            },
-          );
+          Widget buildChart(double progress) {
+            return CustomPaint(
+              painter: _SimpleHeatmapPainter(
+                grid: widget.grid,
+                padding: widget.padding,
+                lowColor: widget.lowColor,
+                highColor: widget.highColor,
+                emptyColor: widget.emptyColor,
+                gridColor: widget.gridColor,
+                activeColor: widget.activeColor,
+                labelStyle: widget.labelStyle,
+                valueStyle: widget.valueStyle,
+                showGrid: widget.showGrid,
+                showXLabels: widget.showXLabels,
+                showYLabels: widget.showYLabels,
+                showValues: widget.showValues,
+                showLegend: widget.showLegend,
+                showActiveCell: widget.showActiveCell,
+                cellGap: widget.cellGap,
+                cellRadius: widget.cellRadius,
+                valueFormatter: widget.valueFormatter,
+                activeRow: _activeRow,
+                activeColumn: _activeColumn,
+                progress: progress,
+              ),
+            );
+          }
+
+          // A zero duration is a true static path: do not allocate an
+          // animation widget or ticker for Lite/monitoring dashboards.
+          final chart = widget.animationDuration == Duration.zero
+              ? buildChart(1)
+              : TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: 1),
+                  duration: widget.animationDuration,
+                  curve: widget.animationCurve,
+                  builder: (context, progress, child) => buildChart(progress),
+                );
 
           if (!interactionEnabled) return chart;
 

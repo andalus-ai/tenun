@@ -64,20 +64,20 @@ class _CartesianInteractionSurfaceState
       return KeyEventResult.ignored;
     }
 
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.space) {
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
       final index = _selectedIndex < 0 ? 0 : _selectedIndex;
       _select(index);
       return KeyEventResult.handled;
     }
 
-    final delta = key == LogicalKeyboardKey.arrowRight ||
+    final delta =
+        key == LogicalKeyboardKey.arrowRight ||
             key == LogicalKeyboardKey.arrowDown
         ? 1
         : key == LogicalKeyboardKey.arrowLeft ||
-                key == LogicalKeyboardKey.arrowUp
-            ? -1
-            : 0;
+              key == LogicalKeyboardKey.arrowUp
+        ? -1
+        : 0;
     if (delta == 0) return KeyEventResult.ignored;
 
     final next = _selectedIndex < 0
@@ -103,7 +103,8 @@ class _CartesianInteractionSurfaceState
     return Semantics(
       container: true,
       label: widget.semanticsLabel,
-      hint: 'Tap a data point or use the arrow keys to explore values. '
+      hint:
+          'Tap a data point or use the arrow keys to explore values. '
           'Press Enter or Space to select, and Escape to dismiss.',
       focusable: true,
       child: Focus(
@@ -127,7 +128,7 @@ class _CartesianInteractionSurfaceState
             onExit: widget.onExit == null ? null : (_) => widget.onExit!(),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: widget.onTap == null ? null : _handleTapDown,
+              onTapDown: _handleTapDown,
               child: widget.child,
             ),
           ),
