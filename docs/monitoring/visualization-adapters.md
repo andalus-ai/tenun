@@ -28,11 +28,79 @@
 - Previous-period comparison maps current sample positions to the equivalent elapsed-time positions in the immediately preceding window and linearly interpolates between previous observations. It is shown only when a range and previous-period samples are supplied.
 - Existing caller-supplied overlays retain their original sample-index alignment through filtering and downsampling.
 
+## M5: value distribution histogram
+
+`MonitoringDistributionChart` adapts the metric's immutable sample snapshot to the existing lightweight `SimpleBarChart` renderer. It bins finite observations in linear time without sorting or retaining a second copy of the host snapshot.
+
+- The default is 20 bins, bounded to 1–100; the chart uses `Duration.zero` so it stays on the ticker-free static path.
+- The selected `MonitoringTimeRange` is applied inclusively before binning.
+- Values are normalized through the shared `ChartScale` adapter, so seconds display as milliseconds and fractional percentages display as percentages.
+- Constant-valued datasets receive a small padded domain; the maximum observation is included in the final bucket.
+- The host still owns collection, aggregation policy, retention, and refresh cadence. Tenun does not estimate a distribution from downsampled line-chart points.
+
+## M6: time-bucket heatmap
+
+`MonitoringTimeHeatmapChart` groups finite metric observations into a UTC day-by-hour matrix and delegates rendering to the existing Lite `SimpleHeatmapChart`.
+
+- Supports average (default), minimum, maximum, and last-chronological-value aggregation per hour.
+- Applies the optional `MonitoringTimeRange` inclusively and uses the same shared monitoring unit scale as the time-series adapter.
+- Limits the rendered window to 90 days by default (configurable up to 366) to bound the matrix to at most 8,784 cells.
+- Missing hours remain empty cells; non-finite samples are ignored. `last` means latest timestamp, not last item in input order.
+- Rendering is static (`Duration.zero`). The host owns collection, retention, refresh cadence, and any conversion from its preferred timezone to UTC.
+
 ## Ownership boundary
 
 The host application owns collection, polling, streaming, retention, alert delivery, aggregation, server-side percentile computation, and refresh cadence. Tenun performs deterministic presentation preparation on immutable snapshots. Static rendering remains the default; no background task, timer, stream subscription, or cache is created by these adapters.
 
 
+## Controlled point interaction (M5)
+
+`MonitoringTimeSeriesChart` exposes `activePointIndex` and
+`onActivePointChanged` for host-controlled crosshair/point selection. The index
+is relative to the prepared (filtered/downsampled) history shown by the chart;
+the callback returns a `MonitoringHistoryPoint`, including its original
+`sourceIndex`, so hosts can map a selected or hovered point back to their
+unfiltered metric snapshot.
+
+When `onActivePointChanged` is supplied, the host owns the active selection and
+feeds the updated `activePointIndex` back into the widget. Without the callback,
+`SimpleLineChart` retains its existing local interaction behavior. Hovering
+updates the selection and leaving the chart clears it. Point taps continue to
+use the existing `onPointTap` API. This adds no polling, timers, streams, or
+additional renderer; setting `showTooltip: false` still permits a host to
+observe selection without rendering a tooltip.
+
+
+## M7: append-oriented live history
+
+Tenun consumes MonitoringMetricWindowSnapshot through the existing
+MonitoringTimeSeriesChart adapter; it does not own ingestion or a stream
+subscription.
+
+```dart
+final window = MonitoringMetricWindow(capacity: 240);
+window.appendAll(incomingSamples);
+
+// Reuse this object until the next successful window mutation.
+final snapshot = window.snapshot;
+final metricSnapshot = snapshot.toMetric(baseMetric: metricMetadata);
+
+MonitoringTimeSeriesChart(metric: metricSnapshot);
+```
+
+- snapshot.revision changes once per successful append, batch, replacement,
+  or clear operation. Hosts should coalesce incoming feed events and publish a
+  new metric/chart snapshot only when that revision changes.
+- Repeated window.snapshot reads within one revision return the same
+  immutable object; its sample list and extrema are stable.
+- toMetric preserves the base metric's identity, value, unit, description,
+  previous value, update time, and thresholds while replacing its sample list.
+- The chart still runs the existing bounded history reducer and Lite
+  SimpleLineChart. Snapshot reuse avoids repeated source-list materialization
+  between updates; it does not imply incremental chart preparation or
+  zero-copy rendering.
+- Historical corrections use replaceSamples; publish the resulting new
+  revision and rebuild prepared history. Static rendering remains the default.
 ## M6: time-bucket heatmap
 
 `MonitoringTimeBucketHeatmap` maps finite metric observations into UTC calendar-day rows and time-of-day columns, using the existing `SimpleHeatmapChart` renderer.

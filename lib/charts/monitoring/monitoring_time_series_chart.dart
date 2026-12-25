@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
+import 'package:flutter/material.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 import '../common/simple_chart_reference_line.dart';
 import '../line/simple_line_chart.dart';
@@ -49,6 +49,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   final bool showTooltip;
   final double height;
   final Duration animationDuration;
+  /// Active index in the prepared (filtered/downsampled) history.
+  final int? activePointIndex;
+  /// Reports the corresponding original history point, not a reduced index.
+  final ValueChanged<MonitoringHistoryPoint?>? onActivePointChanged;
 
   const MonitoringTimeSeriesChart({
     super.key,
@@ -68,6 +72,8 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     this.showTooltip = true,
     this.height = 240,
     this.animationDuration = Duration.zero,
+    this.activePointIndex,
+    this.onActivePointChanged,
   }) : assert(maxPoints >= 3),
        assert(movingAverageWindow >= 2),
        assert(height > 0);
@@ -87,7 +93,8 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         'and maxPoints.',
       );
     }
-    final history = preparedHistory?.points ??
+    final history =
+        preparedHistory?.points ??
         MonitoringHistoryReducer.prepare(
           metric: metric,
           range: timeRange,
@@ -126,7 +133,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
         ? MonitoringHistoryComparison.align(
             currentSamples: samples,
             previousSamples: previousPeriodSamples
-                .where((sample) => timeRange!.previousPeriod.contains(sample.timestamp))
+                .where(
+                  (sample) =>
+                      timeRange!.previousPeriod.contains(sample.timestamp),
+                )
                 .toList(growable: false),
             currentRange: timeRange!,
           )
@@ -135,9 +145,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     final rawValues = <double>[
       ...samples.map((sample) => sample.value),
       ...overlays.expand(
-        (overlay) => history.map(
-          (point) => overlay.values[point.sourceIndex],
-        ),
+        (overlay) => history.map((point) => overlay.values[point.sourceIndex]),
       ),
       ...comparisonValues,
       ..._thresholdValues(showThresholds ? metric.thresholds : null),
@@ -169,9 +177,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             for (var index = 0; index < history.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(
-                  overlay.values[history[index].sourceIndex],
-                ),
+                value: scale.scale(overlay.values[history[index].sourceIndex]),
               ),
           ],
           color: overlay.color,
@@ -292,6 +298,14 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             showValues: false,
             referenceLines: referenceLines,
             animationDuration: animationDuration,
+            activePointIndex: activePointIndex,
+            onActivePointIndexChanged: onActivePointChanged == null
+                ? null
+                : (index) => onActivePointChanged!(
+                    index == null || index < 0 || index >= history.length
+                        ? null
+                        : history[index],
+                  ),
             valueFormatter: _formatScaled,
             semanticLabel: '${metric.name} historical time series',
           ),
@@ -357,10 +371,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
       if (index >= window) sum -= samples[index - window].value;
       final count = index + 1 < window ? index + 1 : window;
       result.add(
-        SimpleTrendPoint(
-          label: labels[index],
-          value: scale.scale(sum / count),
-        ),
+        SimpleTrendPoint(label: labels[index], value: scale.scale(sum / count)),
       );
     }
     return result;

@@ -208,10 +208,38 @@ Tenun package CI validates against the declared published `tenun_core` constrain
 - See docs/monitoring/visualization-adapters.md.
 
 
-## Monitoring time-bucket heatmap
-- Build day/time monitoring matrices with `MonitoringTimeBucketHeatmap` and the existing `SimpleHeatmapChart`; do not add a monitoring-only painter or grid renderer.
-- Require an explicit `MonitoringTimeRange`, use UTC calendar-day boundaries, and bound output to at most 31 days × 96 buckets/day.
-- Keep aggregation explicit (mean/min/max/sum/count/last), ignore non-finite observations, and omit empty cells rather than filling them with zero.
-- Reuse `MonitoringChartScale` for value aggregations; count aggregation is a sample count and must not inherit the metric unit.
-- Keep the renderer static with `Duration.zero`; hosts own clocks, timezone presentation, collection, retention, and refresh cadence.
-- Test range boundaries, bucket placement, each aggregation mode, empty buckets, unit normalization, and static renderer reuse.
+## Controlled line-chart selection
+- Reuse `SimpleLineChart`'s existing hit testing and active-point painter state; do not add a second crosshair painter or point index.
+- When exposing selection through an adapter, keep the host in control via a value plus change callback. Translate reduced/filtered indexes back to original source indexes in the adapter.
+- Hover exit must emit a null selection. Interaction callbacks must remain optional so static/Lite charts allocate no extra work when unused.
+- Keep point selection independent from tooltip visibility; hosts may observe selection with tooltips disabled.
+## Monitoring distribution adapter
+- Use `MonitoringDistributionChart` for a frequency view of the exact finite samples supplied by `MonitoringMetric`; do not histogram a line-chart downsample or create a second metric model.
+- Reuse `MonitoringChartScale` for unit normalization and `SimpleBarChart` for rendering. Do not add a monitoring-only histogram painter.
+- Keep bin count bounded (1–100), computation linear in source samples, and rendering static/ticker-free by default.
+- Apply `MonitoringTimeRange` inclusively and include the maximum observation in the final bucket. Constant-valued inputs must use a non-zero domain.
+- Hosts own collection, retention, aggregation, and refresh cadence; the adapter must not poll, subscribe, or mutate metric snapshots.
+
+
+## Monitoring time heatmap
+- Use `MonitoringTimeHeatmapChart` for recurring day/hour patterns; keep the aggregation reducer separate from rendering and reuse `SimpleHeatmapChart`.
+- Group observations in UTC. Do not silently use the device timezone or change the meaning of a host-provided `MonitoringTimeRange`.
+- Ignore non-finite observations, preserve inclusive range boundaries, and define `last` by timestamp rather than source-list order.
+- Keep the matrix bounded to 366 days maximum and render with `Duration.zero` by default. Do not add timers, streams, polling, or hidden retention.
+- Reuse `MonitoringChartScale`; never create a monitoring-only heatmap painter or duplicate unit conversion.
+
+
+## Monitoring streaming adapter
+- Keep ingestion and scheduling host-owned. Tenun monitoring widgets consume
+  immutable Core metric snapshots; do not subscribe to streams or add timers.
+- Use MonitoringMetricWindow.snapshot as the immutable revision boundary.
+  Reuse the snapshot between revisions and publish a new chart metric only
+  when the revision changes.
+- Convert with snapshot.toMetric(baseMetric: ...) to retain metadata while
+  replacing the sample window. Rebuild MonitoringHistorySnapshot whenever
+  the metric snapshot identity changes.
+- Keep history reduction bounded by maxPoints and render through the existing
+  Lite chart family. Do not add a monitoring-specific painter.
+- The published dependency job must use a Core release that includes every
+  imported monitoring contract. Do not weaken CI or commit path overrides to
+  make latest-Core integration pass.

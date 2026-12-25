@@ -1,3 +1,9 @@
+## 0.1.4
+
+- Integrate revisioned immutable monitoring window snapshots with the monitoring time-series adapter.
+- Use the public tenun_core.dart API barrel for monitoring contracts.
+- Require tenun_core 0.1.5 for the revisioned snapshot API.
+
 ## Unreleased
 
 - Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.

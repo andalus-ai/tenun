@@ -1,6 +1,6 @@
 # Adaptive numeric chart scaling
 
-Line, Area, and Scatter charts use `ChartScale` to compute readable Y domains
+Line, Area, and Scatter charts share the common `charts/common/chart_scale.dart` `ChartScale` utility to compute readable Y domains
 and ticks from their data. Scaling is a presentation transform: source values,
 tooltips, hit-test payloads, and application callbacks remain in original units.
 
