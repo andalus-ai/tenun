@@ -11,6 +11,7 @@ export 'charts/area/area_chart_config.dart';
 export 'charts/area/simple_area_chart.dart';
 export 'charts/bar/bar.dart';
 export 'charts/line/line.dart';
+export 'charts/common/chart_scale.dart';
 export 'charts/scatter/scatter_chart.dart';
 export 'charts/scatter/scatter_chart_painter.dart';
 export 'charts/scatter/scatter_config.dart';

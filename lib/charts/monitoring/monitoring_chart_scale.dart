@@ -1,4 +1,4 @@
-import '../line/chart_scale.dart';
+import '../common/chart_scale.dart';
 
 /// Monitoring-specific adapter over Tenun's shared numeric axis scale.
 ///

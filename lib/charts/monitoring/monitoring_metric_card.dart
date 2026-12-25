@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 /// Lightweight KPI card for a [MonitoringMetric] snapshot.
 ///
@@ -76,10 +76,10 @@ class MonitoringMetricCard extends StatelessWidget {
       _trendLabel(),
     ].join(' ');
 
-    return Semantics(
-      container: true,
-      label: semanticsLabel,
-      child: Container(
+    return ChartAccessibilityOptions(
+      semanticLabel: semanticsLabel,
+    ).wrap(
+      Container(
         padding: padding,
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
@@ -184,6 +184,8 @@ class MonitoringMetricCard extends StatelessWidget {
           ],
         ),
       ),
+      image: false,
+      container: true,
     );
   }
 }

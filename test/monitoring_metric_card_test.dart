@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
-import 'package:tenun_core/core/monitoring_metric.dart';
+import 'package:tenun_core/tenun_core.dart';
 
 void main() {
   Widget harness(MonitoringMetric metric, {bool compact = false}) {
@@ -68,6 +68,23 @@ void main() {
 
     expect(find.text(r'$1200.0'), findsOneWidget);
     expect(find.text('Warning'), findsOneWidget);
+  });
+
+  testWidgets('exposes value, status and trend in semantics', (tester) async {
+    final metric = MonitoringMetric(
+      id: 'api.latency',
+      name: 'API latency',
+      value: 12.5,
+      previousValue: 10,
+      unit: 'ms',
+      updatedAt: updatedAt,
+    );
+
+    await tester.pumpWidget(harness(metric));
+
+    final semantics = tester.getSemantics(find.byType(MonitoringMetricCard));
+    expect(semantics.label, contains('API latency, 12.5 ms, status Unknown.'));
+    expect(semantics.label, contains('Increasing 25.0% vs previous'));
   });
 
   testWidgets('uses neutral trend styling for domain-dependent direction', (
