@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
 
@@ -228,13 +228,8 @@ void main() {
       ),
     );
 
-    final chart = tester.widget<SimpleLineChart>(
-      find.byType(SimpleLineChart),
-    );
-    expect(
-      chart.series[1].points.map((point) => point.value),
-      [100, 200, 300],
-    );
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series[1].points.map((point) => point.value), [100, 200, 300]);
   });
 
   test('rejects non-finite overlay values', () {
@@ -523,57 +518,65 @@ void main() {
     expect(chart.series.first.points, hasLength(3));
   });
 
-  testWidgets('renders revisioned rolling-window snapshots through Lite line chart', (
-    tester,
-  ) async {
-    final window = MonitoringMetricWindow(capacity: 3);
-    window.appendAll([
-      MetricSample(timestamp: base, value: 0.18),
-      MetricSample(
-        timestamp: base.add(const Duration(minutes: 1)),
-        value: 0.20,
-      ),
-      MetricSample(
-        timestamp: base.add(const Duration(minutes: 2)),
-        value: 0.22,
-      ),
-    ]);
+  testWidgets(
+    'renders revisioned rolling-window snapshots through Lite line chart',
+    (tester) async {
+      final window = MonitoringMetricWindow(capacity: 3);
+      window.appendAll([
+        MetricSample(timestamp: base, value: 0.18),
+        MetricSample(
+          timestamp: base.add(const Duration(minutes: 1)),
+          value: 0.20,
+        ),
+        MetricSample(
+          timestamp: base.add(const Duration(minutes: 2)),
+          value: 0.22,
+        ),
+      ]);
 
-    final firstSnapshot = window.snapshot;
-    expect(identical(firstSnapshot, window.snapshot), isTrue);
-    expect(firstSnapshot.revision, 1);
+      final firstSnapshot = window.snapshot;
+      expect(identical(firstSnapshot, window.snapshot), isTrue);
+      expect(firstSnapshot.revision, 1);
 
-    Widget buildChart(MonitoringMetricWindowSnapshot snapshot) {
-      return MaterialApp(
-        home: Scaffold(
-          body: MonitoringTimeSeriesChart(
-            metric: snapshot.toMetric(
-              baseMetric: metric(values: [0.18], unit: 's'),
+      Widget buildChart(MonitoringMetricWindowSnapshot snapshot) {
+        return MaterialApp(
+          home: Scaffold(
+            body: MonitoringTimeSeriesChart(
+              metric: snapshot.toMetric(
+                baseMetric: metric(values: [0.18], unit: 's'),
+              ),
+              showTooltip: false,
             ),
-            showTooltip: false,
           ),
+        );
+      }
+
+      await tester.pumpWidget(buildChart(firstSnapshot));
+      var chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+      expect(chart.series.first.points.map((point) => point.value), [
+        180,
+        200,
+        220,
+      ]);
+
+      window.append(
+        MetricSample(
+          timestamp: base.add(const Duration(minutes: 3)),
+          value: 0.24,
         ),
       );
-    }
+      final secondSnapshot = window.snapshot;
+      expect(secondSnapshot.revision, 2);
+      expect(identical(firstSnapshot, secondSnapshot), isFalse);
+      expect(firstSnapshot.samples, hasLength(3));
 
-    await tester.pumpWidget(buildChart(firstSnapshot));
-    var chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
-    expect(chart.series.first.points.map((point) => point.value), [180, 200, 220]);
-
-    window.append(
-      MetricSample(
-        timestamp: base.add(const Duration(minutes: 3)),
-        value: 0.24,
-      ),
-    );
-    final secondSnapshot = window.snapshot;
-    expect(secondSnapshot.revision, 2);
-    expect(identical(firstSnapshot, secondSnapshot), isFalse);
-    expect(firstSnapshot.samples, hasLength(3));
-
-    await tester.pumpWidget(buildChart(secondSnapshot));
-    chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
-    expect(chart.series.first.points.map((point) => point.value), [200, 220, 240]);
-  });
-
+      await tester.pumpWidget(buildChart(secondSnapshot));
+      chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+      expect(chart.series.first.points.map((point) => point.value), [
+        200,
+        220,
+        240,
+      ]);
+    },
+  );
 }

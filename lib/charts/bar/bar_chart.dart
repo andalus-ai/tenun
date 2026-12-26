@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:tenun_core/core/chart_animation_system.dart';
@@ -19,6 +19,7 @@ import 'bar_config.dart';
 class BarChartWidget extends StatefulWidget {
   final BarChartConfig config;
   final ChartAnimationPreset animationPreset;
+
   /// Optional host-provided visibility signal for pausing offscreen animation.
   /// Static/reduced-motion charts do not subscribe to this listenable.
   final ValueListenable<bool>? visibilityListenable;
@@ -232,11 +233,13 @@ class _BarChartWidgetState extends State<BarChartWidget>
           child: CartesianInteractionSurface(
             key: _chartKey,
             semanticsLabel: 'Bar chart',
-            onHover: widget.config.tooltip?.show == true &&
+            onHover:
+                widget.config.tooltip?.show == true &&
                     widget.config.tooltip?.trigger != TooltipTrigger.none
                 ? (position) => _activePainter?.hitTest(position)
                 : null,
-            onTap: widget.config.tooltip?.show == true &&
+            onTap:
+                widget.config.tooltip?.show == true &&
                     widget.config.tooltip?.trigger != TooltipTrigger.none
                 ? (position) => _activePainter?.hitTest(position)
                 : null,
@@ -244,9 +247,9 @@ class _BarChartWidgetState extends State<BarChartWidget>
             onDismiss: _hideTooltip,
             keyboardItemCount: () =>
                 widget.config.tooltip?.show == true &&
-                        widget.config.tooltip?.trigger != TooltipTrigger.none
-                    ? (_activePainter?.keyboardSelectionCount ?? 0)
-                    : 0,
+                    widget.config.tooltip?.trigger != TooltipTrigger.none
+                ? (_activePainter?.keyboardSelectionCount ?? 0)
+                : 0,
             onKeyboardSelect: (index) =>
                 _activePainter?.hitTestKeyboardSelection(index),
             child: _buildChart(context, maxY),
@@ -309,7 +312,8 @@ class _BarChartWidgetState extends State<BarChartWidget>
         progress: _animation.value,
         repaintAnimation: _anim?.animation,
         configSignature: _configSignature,
-        onHover: widget.config.tooltip?.show == true &&
+        onHover:
+            widget.config.tooltip?.show == true &&
                 widget.config.tooltip?.trigger != TooltipTrigger.none
             ? (position, data) {
                 if (data != null) {
@@ -649,10 +653,7 @@ class BarChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final bounds = Rect.fromLTRB(50, 0, size.width - 10, size.height - 20);
     final horizontalLines = config.grid?.showHorizontalLines ?? true
-        ? List<double>.generate(
-            6,
-            (index) => (index / 5) * (size.height - 40),
-          )
+        ? List<double>.generate(6, (index) => (index / 5) * (size.height - 40))
         : const <double>[];
     final visibleCount = (endIndex - startIndex + 1).clamp(1, 1 << 20);
     final groupWidth = (size.width - 60) / visibleCount;
@@ -887,9 +888,10 @@ class BarChartPainter extends CustomPainter {
   bool hitTestKeyboardSelection(int selectionIndex) {
     final entries = _barHitTests.entries;
     if (config.tooltip?.trigger == TooltipTrigger.axis) {
-      final categories = entries.map((entry) => entry.data.index).toSet().toList()
-        ..sort();
-      if (selectionIndex < 0 || selectionIndex >= categories.length) return false;
+      final categories =
+          entries.map((entry) => entry.data.index).toSet().toList()..sort();
+      if (selectionIndex < 0 || selectionIndex >= categories.length)
+        return false;
       final entry = entries.firstWhere(
         (candidate) => candidate.data.index == categories[selectionIndex],
       );
@@ -910,15 +912,13 @@ class BarChartPainter extends CustomPainter {
     // Preserve the legacy grouped tooltip payload for existing consumers.
     final groupedBars = config.tooltip?.trigger == TooltipTrigger.axis
         ? _barHitTests.entries
-            .where((entry) => entry.data.index == hit.data.index)
-            .map((entry) => entry.data)
-            .toList(growable: false)
+              .where((entry) => entry.data.index == hit.data.index)
+              .map((entry) => entry.data)
+              .toList(growable: false)
         : [hit.data];
     final tooltipData = <String, dynamic>{
       'label': hit.data.label,
-      'values': groupedBars
-          .map((bar) => bar.value.toStringAsFixed(0))
-          .toList(),
+      'values': groupedBars.map((bar) => bar.value.toStringAsFixed(0)).toList(),
       'colors': groupedBars.map((bar) => bar.color).toList(),
       'seriesNames': groupedBars.map((bar) => bar.seriesName).toList(),
     };

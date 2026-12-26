@@ -1,5 +1,5 @@
 // Custom painter for the scatter chart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/utils/helper.dart';
 

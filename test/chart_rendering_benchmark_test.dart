@@ -6,7 +6,7 @@
 // These timings are comparative diagnostics from the Flutter test environment.
 // Use a profile-mode device run for frame-budget, raster, and allocation claims.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/tenun.dart';
 
@@ -29,11 +29,7 @@ void main() {
             await tester.pumpWidget(
               MaterialApp(
                 home: Scaffold(
-                  body: SizedBox(
-                    width: 900,
-                    height: 480,
-                    child: chart,
-                  ),
+                  body: SizedBox(width: 900, height: 480, child: chart),
                 ),
               ),
             );
@@ -84,10 +80,7 @@ dynamic _buildConfig(_ChartKind kind, int pointCount) {
     growable: false,
   );
   final series = [
-    Series.fromJson({
-      'name': 'Benchmark',
-      'data': values,
-    }),
+    Series.fromJson({'name': 'Benchmark', 'data': values}),
   ];
 
   return switch (kind) {

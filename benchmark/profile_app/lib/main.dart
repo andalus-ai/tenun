@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:tenun/tenun.dart';
 
@@ -43,13 +43,7 @@ class _BenchmarkPageState extends State<BenchmarkPage> {
     super.initState();
     SchedulerBinding.instance.addTimingsCallback(_recordFrameTimings);
     debugPrint(
-      'TENUN_BENCHMARK_META ${jsonEncode({
-        'flutter': 'record with flutter --version',
-        'mode': 'profile',
-        'device': 'record device model and OS',
-        'refreshRateHz': 'record device display refresh rate',
-        'viewport': 'record logical width x height and devicePixelRatio',
-      })}',
+      'TENUN_BENCHMARK_META ${jsonEncode({'flutter': 'record with flutter --version', 'mode': 'profile', 'device': 'record device model and OS', 'refreshRateHz': 'record device display refresh rate', 'viewport': 'record logical width x height and devicePixelRatio'})}',
     );
   }
 
@@ -62,12 +56,7 @@ class _BenchmarkPageState extends State<BenchmarkPage> {
   void _recordFrameTimings(List<FrameTiming> timings) {
     for (final timing in timings) {
       debugPrint(
-        'TENUN_FRAME_TIMING ${jsonEncode({
-          'buildMicros': timing.buildDuration.inMicroseconds,
-          'rasterMicros': timing.rasterDuration.inMicroseconds,
-          'totalMicros': timing.totalSpan.inMicroseconds,
-          'vsyncOverheadMicros': timing.vsyncOverhead.inMicroseconds,
-        })}',
+        'TENUN_FRAME_TIMING ${jsonEncode({'buildMicros': timing.buildDuration.inMicroseconds, 'rasterMicros': timing.rasterDuration.inMicroseconds, 'totalMicros': timing.totalSpan.inMicroseconds, 'vsyncOverheadMicros': timing.vsyncOverhead.inMicroseconds})}',
       );
     }
   }
@@ -109,12 +98,7 @@ class _BenchmarkPageState extends State<BenchmarkPage> {
   void _restartSample() {
     setState(() => _sample++);
     debugPrint(
-      'TENUN_SAMPLE_START ${jsonEncode({
-        'chart': _kind.name,
-        'points': _pointCount,
-        'mode': _animated ? 'animated' : 'static',
-        'sample': _sample,
-      })}',
+      'TENUN_SAMPLE_START ${jsonEncode({'chart': _kind.name, 'points': _pointCount, 'mode': _animated ? 'animated' : 'static', 'sample': _sample})}',
     );
   }
 

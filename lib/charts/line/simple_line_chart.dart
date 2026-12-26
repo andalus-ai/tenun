@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:tenun_core/core/chart_api_options.dart';
 import 'package:tenun_core/core/chart_api_surface.dart';
@@ -90,6 +90,7 @@ class SimpleLineChart extends StatelessWidget {
   final int gridLineCount;
   final SimpleTrendValueFormatter? valueFormatter;
   final SimpleTrendPointTapCallback? onPointTap;
+
   /// Optional controlled active point. Supply [onActivePointIndexChanged] to
   /// keep selection state in the host; otherwise the chart manages it locally.
   final int? activePointIndex;
@@ -381,12 +382,14 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
     final candidateIndex = widget.onActivePointIndexChanged == null
         ? _activeIndex
         : widget.activePointIndex;
-    final activeIndex = candidateIndex != null &&
+    final activeIndex =
+        candidateIndex != null &&
             candidateIndex >= 0 &&
             candidateIndex < _maxPointCount()
         ? candidateIndex
         : null;
-    final interactionEnabled = widget.showTooltip ||
+    final interactionEnabled =
+        widget.showTooltip ||
         widget.onPointTap != null ||
         widget.onActivePointIndexChanged != null;
 

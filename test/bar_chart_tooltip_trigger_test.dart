@@ -1,6 +1,6 @@
 import 'dart:ui' show PictureRecorder;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/bar/bar_chart.dart';
 import 'package:tenun/charts/bar/bar_config.dart';
@@ -12,10 +12,7 @@ void main() {
   group('BarChartPainter tooltip triggers', () {
     test('item trigger returns only the selected series value', () {
       Map<String, dynamic>? tooltip;
-      final painter = _painter(
-        TooltipTrigger.item,
-        (data) => tooltip = data,
-      );
+      final painter = _painter(TooltipTrigger.item, (data) => tooltip = data);
       _paint(painter);
 
       expect(painter.hitTest(const Offset(80, 170)), isTrue);
@@ -25,10 +22,7 @@ void main() {
 
     test('keyboard selection navigates categories in axis mode', () {
       Map<String, dynamic>? tooltip;
-      final painter = _painter(
-        TooltipTrigger.axis,
-        (data) => tooltip = data,
-      );
+      final painter = _painter(TooltipTrigger.axis, (data) => tooltip = data);
       _paint(painter);
 
       expect(painter.keyboardSelectionCount, 2);
@@ -38,10 +32,7 @@ void main() {
     });
     test('axis trigger groups all series for the selected category', () {
       Map<String, dynamic>? tooltip;
-      final painter = _painter(
-        TooltipTrigger.axis,
-        (data) => tooltip = data,
-      );
+      final painter = _painter(TooltipTrigger.axis, (data) => tooltip = data);
       _paint(painter);
 
       expect(painter.hitTest(const Offset(80, 170)), isTrue);

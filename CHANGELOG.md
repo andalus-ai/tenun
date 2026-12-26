@@ -1,3 +1,11 @@
+## 0.1.5
+
+- Migrate to material_ui
+- Add monitoring time bucket heatmap chart
+- Add monitoring distribution chart
+- Add monitoring chart scale
+
+
 ## 0.1.4
 
 - Integrate revisioned immutable monitoring window snapshots with the monitoring time-series adapter.

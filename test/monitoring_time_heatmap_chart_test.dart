@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/heatmap/simple_heatmap_chart.dart';
 import 'package:tenun/tenun.dart';
@@ -6,7 +6,8 @@ import 'package:tenun/tenun.dart';
 void main() {
   final start = DateTime.utc(2026, 12, 20);
 
-  MonitoringMetric metric(List<(DateTime, double)> observations, {
+  MonitoringMetric metric(
+    List<(DateTime, double)> observations, {
     String? unit,
   }) => MonitoringMetric(
     id: 'api.latency',
@@ -49,14 +50,14 @@ void main() {
     expect(
       MonitoringTimeHeatmapData.prepare(
         metric: source,
-        aggregation: MonitoringHeatmapAggregation.minimum,
+        aggregation: MonitoringHeatmapAggregation.min,
       ).cells.single.value,
       10,
     );
     expect(
       MonitoringTimeHeatmapData.prepare(
         metric: source,
-        aggregation: MonitoringHeatmapAggregation.maximum,
+        aggregation: MonitoringHeatmapAggregation.max,
       ).cells.single.value,
       30,
     );
@@ -99,12 +100,19 @@ void main() {
     expect(data.cells.map((cell) => cell.value), [1, 2]);
   });
 
-  test('ignores non-finite observations and returns an empty snapshot', () {
-    final source = metric([
-      (start, double.nan),
-      (start.add(const Duration(hours: 1)), double.infinity),
-    ]);
-    final data = MonitoringTimeHeatmapData.prepare(metric: source);
+  test('rejects non-finite observations and returns an empty snapshot for empty samples', () {
+    expect(
+      () => MetricSample(timestamp: start, value: double.nan),
+      throwsArgumentError,
+    );
+    expect(
+      () => MetricSample(
+        timestamp: start.add(const Duration(hours: 1)),
+        value: double.infinity,
+      ),
+      throwsArgumentError,
+    );
+    final data = MonitoringTimeHeatmapData.prepare(metric: metric([]));
 
     expect(data.sampleCount, 0);
     expect(data.cells, isEmpty);
@@ -133,9 +141,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: MonitoringTimeHeatmapChart(metric: source),
-        ),
+        home: Scaffold(body: MonitoringTimeHeatmapChart(metric: source)),
       ),
     );
 
@@ -155,7 +161,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: MonitoringTimeHeatmapChart(
-            metric: metric([(start, double.nan)]),
+            metric: metric([]),
           ),
         ),
       ),

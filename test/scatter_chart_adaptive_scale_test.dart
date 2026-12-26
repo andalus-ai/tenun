@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/scatter/scatter_config.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/common/cartesian_tooltip_overlay.dart';
 
@@ -74,10 +74,8 @@ void main() {
         child: ValueListenableBuilder<Offset>(
           valueListenable: anchor,
           child: const SizedBox(width: 40, height: 20),
-          builder: (context, value, child) => CartesianTooltipOverlay(
-            anchor: value,
-            child: child!,
-          ),
+          builder: (context, value, child) =>
+              CartesianTooltipOverlay(anchor: value, child: child!),
         ),
       ),
     );
@@ -104,9 +102,7 @@ void main() {
     anchor.value = const Offset(280, 180);
     await tester.pump();
 
-    positioned = tester
-        .widgetList<Positioned>(find.byType(Positioned))
-        .last;
+    positioned = tester.widgetList<Positioned>(find.byType(Positioned)).last;
     expect(positioned.left, 232);
     expect(positioned.top, 152);
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/core/tooltip.dart';
 
 /// Shared visual presentation for tooltips emitted by Cartesian chart families.
@@ -20,7 +20,10 @@ class CartesianTooltipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tooltip = config;
     final textStyle = tooltip?.textStyle;
-    final foreground = _color(textStyle?.color ?? tooltip?.textColor, Colors.black);
+    final foreground = _color(
+      textStyle?.color ?? tooltip?.textColor,
+      Colors.black,
+    );
     final background = _color(
       tooltip?.backgroundColor ?? textStyle?.backgroundColor,
       Colors.white,
@@ -86,7 +89,8 @@ class CartesianTooltipCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: foreground,
-                          fontSize: textStyle?.fontSize ?? tooltip?.fontSize ?? 12,
+                          fontSize:
+                              textStyle?.fontSize ?? tooltip?.fontSize ?? 12,
                           fontWeight: textStyle?.fontWeight,
                           fontFamily: textStyle?.fontFamily,
                         ),

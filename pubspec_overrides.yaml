@@ -1,0 +1,3 @@
+dependency_overrides:
+  tenun_core:
+    path: ../tenun_core

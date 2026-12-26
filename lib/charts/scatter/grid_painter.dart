@@ -1,7 +1,7 @@
 // Custom painter for grid lines
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../common/chart_scale.dart';
 import 'scatter_config.dart';

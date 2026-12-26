@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenun/charts/area/area_chart.dart';
 import 'package:tenun/charts/area/area_chart_config.dart';
@@ -9,11 +9,7 @@ import 'package:tenun_core/core/series.dart';
 void main() {
   AreaChartConfig buildConfig() => AreaChartConfig(
     series: [
-      Series(
-        type: ChartType.line,
-        name: 'Revenue',
-        data: [12, 18, 15, 24, 22],
-      ),
+      Series(type: ChartType.line, name: 'Revenue', data: [12, 18, 15, 24, 22]),
     ],
   );
 
@@ -24,13 +20,7 @@ void main() {
     expect(chart.animationPreset.type, ChartAnimationType.none);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: SizedBox(
-          width: 420,
-          height: 260,
-          child: chart,
-        ),
-      ),
+      MaterialApp(home: SizedBox(width: 420, height: 260, child: chart)),
     );
     await tester.pump(const Duration(seconds: 1));
 

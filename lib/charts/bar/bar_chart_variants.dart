@@ -18,7 +18,7 @@ library;
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:tenun_core/core/chart_cache.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';

@@ -1,12 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/tenun_core.dart';
 
 import '../heatmap/simple_heatmap_chart.dart';
 import 'monitoring_chart_scale.dart';
 import 'monitoring_history.dart';
-
-/// Aggregation applied to observations that fall within the same UTC hour.
-enum MonitoringHeatmapAggregation { average, minimum, maximum, last }
+import 'monitoring_time_bucket_heatmap.dart' show MonitoringHeatmapAggregation;
 
 /// Prepared day-by-hour matrix for one immutable monitoring metric snapshot.
 class MonitoringTimeHeatmapData {
@@ -38,7 +36,7 @@ class MonitoringTimeHeatmapData {
     required MonitoringMetric metric,
     MonitoringTimeRange? range,
     MonitoringHeatmapAggregation aggregation =
-        MonitoringHeatmapAggregation.average,
+        MonitoringHeatmapAggregation.mean,
     int maxDays = 90,
   }) {
     if (maxDays < 1 || maxDays > 366) {
@@ -100,10 +98,7 @@ class MonitoringTimeHeatmapData {
       final day = DateTime.utc(timestamp.year, timestamp.month, timestamp.day);
       final dayIndex = day.difference(start).inDays;
       if (dayIndex < 0 || dayIndex >= dayCount) continue;
-      buckets[dayIndex * 24 + timestamp.hour].add(
-        sample.value,
-        timestamp,
-      );
+      buckets[dayIndex * 24 + timestamp.hour].add(sample.value, timestamp);
     }
 
     final values = <double>[];
@@ -114,23 +109,18 @@ class MonitoringTimeHeatmapData {
         if (bucket.count == 0) continue;
         final value = bucket.value(aggregation);
         values.add(value);
-        rawCells.add((
-          day: day,
-          hour: hour,
-          value: value,
-          count: bucket.count,
-        ));
+        rawCells.add((day: day, hour: hour, value: value, count: bucket.count));
       }
     }
 
-    final scale = MonitoringChartScale.resolve(
-      unit: metric.unit,
-      values: values,
-    );
-    final scaledValues = values.map(scale.scale).toList(growable: false);
-    final minimum = scaledValues.reduce((a, b) => a < b ? a : b);
-    final maximum = scaledValues.reduce((a, b) => a > b ? a : b);
-    final axisRange = scale.range;
+    final isCount = aggregation == MonitoringHeatmapAggregation.count;
+    final scale = isCount
+        ? null
+        : MonitoringChartScale.resolve(unit: metric.unit, values: values);
+    final scaledValues = isCount
+        ? values
+        : values.map(scale!.scale).toList(growable: false);
+    final axisRange = scale?.range;
 
     return MonitoringTimeHeatmapData._(
       xLabels: [
@@ -151,9 +141,9 @@ class MonitoringTimeHeatmapData {
           ),
       ],
       sampleCount: selectedCount,
-      displayUnit: scale.displayUnit,
-      minValue: axisRange.min,
-      maxValue: axisRange.max,
+      displayUnit: isCount ? 'samples' : scale!.displayUnit,
+      minValue: axisRange?.min,
+      maxValue: axisRange?.max,
     );
   }
 
@@ -181,14 +171,15 @@ class _MonitoringHourBucket {
     }
   }
 
-  double value(MonitoringHeatmapAggregation aggregation) => switch (
-    aggregation
-  ) {
-    MonitoringHeatmapAggregation.average => sum / count,
-    MonitoringHeatmapAggregation.minimum => minimum,
-    MonitoringHeatmapAggregation.maximum => maximum,
-    MonitoringHeatmapAggregation.last => last,
-  };
+  double value(MonitoringHeatmapAggregation aggregation) =>
+      switch (aggregation) {
+        MonitoringHeatmapAggregation.mean => sum / count,
+        MonitoringHeatmapAggregation.min => minimum,
+        MonitoringHeatmapAggregation.max => maximum,
+        MonitoringHeatmapAggregation.sum => sum,
+        MonitoringHeatmapAggregation.count => count.toDouble(),
+        MonitoringHeatmapAggregation.last => last,
+      };
 }
 
 /// Day-by-hour monitoring heatmap backed by Tenun's existing Lite heatmap.
@@ -209,7 +200,7 @@ class MonitoringTimeHeatmapChart extends StatelessWidget {
     super.key,
     required this.metric,
     this.timeRange,
-    this.aggregation = MonitoringHeatmapAggregation.average,
+    this.aggregation = MonitoringHeatmapAggregation.mean,
     this.maxDays = 90,
     this.height = 460,
     this.showValues = false,
@@ -290,9 +281,16 @@ class MonitoringTimeHeatmapChart extends StatelessWidget {
     );
   }
 
-  static String _formatValue(double value) {
+  String _formatValue(double value) {
+    if (aggregation == MonitoringHeatmapAggregation.count) {
+      return value.round().toString();
+    }
     final abs = value.abs();
-    final digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+    final digits = abs >= 100
+        ? 0
+        : abs >= 10
+        ? 1
+        : 2;
     return value.toStringAsFixed(digits);
   }
 }

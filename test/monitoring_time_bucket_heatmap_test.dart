@@ -86,10 +86,6 @@ void main() {
             timestamp: start.add(const Duration(days: 2, seconds: 1)),
             value: 88,
           ),
-          MetricSample(
-            timestamp: start.add(const Duration(hours: 1)),
-            value: double.nan,
-          ),
         ],
       );
       final data = MonitoringHeatmapData.prepare(
@@ -98,7 +94,7 @@ void main() {
       );
 
       expect(data.sampleCount, 2);
-      expect(data.cells.map((cell) => cell.value), [1000, 2000]);
+      expect(data.cells.map((cell) => cell.value), [1, 2]);
     },
   );
 

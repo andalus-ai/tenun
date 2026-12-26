@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/tenun_core.dart';
 
 /// Lightweight KPI card for a [MonitoringMetric] snapshot.
@@ -76,9 +76,7 @@ class MonitoringMetricCard extends StatelessWidget {
       _trendLabel(),
     ].join(' ');
 
-    return ChartAccessibilityOptions(
-      semanticLabel: semanticsLabel,
-    ).wrap(
+    return ChartAccessibilityOptions(semanticLabel: semanticsLabel).wrap(
       Container(
         padding: padding,
         decoration: BoxDecoration(

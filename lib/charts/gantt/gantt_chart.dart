@@ -21,7 +21,7 @@
 // }
 // ```
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:tenun_core/core/chart_painter_base.dart';
 import 'package:tenun_core/core/chart_theme.dart';

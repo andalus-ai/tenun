@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/tenun_core.dart';
 
 import '../common/simple_chart_reference_line.dart';
@@ -49,8 +49,10 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
   final bool showTooltip;
   final double height;
   final Duration animationDuration;
+
   /// Active index in the prepared (filtered/downsampled) history.
   final int? activePointIndex;
+
   /// Reports the corresponding original history point, not a reduced index.
   final ValueChanged<MonitoringHistoryPoint?>? onActivePointChanged;
 

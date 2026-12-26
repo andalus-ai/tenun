@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';

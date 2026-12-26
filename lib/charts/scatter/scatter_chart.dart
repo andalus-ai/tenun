@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
 import 'package:tenun_core/core/chart_data_value_reader.dart';
 import 'package:tenun_core/core/utils/helper.dart';
@@ -123,7 +123,12 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
                       // Scatter plot
                       GestureDetector(
                         onTapUp: (details) {
-                          _handleTapUp(details, constraints, viewportConfig, yScale);
+                          _handleTapUp(
+                            details,
+                            constraints,
+                            viewportConfig,
+                            yScale,
+                          );
                         },
                         onPanUpdate: (details) {
                           _handlePanUpdate(details, constraints);
@@ -678,7 +683,10 @@ class _ScatterBarChartWidgetState extends State<ScatterBarChartWidget> {
   ChartScale get _fullYScale {
     final values = widget.config.series.expand((series) sync* {
       for (var index = 0; index < (series.data?.length ?? 0); index++) {
-        final point = ChartDataValueReader.cartesian(series.data![index], index);
+        final point = ChartDataValueReader.cartesian(
+          series.data![index],
+          index,
+        );
         if (point != null) yield point.y;
       }
     });

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:tenun_core/core/chart_axis_config.dart';
 import 'package:tenun_core/core/chart_controller.dart';
@@ -14,6 +14,7 @@ import 'package:tenun_core/core/tooltip.dart';
 import 'package:tenun_core/core/base_config.dart';
 import 'package:tenun_core/core/pie_series.dart';
 import 'pie_chart_variants.dart';
+
 class PieChartConfig extends BaseChartConfig {
   final double centerSpaceRadius;
   final double sectionsSpace;

@@ -4,7 +4,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:tenun_core/core/chart_color_value.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';

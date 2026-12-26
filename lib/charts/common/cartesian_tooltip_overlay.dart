@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'cartesian_tooltip_placement.dart';
 
@@ -100,10 +100,7 @@ class _CartesianTooltipOverlayState extends State<CartesianTooltipOverlay> {
                     maxWidth: maxWidth,
                     maxHeight: maxHeight,
                   ),
-                  child: KeyedSubtree(
-                    key: _contentKey,
-                    child: widget.child,
-                  ),
+                  child: KeyedSubtree(key: _contentKey, child: widget.child),
                 ),
               ),
             ),

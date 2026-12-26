@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tenun_core/tenun_core.dart';
 
 /// Common monitoring dashboard windows. Custom windows use
