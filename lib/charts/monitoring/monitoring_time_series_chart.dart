@@ -9,20 +9,20 @@ import 'monitoring_history.dart';
 /// A caller-supplied, time-aligned series such as server-computed P50/P95/P99.
 class MonitoringSeriesOverlay {
   final String name;
-  final List<double> values;
+  final List<double?> values;
   final Color? color;
   final SimpleTrendLineStyle lineStyle;
 
   MonitoringSeriesOverlay({
     required this.name,
-    required List<double> values,
+    required List<double?> values,
     this.color,
     this.lineStyle = SimpleTrendLineStyle.dashed,
   }) : values = List<double>.unmodifiable(values) {
     if (name.trim().isEmpty) {
       throw ArgumentError.value(name, 'name', 'Must not be empty.');
     }
-    if (this.values.any((value) => !value.isFinite)) {
+    if (this.values.any((value) => value != null && !value.isFinite)) {
       throw ArgumentError.value(values, 'values', 'Values must be finite.');
     }
   }
@@ -179,7 +179,9 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             for (var index = 0; index < history.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(overlay.values[history[index].sourceIndex]),
+                value: overlay.values[history[index].sourceIndex] == null
+                    ? null
+                    : scale.scale(overlay.values[history[index].sourceIndex]!),
               ),
           ],
           color: overlay.color,
