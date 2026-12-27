@@ -7,6 +7,8 @@ import 'monitoring_chart_scale.dart';
 import 'monitoring_history.dart';
 
 /// A caller-supplied, time-aligned series such as server-computed P50/P95/P99.
+/// Null entries represent unavailable percentile windows and remain aligned
+/// with the original metric sample positions.
 class MonitoringSeriesOverlay {
   final String name;
   final List<double?> values;
