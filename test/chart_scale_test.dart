@@ -11,7 +11,7 @@ void main() {
       expect(scale.unit, 'ms');
       expect(scale.min, greaterThan(0));
       expect(scale.max, lessThan(300));
-      expect(scale.ticks, isNotEmpty);
+      expect(scale.ticks, [180, 190, 200, 210]);
       expect(scale.ticks.every((tick) => tick.isFinite), isTrue);
     });
 
