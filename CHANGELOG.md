@@ -14,8 +14,6 @@
 
 ## Unreleased
 
-- Support nullable monitoring percentile/overlay samples and render explicit gaps without connecting across missing observations.
-
 - Break line and area paths at missing, invalid, and non-finite observations while preserving valid zero samples.
 
 - Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
