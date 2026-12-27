@@ -23,6 +23,8 @@ enum SimpleTrendChartStyle { elegant, modern, professional, education, trendy }
 
 enum SimpleTrendLineStyle { solid, dashed, dotted }
 
+/// A time/category-aligned observation. A null or non-finite value is a gap;
+/// renderers preserve its position and start a new path after it.
 class SimpleTrendPoint {
   final String label;
   final double? value;
