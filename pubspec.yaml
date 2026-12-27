@@ -15,7 +15,7 @@ dependencies:
   image: ^4.5.4
   intl: ^0.20.2
   material_ui: ^1.14.0
-  tenun_core: ^0.1.6
+  tenun_core: ^0.1.7
 
 dev_dependencies:
   flutter_test:
