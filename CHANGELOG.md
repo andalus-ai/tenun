@@ -14,6 +14,8 @@
 
 ## Unreleased
 
+- Break line and area paths at missing, invalid, and non-finite observations while preserving valid zero samples.
+
 - Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
 
 - Add a static monitoring KPI card backed by tenun_core monitoring contracts.
