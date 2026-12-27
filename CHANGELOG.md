@@ -14,6 +14,8 @@
 
 ## Unreleased
 
+- Preserve missing, invalid, and non-finite area-chart observations as gaps; retain valid zero values and source-aligned tooltip slots.
+
 - Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
 
 - Add a static monitoring KPI card backed by tenun_core monitoring contracts.
