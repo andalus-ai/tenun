@@ -18,7 +18,7 @@ class MonitoringSeriesOverlay {
     required List<double?> values,
     this.color,
     this.lineStyle = SimpleTrendLineStyle.dashed,
-  }) : values = List<double>.unmodifiable(values) {
+  }) : values = List<double?>.unmodifiable(values) {
     if (name.trim().isEmpty) {
       throw ArgumentError.value(name, 'name', 'Must not be empty.');
     }
@@ -146,9 +146,7 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
 
     final rawValues = <double>[
       ...samples.map((sample) => sample.value),
-      ...overlays.expand(
-        (overlay) => history.map((point) => overlay.values[point.sourceIndex]),
-      ),
+      ...overlays.expand((overlay) => overlay.values.whereType<double>()),
       ...comparisonValues,
       ..._thresholdValues(showThresholds ? metric.thresholds : null),
     ];
