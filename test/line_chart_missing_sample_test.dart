@@ -49,12 +49,12 @@ void main() {
     final zeroY = viewport.dataYToCanvasY(
       scale.min + (scale.scaleValue(0) - scale.min),
     );
-    expect(painter.hitTest(Offset(viewport.indexToCanvasX(0), zeroY)), isTrue);
+    expect(painter.hitTest(ui.Offset(viewport.indexToCanvasX(0), zeroY)), isTrue);
 
     for (final missingIndex in [1, 2, 3]) {
       final missingX = viewport.indexToCanvasX(missingIndex);
       expect(
-        painter.hitTest(Offset(missingX, 100)),
+        painter.hitTest(ui.Offset(missingX, 100)),
         isFalse,
         reason: 'source index $missingIndex must not become a zero point',
       );
