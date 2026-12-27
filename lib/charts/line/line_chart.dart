@@ -5,7 +5,7 @@ import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_controller.dart';
-import 'package:tenun_core/core/chart_data_value_reader.dart';
+import 'package:tenun_core/core/chart_sample.dart';
 import 'package:tenun_core/core/chart_data_signature.dart';
 import 'package:tenun_core/core/chart_data_processor.dart';
 import 'package:tenun_core/core/tooltip.dart';
@@ -414,130 +414,128 @@ class LineChartPainter extends CustomPainter {
 
       final color = series.color ?? getDefaultSeriesColor(i);
 
-      // Create path for the line
-      final path = Path();
-      final List<Offset> points = [];
-
+      // Preserve every source slot so missing/invalid observations split the path.
+      final samples = <ChartSample>[];
       for (int j = startIndex; j <= endIndex && j < series.data!.length; j++) {
-        final value = ChartDataValueReader.yValue(series.data![j]);
-        final x = viewport.indexToCanvasX(j - startIndex);
-        final scaledY =
-            yScale.min +
-            (yScale.scaleValue(value) - yScale.min) * _currentProgress;
-        final y = viewport.dataYToCanvasY(scaledY);
-        points.add(Offset(x, y));
-        if (onHover != null && x.isFinite) {
-          final axisLabel =
-              config.xAxis?.data != null && j < config.xAxis!.data!.length
-              ? config.xAxis!.data![j].toString()
-              : series.dataLabels != null && j < series.dataLabels!.length
-              ? series.dataLabels![j]
-              : j.toString();
-          _axisHitTests.add(
-            CartesianHitTestEntry<_LineAxisHitData>(
-              bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
-              data: _LineAxisHitData(index: j, label: axisLabel),
-              priority: i,
-            ),
-          );
-        }
-        if (onHover != null && x.isFinite && y.isFinite) {
-          final label =
-              config.xAxis?.data != null && j < config.xAxis!.data!.length
-              ? config.xAxis!.data![j].toString()
-              : series.dataLabels != null && j < series.dataLabels!.length
-              ? series.dataLabels![j]
-              : j.toString();
-          final dotRadius = (config.showDots ? config.dotSize / 2 : 0.0).clamp(
-            0.0,
-            12.0,
-          );
-          _hitTests.add(
-            CartesianHitTestEntry<_LinePointHitData>(
-              bounds: Rect.fromCircle(
-                center: Offset(x, y),
-                radius: dotRadius < 8 ? 8 : dotRadius + 6,
-              ),
-              data: _LinePointHitData(
-                index: j,
-                seriesIndex: i,
-                label: label,
-                seriesName: series.name ?? 'Series ${i + 1}',
-                value: value,
-                color: color,
-              ),
-              priority: i,
-            ),
-          );
-        }
+        samples.add(ChartSampleReader.read(series.data![j], j));
       }
+      final segments = ChartSampleReader.segments(samples);
 
-      if (points.isNotEmpty) {
-        path.moveTo(points.first.dx, points.first.dy);
+      final linePaint = Paint()
+        ..color = color
+        ..strokeWidth = series.width ?? 2
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+      final areaPaint = Paint()
+        ..color = color.withValues(alpha: 0.2)
+        ..style = PaintingStyle.fill;
 
+      for (final segment in segments) {
+        final points = <_LineRenderedPoint>[];
+        for (final sample in segment) {
+          final value = sample.value!;
+          final sourceIndex = sample.sourceIndex;
+          final x = viewport.indexToCanvasX(sourceIndex - startIndex);
+          final scaledY =
+              yScale.min +
+              (yScale.scaleValue(value) - yScale.min) * _currentProgress;
+          final y = viewport.dataYToCanvasY(scaledY);
+          if (!x.isFinite || !y.isFinite) continue;
+          final point = _LineRenderedPoint(position: Offset(x, y));
+          points.add(point);
+
+          if (onHover != null) {
+            final label =
+                config.xAxis?.data != null &&
+                    sourceIndex < config.xAxis!.data!.length
+                ? config.xAxis!.data![sourceIndex].toString()
+                : series.dataLabels != null &&
+                      sourceIndex < series.dataLabels!.length
+                ? series.dataLabels![sourceIndex]
+                : sourceIndex.toString();
+            _axisHitTests.add(
+              CartesianHitTestEntry<_LineAxisHitData>(
+                bounds: Rect.fromLTRB(x - 8, 0, x + 8, size.height),
+                data: _LineAxisHitData(index: sourceIndex, label: label),
+                priority: i,
+              ),
+            );
+            final dotRadius =
+                (config.showDots ? config.dotSize / 2 : 0.0).clamp(0.0, 12.0);
+            _hitTests.add(
+              CartesianHitTestEntry<_LinePointHitData>(
+                bounds: Rect.fromCircle(
+                  center: Offset(x, y),
+                  radius: dotRadius < 8 ? 8 : dotRadius + 6,
+                ),
+                data: _LinePointHitData(
+                  index: sourceIndex,
+                  seriesIndex: i,
+                  label: label,
+                  seriesName: series.name ?? 'Series ${i + 1}',
+                  value: value,
+                  color: color,
+                ),
+                priority: i,
+              ),
+            );
+          }
+        }
+
+        if (points.isEmpty) continue;
+
+        final path = Path()..moveTo(
+          points.first.position.dx,
+          points.first.position.dy,
+        );
         if (config.curveSmoothness > 0 && points.length > 1) {
-          // Draw curved line
           for (int j = 0; j < points.length - 1; j++) {
-            final current = points[j];
-            final next = points[j + 1];
+            final current = points[j].position;
+            final next = points[j + 1].position;
             final distance = (next.dx - current.dx) * config.curveSmoothness;
-
             final cp1 = Offset(current.dx + distance, current.dy);
             final cp2 = Offset(next.dx - distance, next.dy);
-
             path.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
           }
         } else {
-          // Draw straight line
           for (int j = 1; j < points.length; j++) {
-            path.lineTo(points[j].dx, points[j].dy);
+            final position = points[j].position;
+            path.lineTo(position.dx, position.dy);
           }
         }
 
-        // Draw the line
-        final linePaint = Paint()
-          ..color = color
-          ..strokeWidth = series.width ?? 2
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round;
-
         canvas.drawPath(path, linePaint);
 
-        // Draw area below line if enabled
+        // Close each area independently; never shade across a missing sample.
         if (config.showBelowArea) {
-          final areaPath = Path();
-          areaPath.moveTo(points.first.dx, size.height - 20);
-          areaPath.lineTo(points.first.dx, points.first.dy);
-
-          // Follow the line path
-          areaPath.addPath(path, Offset.zero);
-
-          areaPath.lineTo(points.last.dx, size.height - 20);
-          areaPath.close();
-
-          final areaPaint = Paint()
-            ..color = color.withValues(alpha: 0.2)
-            ..style = PaintingStyle.fill;
-
+          final areaPath = Path()
+            ..moveTo(points.first.position.dx, size.height - 20)
+            ..lineTo(points.first.position.dx, points.first.position.dy)
+            ..addPath(path, Offset.zero)
+            ..lineTo(points.last.position.dx, size.height - 20)
+            ..close();
           canvas.drawPath(areaPath, areaPaint);
         }
 
-        // Draw dots if enabled
         if (config.showDots) {
           for (final point in points) {
             final dotPaint = Paint()
               ..color = color
               ..style = PaintingStyle.fill;
-
-            canvas.drawCircle(point, config.dotSize / 2, dotPaint);
-
-            // White outline
+            canvas.drawCircle(
+              point.position,
+              config.dotSize / 2,
+              dotPaint,
+            );
             final outlinePaint = Paint()
               ..color = Colors.white
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1;
-
-            canvas.drawCircle(point, config.dotSize / 2, outlinePaint);
+            canvas.drawCircle(
+              point.position,
+              config.dotSize / 2,
+              outlinePaint,
+            );
           }
         }
       }
@@ -744,6 +742,12 @@ class LineChartPainter extends CustomPainter {
         oldDelegate.endIndex != endIndex ||
         oldDelegate.progress != progress;
   }
+}
+
+class _LineRenderedPoint {
+  final Offset position;
+
+  const _LineRenderedPoint({required this.position});
 }
 
 class _LinePointHitData {

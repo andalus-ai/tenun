@@ -1,6 +1,6 @@
 name: tenun
 description: "Tenun is a production-ready Flutter charting library with JSON configuration, chart interactions, and reusable visualization components."
-version: 0.1.5
+version: 0.1.6
 homepage: https://github.com/andalus-ai/tenun
 repository: https://github.com/andalus-ai/tenun
 issue_tracker: https://github.com/andalus-ai/tenun/issues
@@ -15,7 +15,7 @@ dependencies:
   image: ^4.5.4
   intl: ^0.20.2
   material_ui: ^1.14.0
-  tenun_core: ^0.1.7
+  tenun_core: ^0.1.8
 
 dev_dependencies:
   flutter_test:
