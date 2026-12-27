@@ -260,7 +260,7 @@ class SimpleLineChart extends StatelessWidget {
         .map((item) {
           final name = item.name ?? 'Series ${visibleSeries.indexOf(item) + 1}';
           final finitePoints = item.points
-              .where((point) => point.value.isFinite)
+              .where((point) => point.value?.isFinite ?? false)
               .toList();
           final points = finitePoints
               .take(4)
@@ -606,7 +606,7 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
       items.add(
         SimpleTrendTooltipItem(
           seriesName: series.name ?? 'Series ${index + 1}',
-          value: point.value,
+          value: point.value!,
           color: _seriesColor(index),
         ),
       );
@@ -737,7 +737,7 @@ class _SimpleTrendChartPainter extends CustomPainter {
 
     for (final item in series) {
       for (final point in item.points) {
-        if (!point.value.isFinite) continue;
+        if (point.value == null || !point.value!.isFinite) continue;
         lower = math.min(lower, point.value!);
         upper = math.max(upper, point.value!);
       }
