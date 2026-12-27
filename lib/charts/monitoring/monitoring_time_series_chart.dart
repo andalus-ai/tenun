@@ -148,7 +148,11 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
 
     final rawValues = <double>[
       ...samples.map((sample) => sample.value),
-      ...overlays.expand((overlay) => overlay.values.whereType<double>()),
+      ...overlays.expand(
+        (overlay) => history
+            .map((point) => overlay.values[point.sourceIndex])
+            .whereType<double>(),
+      ),
       ...comparisonValues,
       ..._thresholdValues(showThresholds ? metric.thresholds : null),
     ];
