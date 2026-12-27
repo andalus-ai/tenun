@@ -990,8 +990,6 @@ class _AreaSeriesData {
   final Color color;
   final double width;
   final List<Offset?> points;
-  Path? linePath;
-  Path? areaPath;
 
   _AreaSeriesData({
     required this.name,
