@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:tenun_core/core/chart_numeric_scale.dart';
+
 /// Controls how a numeric Y axis chooses its visible domain.
 enum ChartScaleMode {
   /// Fit the visible data with a small margin. Does not force zero.
@@ -20,16 +22,14 @@ enum ChartScaleMode {
 /// to milliseconds only when the axis label explicitly says "s" and the
 /// values are small. Fractions become percentages only with percent mode.
 class ChartScale {
-  final double min;
-  final double max;
+  final ChartNumericScale numericScale;
   final double factor;
   final double offset;
   final String? unit;
   final int tickCount;
 
   const ChartScale._({
-    required this.min,
-    required this.max,
+    required this.numericScale,
     required this.factor,
     required this.offset,
     required this.unit,
@@ -52,8 +52,13 @@ class ChartScale {
     final safeCount = tickCount.clamp(2, 10).toInt();
     if (finite.isEmpty) {
       return ChartScale._(
-        min: 0,
-        max: 1,
+        numericScale: ChartNumericScale.resolve(
+          dataMin: 0,
+          dataMax: 1,
+          min: 0,
+          max: 1,
+          tickCount: safeCount,
+        ),
         factor: 1,
         offset: 0,
         unit: unit,
@@ -123,9 +128,16 @@ class ChartScale {
       hi = center + 1;
     }
 
-    return ChartScale._(
+    final numericScale = ChartNumericScale.resolve(
+      dataMin: lo,
+      dataMax: hi,
       min: lo,
       max: hi,
+      tickCount: safeCount,
+    );
+
+    return ChartScale._(
+      numericScale: numericScale,
       factor: factor,
       offset: 0,
       unit: displayUnit,
@@ -133,24 +145,11 @@ class ChartScale {
     );
   }
 
+  double get min => numericScale.min;
+  double get max => numericScale.max;
   double scaleValue(num raw) => raw.toDouble() * factor + offset;
-  double get step => _niceStep((max - min) / (tickCount - 1));
-
-  List<double> get ticks {
-    final interval = step;
-    if (!interval.isFinite || interval <= 0) return [min, max];
-    final first = (min / interval).ceil() * interval;
-    final result = <double>[];
-    for (
-      var value = first;
-      value <= max + interval * 1e-9 && result.length < 20;
-      value += interval
-    ) {
-      result.add(value.abs() < interval * 1e-10 ? 0 : value);
-    }
-    if (result.isEmpty) return [min, max];
-    return result;
-  }
+  double get step => numericScale.interval;
+  List<double> get ticks => numericScale.ticks;
 
   String formatTick(double value) {
     if (!value.isFinite) return '';
@@ -165,21 +164,6 @@ class ChartScale {
     return fixed
         .replaceFirst(RegExp(r'\.0+$'), '')
         .replaceFirst(RegExp(r'(\.\d*?)0+$'), r'$1');
-  }
-
-  static double _niceStep(double rough) {
-    if (!rough.isFinite || rough <= 0) return 1;
-    final exponent = (math.log(rough) / math.ln10).floor();
-    final magnitude = math.pow(10, exponent).toDouble();
-    final normalized = rough / magnitude;
-    final nice = normalized <= 1
-        ? 1
-        : normalized <= 2
-        ? 2
-        : normalized <= 5
-        ? 5
-        : 10;
-    return nice * magnitude;
   }
 
   static String? _appendUnit(String? unit, String suffix) =>
