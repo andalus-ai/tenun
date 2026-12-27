@@ -482,7 +482,7 @@ void main() {
     for (var index = 0; index < chart.series.first.points.length; index++) {
       expect(
         chart.series[1].points[index].value,
-        closeTo(chart.series.first.points[index].value * 10, 1e-8),
+        closeTo(chart.series.first.points[index].value! * 10, 1e-8),
       );
     }
   });
