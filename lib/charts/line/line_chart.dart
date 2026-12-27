@@ -441,12 +441,7 @@ class LineChartPainter extends CustomPainter {
               (yScale.scaleValue(value) - yScale.min) * _currentProgress;
           final y = viewport.dataYToCanvasY(scaledY);
           if (!x.isFinite || !y.isFinite) continue;
-          final point = _LineRenderedPoint(
-            index: sourceIndex,
-            position: Offset(x, y),
-            value: value,
-            raw: sample.raw,
-          );
+          final point = _LineRenderedPoint(position: Offset(x, y));
           points.add(point);
 
           if (onHover != null) {
@@ -479,7 +474,6 @@ class LineChartPainter extends CustomPainter {
                   label: label,
                   seriesName: series.name ?? 'Series ${i + 1}',
                   value: value,
-                  raw: sample.raw,
                   color: color,
                 ),
                 priority: i,
@@ -750,13 +744,18 @@ class LineChartPainter extends CustomPainter {
   }
 }
 
-class _LineRenderedPoint {\n  final int index;\n  final Offset position;\n  final double value;\n  final Object? raw;\n\n  const _LineRenderedPoint({\n    required this.index,\n    required this.position,\n    required this.value,\n    required this.raw,\n  });\n}\n\nclass _LinePointHitData {
+class _LineRenderedPoint {
+  final Offset position;
+
+  const _LineRenderedPoint({required this.position});
+}
+
+class _LinePointHitData {
   final int index;
   final int seriesIndex;
   final String label;
   final String seriesName;
   final double value;
-  final Object? raw;
   final Color color;
 
   const _LinePointHitData({
@@ -765,7 +764,6 @@ class _LineRenderedPoint {\n  final int index;\n  final Offset position;\n  fina
     required this.label,
     required this.seriesName,
     required this.value,
-    required this.raw,
     required this.color,
   });
 }
