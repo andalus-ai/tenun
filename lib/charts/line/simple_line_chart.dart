@@ -25,7 +25,7 @@ enum SimpleTrendLineStyle { solid, dashed, dotted }
 
 class SimpleTrendPoint {
   final String label;
-  final double value;
+  final double? value;
 
   const SimpleTrendPoint({required this.label, required this.value});
 }
@@ -152,7 +152,7 @@ class SimpleLineChart extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final visuals = _SimpleTrendVisuals.resolve(style, colorScheme);
     final visibleSeries = series
-        .where((item) => item.points.any((point) => point.value.isFinite))
+        .where((item) => item.points.any((point) => (point.value?.isFinite ?? false)))
         .toList();
 
     return LayoutBuilder(
@@ -265,7 +265,7 @@ class SimpleLineChart extends StatelessWidget {
           final points = finitePoints
               .take(4)
               .map((point) {
-                return '${point.label} ${formatter(point.value)}';
+                return '${point.label} ${formatter(point.value!)}';
               })
               .join(', ');
           final remaining =
@@ -602,7 +602,7 @@ class _SimpleTrendChartViewState extends State<_SimpleTrendChartView> {
       final series = widget.series[index];
       if (pointIndex >= series.points.length) continue;
       final point = series.points[pointIndex];
-      if (!point.value.isFinite) continue;
+      if (point.value == null || !point.value!.isFinite) continue;
       items.add(
         SimpleTrendTooltipItem(
           seriesName: series.name ?? 'Series ${index + 1}',
@@ -738,8 +738,8 @@ class _SimpleTrendChartPainter extends CustomPainter {
     for (final item in series) {
       for (final point in item.points) {
         if (!point.value.isFinite) continue;
-        lower = math.min(lower, point.value);
-        upper = math.max(upper, point.value);
+        lower = math.min(lower, point.value!);
+        upper = math.max(upper, point.value!);
       }
     }
     for (final line in referenceLines) {
@@ -1045,28 +1045,41 @@ class _SimpleTrendChartPainter extends CustomPainter {
     SimpleTrendSeries item,
     int seriesIndex,
   ) {
-    final points = <Offset>[];
     final source = item.points;
     if (source.isEmpty) return;
 
+    final color = item.color ?? palette[seriesIndex % palette.length];
+    final allPoints = <Offset>[];
+    final segments = <List<Offset>>[];
+    var currentSegment = <Offset>[];
+
+    void flushSegment() {
+      if (currentSegment.isEmpty) return;
+      segments.add(currentSegment);
+      currentSegment = <Offset>[];
+    }
+
     for (var index = 0; index < source.length; index++) {
-      final point = source[index];
-      if (!point.value.isFinite) continue;
+      final value = source[index].value;
+      if (value == null || !value.isFinite) {
+        flushSegment();
+        continue;
+      }
 
       final x = _xForIndex(index, source.length, plot);
-      final targetY = _yForValue(point.value, plot, range);
+      final targetY = _yForValue(value, plot, range);
       final y = baselineY + (targetY - baselineY) * progress;
-      points.add(Offset(x, y));
+      if (!x.isFinite || !y.isFinite) {
+        flushSegment();
+        continue;
+      }
+      final point = Offset(x, y);
+      currentSegment.add(point);
+      allPoints.add(point);
     }
+    flushSegment();
 
-    if (points.isEmpty) return;
-
-    final color = item.color ?? palette[seriesIndex % palette.length];
-    final linePath = _linePath(points);
-
-    if (showArea) {
-      _drawArea(canvas, linePath, points, plot, baselineY, color);
-    }
+    if (segments.isEmpty) return;
 
     final paint = Paint()
       ..color = color
@@ -1074,14 +1087,21 @@ class _SimpleTrendChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    _drawStyledPath(canvas, linePath, paint, item.lineStyle);
+
+    for (final segment in segments) {
+      final linePath = _linePath(segment);
+      if (showArea) {
+        _drawArea(canvas, linePath, segment, plot, baselineY, color);
+      }
+      _drawStyledPath(canvas, linePath, paint, item.lineStyle);
+    }
 
     if (showDots) {
-      _drawDots(canvas, points, color);
+      _drawDots(canvas, allPoints, color);
     }
     _drawActivePoint(canvas, plot, range, baselineY, source, color);
     if (showValues) {
-      _drawEndValue(canvas, source, points, color, plot);
+      _drawEndValue(canvas, source, allPoints, color, plot);
     }
   }
 
@@ -1208,7 +1228,7 @@ class _SimpleTrendChartPainter extends CustomPainter {
     final index = activeIndex;
     if (index == null || index < 0 || index >= source.length) return;
     final value = source[index].value;
-    if (!value.isFinite) return;
+    if (value == null || !value.isFinite) return;
 
     final x = _xForIndex(index, source.length, plot);
     final targetY = _yForValue(value, plot, range);
@@ -1230,7 +1250,7 @@ class _SimpleTrendChartPainter extends CustomPainter {
     Color color,
     Rect plot,
   ) {
-    final lastValue = source.lastWhere((point) => point.value.isFinite).value;
+    final lastValue = source.lastWhere((point) => point.value?.isFinite ?? false).value!;
     final painter = _textPainter(
       valueFormatter(lastValue),
       valueStyle.copyWith(color: valueStyle.color ?? color),
