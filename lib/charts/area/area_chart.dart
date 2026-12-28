@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:tenun_core/core/chart_animation_system.dart';
 import 'package:tenun_core/core/chart_animation_policy.dart';
 import 'package:tenun_core/core/chart_axis_config.dart';
+import 'package:tenun_core/core/chart_sample.dart';
 import '../common/chart_scale.dart';
 import 'package:tenun_core/core/chart_controller.dart';
 import 'package:tenun_core/core/series.dart';
@@ -499,10 +500,10 @@ class _AreaChartWidgetState extends State<AreaChartWidget>
     required String? formatter,
     required String seriesName,
     required String category,
-    required double value,
+    required double? value,
     required int precision,
   }) {
-    final valueText = value.toStringAsFixed(precision);
+    final valueText = value == null ? '—' : value.toStringAsFixed(precision);
     if (formatter == null || formatter.trim().isEmpty) {
       return '$seriesName: $valueText';
     }
@@ -658,44 +659,10 @@ class _AreaChartPainter extends CustomPainter {
   void _drawSeries(Canvas canvas, Rect rect, _AreaSeriesData series) {
     if (series.points.isEmpty) return;
 
-    final zeroT = ((0 - data.yScale.min) / (data.yScale.max - data.yScale.min))
-        .clamp(0.0, 1.0);
+    final zeroT =
+        ((0 - data.yScale.min) / (data.yScale.max - data.yScale.min))
+            .clamp(0.0, 1.0);
     final baselineY = rect.bottom - zeroT * rect.height;
-    var linePath = series.linePath;
-    var areaPath = series.areaPath;
-    if (linePath == null || areaPath == null) {
-      linePath = Path();
-      areaPath = Path();
-
-      final first = series.points.first;
-      linePath.moveTo(first.dx, first.dy);
-      areaPath.moveTo(first.dx, baselineY);
-      areaPath.lineTo(first.dx, first.dy);
-
-      for (int i = 1; i < series.points.length; i++) {
-        final current = series.points[i - 1];
-        final next = series.points[i];
-
-        if (config.curveSmoothness > 0) {
-          final distance =
-              (next.dx - current.dx) * config.curveSmoothness.clamp(0.0, 0.5);
-          final cp1 = Offset(current.dx + distance, current.dy);
-          final cp2 = Offset(next.dx - distance, next.dy);
-          linePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
-          areaPath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
-        } else {
-          linePath.lineTo(next.dx, next.dy);
-          areaPath.lineTo(next.dx, next.dy);
-        }
-      }
-
-      areaPath.lineTo(series.points.last.dx, baselineY);
-      areaPath.close();
-      series
-        ..linePath = linePath
-        ..areaPath = areaPath;
-    }
-
     final resolvedAreaColor = _resolveAreaColor(series.color);
     final areaPaint = Paint()..style = PaintingStyle.fill;
 
@@ -712,33 +679,75 @@ class _AreaChartPainter extends CustomPainter {
       areaPaint.color = resolvedAreaColor.withValues(alpha: config.areaOpacity);
     }
 
-    canvas.drawPath(areaPath, areaPaint);
-
     final linePaint = Paint()
       ..color = series.color
       ..style = PaintingStyle.stroke
       ..strokeWidth = series.width
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
+    final fillPaint = Paint()
+      ..color = series.color
+      ..style = PaintingStyle.fill;
+    final outlinePaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
 
-    canvas.drawPath(linePath, linePaint);
+    var segment = <({int index, Offset point})>[];
 
-    if (config.showDots) {
-      final fillPaint = Paint()..style = PaintingStyle.fill;
-      final outlinePaint = Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1;
+    void drawSegment() {
+      if (segment.isEmpty) return;
+      final points = segment;
+      final first = points.first.point;
+      final last = points.last.point;
+      final linePath = Path()..moveTo(first.dx, first.dy);
+      final areaPath = Path()
+        ..moveTo(first.dx, baselineY)
+        ..lineTo(first.dx, first.dy);
 
-      for (int i = 0; i < series.points.length; i++) {
-        final point = series.points[i];
-        fillPaint.color = series.color;
-        final isActive = activeIndex != null && activeIndex == i;
-        final radius = isActive ? (config.dotSize / 2) + 2 : config.dotSize / 2;
-        canvas.drawCircle(point, radius, fillPaint);
-        canvas.drawCircle(point, radius, outlinePaint);
+      for (int i = 1; i < points.length; i++) {
+        final previous = points[i - 1].point;
+        final next = points[i].point;
+        if (config.curveSmoothness > 0) {
+          final distance =
+              (next.dx - previous.dx) * config.curveSmoothness.clamp(0.0, 0.5);
+          final cp1 = Offset(previous.dx + distance, previous.dy);
+          final cp2 = Offset(next.dx - distance, next.dy);
+          linePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
+          areaPath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, next.dx, next.dy);
+        } else {
+          linePath.lineTo(next.dx, next.dy);
+          areaPath.lineTo(next.dx, next.dy);
+        }
+      }
+
+      areaPath
+        ..lineTo(last.dx, baselineY)
+        ..close();
+      canvas.drawPath(areaPath, areaPaint);
+      canvas.drawPath(linePath, linePaint);
+
+      if (config.showDots) {
+        for (final item in points) {
+          final isActive = activeIndex != null && activeIndex == item.index;
+          final radius =
+              isActive ? (config.dotSize / 2) + 2 : config.dotSize / 2;
+          canvas.drawCircle(item.point, radius, fillPaint);
+          canvas.drawCircle(item.point, radius, outlinePaint);
+        }
+      }
+      segment = <({int index, Offset point})>[];
+    }
+
+    for (int i = 0; i < series.points.length; i++) {
+      final point = series.points[i];
+      if (point == null) {
+        drawSegment();
+      } else {
+        segment.add((index: i, point: point));
       }
     }
+    drawSegment();
   }
 
   void _drawXAxisLabels(Canvas canvas, Rect rect) {
@@ -949,7 +958,7 @@ class _AreaChartData {
     return List.generate(maxLength, (index) => (index + 1).toString());
   }
 
-  static List<double> _extractVisibleValues(
+  static List<double?> _extractVisibleValues(
     Series series,
     int targetLength,
     int startIndex,
@@ -957,68 +966,44 @@ class _AreaChartData {
     _AreaValueExtrema extrema,
   ) {
     final raw = series.data;
-    if (raw == null || raw.isEmpty) return [];
+    if (raw == null || raw.isEmpty || endIndex < startIndex) return [];
 
-    final values = <double>[];
-    var numericIndex = 0;
-
-    void addVisible(num value) {
-      final index = numericIndex++;
-      if (index < targetLength && index >= startIndex && index <= endIndex) {
-        final numericValue = value.toDouble();
-        values.add(numericValue);
-        extrema.add(numericValue);
+    final values = <double?>[];
+    for (int sourceIndex = startIndex; sourceIndex <= endIndex; sourceIndex++) {
+      if (sourceIndex >= targetLength || sourceIndex >= raw.length) {
+        values.add(null);
+        continue;
       }
+      final sample = ChartSampleReader.read(raw[sourceIndex], sourceIndex);
+      final value = sample.isValid ? sample.value : null;
+      values.add(value);
+      if (value != null) extrema.add(value);
     }
-
-    for (final item in raw) {
-      if (item is num) {
-        addVisible(item);
-      } else if (item is Map<String, dynamic>) {
-        final value = item['y'] ?? item['value'];
-        if (value is num) addVisible(value);
-      } else if (item is List && item.isNotEmpty) {
-        final value = item.last;
-        if (value is num) addVisible(value);
-      }
-    }
-
-    // Match the previous extraction semantics: missing numeric samples are
-    // padded with zero up to the chart's category count.
-    final paddedStart = numericIndex < startIndex ? startIndex : numericIndex;
-    var index = paddedStart;
-    while (index <= endIndex && index < targetLength) {
-      values.add(0);
-      extrema.add(0);
-      index++;
-    }
-
     return values;
   }
+
 }
 
 class _AreaSeriesData {
   final String name;
-  final List<double> values;
+  final List<double?> values;
   final Color color;
   final double width;
-  final List<Offset> points;
-  Path? linePath;
-  Path? areaPath;
+  final List<Offset?> points;
 
   _AreaSeriesData({
     required this.name,
     required this.values,
     required this.color,
     required this.width,
-    List<Offset>? points,
+    List<Offset?>? points,
   }) : points = points ?? [];
 }
 
 class _TooltipEntry {
   final String name;
   final Color color;
-  final double value;
+  final double? value;
 
   const _TooltipEntry({
     required this.name,
@@ -1048,18 +1033,21 @@ extension on _AreaSeriesData {
     double progress,
   ) {
     points.clear();
-    linePath = null;
-    areaPath = null;
     if (values.isEmpty) return;
 
     for (int i = 0; i < values.length; i++) {
+      final value = values[i];
+      if (value == null || !value.isFinite) {
+        points.add(null);
+        continue;
+      }
       final x = total <= 1
           ? rect.left
           : rect.left + (i / (total - 1)) * rect.width;
-      final scaledValue = yScale.scaleValue(values[i]);
+      final scaledValue = yScale.scaleValue(value);
       final normalized = (scaledValue - yScale.min) / (yScale.max - yScale.min);
       final y = rect.bottom - (normalized * rect.height * progress);
-      points.add(Offset(x, y));
+      points.add(x.isFinite && y.isFinite ? Offset(x, y) : null);
     }
   }
 }

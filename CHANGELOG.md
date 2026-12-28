@@ -14,6 +14,8 @@
 
 ## Unreleased
 
+- Preserve missing, invalid, and non-finite area-chart observations as gaps; retain valid zero values and source-aligned tooltip slots.
+
 - Break line and area paths at missing, invalid, and non-finite observations while preserving valid zero samples.
 
 - Add a static monitoring time-bucket heatmap adapter using the existing Lite heatmap renderer.
