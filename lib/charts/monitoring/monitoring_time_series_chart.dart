@@ -7,22 +7,24 @@ import 'monitoring_chart_scale.dart';
 import 'monitoring_history.dart';
 
 /// A caller-supplied, time-aligned series such as server-computed P50/P95/P99.
+/// Null entries represent unavailable percentile windows and remain aligned
+/// with the original metric sample positions.
 class MonitoringSeriesOverlay {
   final String name;
-  final List<double> values;
+  final List<double?> values;
   final Color? color;
   final SimpleTrendLineStyle lineStyle;
 
   MonitoringSeriesOverlay({
     required this.name,
-    required List<double> values,
+    required List<double?> values,
     this.color,
     this.lineStyle = SimpleTrendLineStyle.dashed,
-  }) : values = List<double>.unmodifiable(values) {
+  }) : values = List<double?>.unmodifiable(values) {
     if (name.trim().isEmpty) {
       throw ArgumentError.value(name, 'name', 'Must not be empty.');
     }
-    if (this.values.any((value) => !value.isFinite)) {
+    if (this.values.any((value) => value != null && !value.isFinite)) {
       throw ArgumentError.value(values, 'values', 'Values must be finite.');
     }
   }
@@ -147,7 +149,9 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
     final rawValues = <double>[
       ...samples.map((sample) => sample.value),
       ...overlays.expand(
-        (overlay) => history.map((point) => overlay.values[point.sourceIndex]),
+        (overlay) => history
+            .map((point) => overlay.values[point.sourceIndex])
+            .whereType<double>(),
       ),
       ...comparisonValues,
       ..._thresholdValues(showThresholds ? metric.thresholds : null),
@@ -179,7 +183,9 @@ class MonitoringTimeSeriesChart extends StatelessWidget {
             for (var index = 0; index < history.length; index++)
               SimpleTrendPoint(
                 label: labels[index],
-                value: scale.scale(overlay.values[history[index].sourceIndex]),
+                value: overlay.values[history[index].sourceIndex] == null
+                    ? null
+                    : scale.scale(overlay.values[history[index].sourceIndex]!),
               ),
           ],
           color: overlay.color,

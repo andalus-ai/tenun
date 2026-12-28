@@ -482,7 +482,7 @@ void main() {
     for (var index = 0; index < chart.series.first.points.length; index++) {
       expect(
         chart.series[1].points[index].value,
-        closeTo(chart.series.first.points[index].value * 10, 1e-8),
+        closeTo(chart.series.first.points[index].value! * 10, 1e-8),
       );
     }
   });
@@ -579,4 +579,29 @@ void main() {
       ]);
     },
   );
+  testWidgets('keeps missing percentile overlay samples as explicit gaps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MonitoringTimeSeriesChart(
+            metric: metric(values: [10, 20, 15], unit: 'ms'),
+            overlays: [
+              MonitoringSeriesOverlay(
+                name: 'P95',
+                values: [12, null, 18],
+              ),
+            ],
+            showTooltip: false,
+          ),
+        ),
+      ),
+    );
+
+    final chart = tester.widget<SimpleLineChart>(find.byType(SimpleLineChart));
+    expect(chart.series[1].points.map((point) => point.value), [12, null, 18]);
+    expect(tester.takeException(), isNull);
+  });
+
 }
